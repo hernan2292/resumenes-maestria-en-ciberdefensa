@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criptografía Aplicada U4 y U5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a2e; --card:#18223a; --text:#e8edf6; --muted:#9aa7bd;
+  --border:rgba(255,255,255,.09); --accent:#38bdf8; --accent2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --code:#0e1527; --font:'Inter',system-ui,sans-serif; --mono:'Fira Code',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f6f8fc; --panel:#ffffff; --card:#f1f4fa; --text:#111827; --muted:#5b6578;
+    --border:rgba(15,23,42,.1); --accent:#0369a1; --accent2:#6d28d9; --ok:#047857; --warn:#b45309; --bad:#b91c1c; --code:#eef2f8; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:15.5px}
+header{padding:28px 16px 12px;max-width:1000px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+nav .inner{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);padding:6px 11px;border-radius:999px;font-size:.85rem}
+nav a:hover{border-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:8px 16px 60px}
+section{margin-top:28px}
+h2{font-size:1.35rem;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 12px}
+h3{font-size:1.08rem;margin:22px 0 8px;color:var(--accent)}
+h4{margin:14px 0 6px;font-size:.98rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.grid .card{margin:0}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-right:4px}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:.84rem;background:var(--code);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+.tw{overflow-x:auto}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul{padding-left:20px;margin:6px 0} li{margin:3px 0}
+.key{border-left:4px solid var(--warn);background:var(--card);padding:10px 12px;border-radius:8px;margin:10px 0}
+.key b:first-child{color:var(--warn)}
+.alert{border-left:4px solid var(--bad);background:var(--card);padding:10px 12px;border-radius:8px;margin:10px 0}
+.ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600} .warn{color:var(--warn);font-weight:600}
+details{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px;color:var(--accent)}
+.muted{color:var(--muted);font-size:.88rem}
+footer{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.85rem}
+@media print{nav{display:none} details{break-inside:avoid} details>*{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Criptografía Aplicada · Unidades 4 y 5</h1>
+  <p>U4: funciones hash, MAC/HMAC, contraseñas · U5: DH, RSA y sus ataques, ElGamal, DSS, curvas elípticas, firma digital, certificados y PKI</p>
+</header>
+<nav><div class="inner">
+  <a href="#memo">⚡ Ayudamemoria</a>
+  <a href="#u4">U4 Hash</a>
+  <a href="#u5dh">U5 DH</a>
+  <a href="#u5rsa">U5 RSA</a>
+  <a href="#u5att">U5 Ataques RSA</a>
+  <a href="#u5elg">U5 ElGamal·DSS·ECC</a>
+  <a href="#u5pki">U5 Firma y PKI</a>
+  <a href="#ej">Ejercicios</a>
+  <a href="#tp">Respuestas TP</a>
+  <a href="#quiz">Autoevaluación</a>
+</div></nav>
+<main>
+
+<!-- ======================= AYUDAMEMORIA ======================= -->
+<section id="memo">
+<h2>⚡ Ayudamemoria (lo que tenés que saber de memoria)</h2>
+
+<div class="grid">
+<div class="card">
+<h4>Hash: tabla rápida</h4>
+<div class="tw"><table>
+<tr><th>Algoritmo</th><th>Salida</th><th>Bloque</th><th>Vueltas</th><th>Estado</th></tr>
+<tr><td>MD5 (1991)</td><td>128</td><td>512</td><td>64 (4×16)</td><td class="bad">Roto (2004-05)</td></tr>
+<tr><td>SHA-1 (1995)</td><td>160</td><td>512</td><td>80 (4×20)</td><td class="bad">Roto (SHAttered 2017)</td></tr>
+<tr><td>SHA-256 (2001)</td><td>256</td><td>512</td><td>64</td><td class="ok">Seguro</td></tr>
+<tr><td>SHA-512</td><td>512</td><td>1024</td><td>80</td><td class="ok">Seguro</td></tr>
+<tr><td>SHA3-256 (2015)</td><td>256</td><td>r = 1088</td><td>24</td><td class="ok">Seguro</td></tr>
+</table></div>
+<p class="muted">Colisión (cumpleaños) = 2<sup>n/2</sup>: MD5 2<sup>64</sup>, SHA-1 2<sup>80</sup>, SHA-256 2<sup>128</sup>. Preimagen = 2<sup>n</sup>.</p>
+</div>
+
+<div class="card">
+<h4>MD5 vs SHA-1 (diferencias clave)</h4>
+<ul>
+<li>MD5 <b>little-endian</b>; SHA-1 <b>big-endian</b></li>
+<li>MD5 usa 4 registros ABCD; SHA-1 usa 5 (ABCDE)</li>
+<li>MD5 usa <b>64 constantes</b> (1 por paso); SHA-1 usa <b>4</b> (1 cada 20 pasos)</li>
+<li>Relleno en ambos: <code>1</code> + ceros hasta 448 mod 512, + <b>64 bits de longitud</b></li>
+<li>SHA-1 acepta mensajes &lt; 2<sup>64</sup> bits; MD5 no limita (guarda longitud mod 2<sup>64</sup>)</li>
+<li>IV: A=<code>67452301</code> B=<code>EFCDAB89</code> C=<code>98BADCFE</code> D=<code>10325476</code> (+E=<code>C3D2E1F0</code> en SHA-1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>Propiedades de un hash criptográfico</h4>
+<ol>
+<li><b>Unidireccional</b>: de h(M) no se obtiene M</li>
+<li><b>Compresión</b>: salida de largo fijo</li>
+<li><b>Fácil de calcular</b></li>
+<li><b>Difusión / avalancha</b>: 1 bit cambia ≈ 50% de la salida</li>
+<li><b>Resistencia débil</b>: dado M, no hallar M' con h(M)=h(M')</li>
+<li><b>Resistencia fuerte</b>: no hallar ningún par (M, M') que colisione</li>
+</ol>
+</div>
+
+<div class="card">
+<h4>RSA en 6 líneas</h4>
+<pre>n = p·q          φ(n) = (p-1)(q-1)
+e: 1&lt;e&lt;φ(n),  mcd(e, φ(n)) = 1  (típico e = 65537 = 2^16+1)
+d = inv(e, φ(n))   →  e·d ≡ 1 mod φ(n)
+Cifrar:  C = N^e  mod n   (pública del RECEPTOR)
+Descifrar: N = C^d mod n
+Firmar:  F = h(M)^d mod n (privada del EMISOR)</pre>
+<p class="muted">Seguridad: factorizar n (PFNG). Tamaño mínimo hoy: 2048 bits.</p>
+</div>
+
+<div class="card">
+<h4>Fórmulas de RSA para el examen</h4>
+<ul>
+<li><b>λ = mcm(p-1, q-1)</b></li>
+<li><b>Claves privadas parejas</b>: d<sub>i</sub> = inv(e, λ) + i·λ, con 0 ≤ d<sub>i</sub> &lt; n</li>
+<li><b>Números no cifrables</b>: σ = [1+mcd(e-1, p-1)]·[1+mcd(e-1, q-1)] (mínimo 9)</li>
+<li>Siempre son NNC: 0, 1 y n-1</li>
+<li>Claves en un sistema simétrico con k usuarios: <b>k(k-1)/2</b></li>
+</ul>
+</div>
+
+<div class="card">
+<h4>Diffie-Hellman</h4>
+<pre>Públicos: p primo, α generador
+A: a secreto → envía α^a mod p
+B: b secreto → envía α^b mod p
+K = (α^b)^a = (α^a)^b = α^ab mod p</pre>
+<p class="muted">Basado en el logaritmo discreto (PLD). <b>No autentica</b> → vulnerable a hombre en el medio (MITM). Grupos IKE: 1, 2 y 5 evitar · 14 mínimo · 19 aceptable · 20, 21 y 24 recomendados (NGE).</p>
+</div>
+
+<div class="card">
+<h4>ElGamal (cifrado)</h4>
+<pre>Clave pública B: (p, α, α^b mod p);  privada: b
+A elige v aleatorio y envía:
+  C = ( α^v mod p ,  N·(α^b)^v mod p )
+B: N = δ · inv( (α^v)^b , p ) mod p</pre>
+<p class="muted">Criptograma del <b>doble</b> de largo. Es probabilístico: el mismo N da distintos C. <b>Nunca repetir v</b>, porque δ₁/δ₂ = m₁/m₂.</p>
+</div>
+
+<div class="card">
+<h4>DSS / DSA</h4>
+<pre>p (512-1024 b), q primo 160 b | q divide a (p-1)
+α = g^((p-1)/q) mod p ≠ 1  (generador de orden q)
+x privada (en q), y = α^x mod p
+FIRMA: r = (α^k mod p) mod q
+       s = [h(M) + x·r]·inv(k,q) mod q
+VERIFICAR: w = inv(s,q), u = h(M)·w, v = r·w (mod q)
+       ¿(α^u · y^v mod p) mod q == r ?</pre>
+<p class="muted">La firma (r,s) vive en q (160 b) y no en p, así que es más corta que la de ElGamal. Si s = 0 o r = 0 se elige otro k.</p>
+</div>
+
+<div class="card">
+<h4>Firma digital: qué aporta</h4>
+<ul>
+<li><b>Autenticidad</b>, <b>integridad</b>, <b>no repudio</b> y <b>exclusividad</b></li>
+<li>No da confidencialidad (para eso se cifra)</li>
+<li>Se firma <b>h(M)</b> y no M, porque el cifrado asimétrico es lento y la firma quedaría tan larga como M</li>
+<li>MAC/HMAC = integridad + autenticación con clave compartida, <b>sin no repudio</b></li>
+</ul>
+</div>
+
+<div class="card">
+<h4>PKI: siglas</h4>
+<ul>
+<li><b>CA</b>: emite y revoca · <b>RA</b>: valida la identidad · <b>VA</b>: responde validez (OCSP/CRL) · <b>TSA</b>: sello de tiempo</li>
+<li><b>CRL</b>: lista de números de serie revocados · <b>OCSP</b>: consulta en línea (más fresca y liviana)</li>
+<li><b>CSR</b> = PKCS#10 · <b>PFX/P12</b> = PKCS#12 (incluye clave privada) · <b>P7B</b> = PKCS#7 (cadena, sin clave)</li>
+<li><b>DV</b> dominio · <b>OV</b> organización · <b>EV</b> validación extendida</li>
+<li>Ley argentina: <b>25.506</b> (firma digital)</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>PKCS más preguntados</h4>
+<table>
+<tr><td>#1</td><td>RSA (OAEP para cifrar, PSS para firmar)</td></tr>
+<tr><td>#3</td><td>Diffie-Hellman</td></tr>
+<tr><td>#5</td><td>Basado en contraseña (PBKDF2)</td></tr>
+<tr><td>#7</td><td>Sintaxis de mensaje criptográfico (CMS)</td></tr>
+<tr><td>#8</td><td>Clave privada</td></tr>
+<tr><td>#10</td><td>Solicitud de certificado (CSR)</td></tr>
+<tr><td>#11</td><td>Interfaz de token (Cryptoki), el más importante</td></tr>
+<tr><td>#12</td><td>Intercambio personal (PFX)</td></tr>
+<tr><td>#13</td><td>Curvas elípticas</td></tr>
+</table>
+</div>
+</div>
+
+<div class="key"><b>Frase para recordar:</b> «Cifro con la <u>pública del otro</u> (confidencialidad). Firmo con <u>mi privada</u> (autenticidad + integridad + no repudio)».</div>
+</section>
+
+<!-- ======================= U4 ======================= -->
+<section id="u4">
+<h2>Unidad 4 · Funciones hash</h2>
+
+<h3>1. Para qué sirve un hash</h3>
+<p>Una función resumen <code>h = H(M)</code> toma un mensaje de cualquier longitud y devuelve un valor de longitud fija (resumen, <i>digest</i>, huella o <i>fingerprint</i>). Se usa para la <b>integridad</b> y es la base de la <b>firma digital</b>. Como el cifrado asimétrico es lento, no se firma el mensaje entero sino su hash, que ocupa unos cientos de bits.</p>
+<div class="card">
+<b>Clasificación de los mecanismos de integridad</b>
+<ul>
+<li><b>No criptográficos</b>: CRC, checksum. Detectan errores accidentales, no manipulación.</li>
+<li><b>Criptográficos</b>: hash, MAC (con clave), KDF (derivación de claves).</li>
+</ul>
+<b>Firma con hash:</b> <code>r = E<sub>dE</sub>{h(M)}</code>. El receptor descifra r con la pública del emisor, calcula h(M') y compara: si coinciden, la firma es auténtica y el mensaje está íntegro.
+</div>
+
+<h3>2. ¿Por qué importan el tamaño y las propiedades?</h3>
+<p>Ejemplo de la filmina: con un hash de 4 bits hay solo 16 valores posibles. Sería fácil fabricar un mensaje falso («Firma todo lo que te pongan…») con el mismo hash que el original («Rechazamos el contrato…») y reutilizar la firma. Por eso el hash debe cumplir las 6 propiedades (ver ayudamemoria) y tener una salida grande.</p>
+
+<h3>3. Paradoja del cumpleaños</h3>
+<ul>
+<li>Con solo <b>23 personas</b>, la probabilidad de que dos cumplan el mismo día ya es &gt; 50% (p<sub>C</sub> = 0,507).</li>
+<li>Probabilidad de que no haya coincidencia: p<sub>NC</sub> = n! / [(n-k)!·n<sup>k</sup>]. Para k = 23 da 0,493.</li>
+<li><b>En un hash de n bits</b>, encontrar una colisión cuesta ≈ <b>2<sup>n/2</sup></b> intentos y no 2<sup>n</sup>. MD5 (128) → 2<sup>64</sup>; SHA-1 (160) → 2<sup>80</sup>.</li>
+<li>Por eso un hash de 128 bits da solo 64 bits de seguridad ante colisiones.</li>
+</ul>
+
+<h3>4. MD5 (Rivest, RFC 1321)</h3>
+<div class="card">
+<b>Etapas</b>
+<ol>
+<li>Rellenar: un bit <code>1</code> (byte <code>0x80</code>) y ceros hasta que la longitud ≡ 448 mod 512.</li>
+<li>Agregar la longitud original en los 64 bits reservados (K mod 2<sup>64</sup>), en <b>little-endian</b>.</li>
+<li>Inicializar ABCD (4 × 32 = 128 bits): <code>01234567 89ABCDEF FEDCBA98 76543210</code> (escritos como bytes en memoria).</li>
+<li>Procesar cada bloque de 512 bits (16 palabras M<sub>j</sub> de 32 bits) en <b>4 vueltas × 16 pasos = 64 pasos</b>, con funciones F, G, H, I.</li>
+<li>La salida de cada bloque (sumada mod 2<sup>32</sup>) es el ABCD del siguiente. El resumen son los últimos 128 bits.</li>
+</ol>
+</div>
+<div class="tw"><table>
+<tr><th>Vuelta</th><th>Función no lineal</th></tr>
+<tr><td>1 · F</td><td><code>(x AND y) OR (NOT x AND z)</code></td></tr>
+<tr><td>2 · G</td><td><code>(x AND z) OR (y AND NOT z)</code></td></tr>
+<tr><td>3 · H</td><td><code>x XOR y XOR z</code></td></tr>
+<tr><td>4 · I</td><td><code>y XOR (x OR NOT z)</code></td></tr>
+</table></div>
+<pre>Paso: a = b + ((a + f(b,c,d) + Mj + tj) &lt;&lt;&lt; s)
+      luego rotan los registros: a←d, d←c, c←b, b←TEMP
+tj = 64 constantes (una por paso);  s = rotaciones (7,12,17,22 / 5,9,14,20 / 4,11,16,23 / 6,10,15,21)</pre>
+
+<h3>5. SHA-1 (NSA/NIST 1995, RFC 3174)</h3>
+<ul>
+<li>Muy parecido a MD5: bloques de 512 bits, mismo relleno, pero <b>big-endian</b>, <b>5 registros</b> (160 bits) y <b>80 pasos</b> (4 vueltas × 20).</li>
+<li><b>Expansión del mensaje</b> (así consigue 80 palabras de 16):<br>
+<code>W<sub>t</sub> = M<sub>t</sub></code> para t = 0..15 · <code>W<sub>t</sub> = (W<sub>t-3</sub> ⊕ W<sub>t-8</sub> ⊕ W<sub>t-14</sub> ⊕ W<sub>t-16</sub>) &lt;&lt;&lt; 1</code> para t = 16..79</li>
+<li>Funciones: t 0-19 <b>Ch</b> = (b∧c)∨(¬b∧d) · 20-39 <b>XOR</b> · 40-59 <b>Maj</b> = (b∧c)∨(b∧d)∨(c∧d) · 60-79 <b>XOR</b></li>
+<li>Constantes K<sub>t</sub>: <code>5A827999</code>, <code>6ED9EBA1</code>, <code>8F1BBCDC</code>, <code>CA62C1D6</code></li>
+</ul>
+<pre>TEMP = (a &lt;&lt;&lt; 5) + f_t(b,c,d) + e + Wt + Kt
+e = d;  d = c;  c = b &lt;&lt;&lt; 30;  b = a;  a = TEMP</pre>
+
+<h3>6. Little-endian vs big-endian</h3>
+<ul>
+<li><b>Little-endian</b> (Intel x86, MD5): el byte <b>menos</b> significativo va en la dirección más baja.</li>
+<li><b>Big-endian</b> (SUN, red, SHA-1): el byte <b>más</b> significativo va en la dirección más baja.</li>
+<li>Por eso el IV es «el mismo» en los dos: el valor <code>0x67452301</code> se ve como bytes <code>01 23 45 67</code> en MD5 (que es como lo escribe el RFC) y como <code>67452301</code> en SHA-1.</li>
+<li>Lo mismo pasa con el campo de longitud: «123» (24 bits = <code>0x18</code>) aparece como <code>18 00 00 00 00 00 00 00</code> en MD5 y <code>00 … 00 18</code> en SHA-1.</li>
+</ul>
+
+<h3>7. SHA-2 y SHA-3</h3>
+<div class="grid">
+<div class="card">
+<b>SHA-2 (NSA/NIST, 2001)</b>
+<ul>
+<li>SHA-256 (128 bits de seguridad ante colisiones), SHA-224 (IV distinto y salida truncada, 112 bits)</li>
+<li>SHA-512 (palabras de 64 bits, 256 bits de seguridad), SHA-384, SHA-512/256 y SHA-512/224</li>
+<li>Misma construcción Merkle-Damgård que MD5 y SHA-1, pero segura</li>
+<li>Funciones: Ch, Maj, Σ0 (rotaciones 2, 13, 22), Σ1 (rotaciones 6, 11, 25)</li>
+<li>Es el estándar de uso hoy</li>
+</ul>
+</div>
+<div class="card">
+<b>SHA-3 = Keccak (concurso NIST)</b>
+<ul>
+<li>2007 convocatoria → 2010 cinco finalistas (BLAKE, Grøstl, JH, Keccak, Skein) → <b>2012 gana Keccak</b> (Daemen, Peeters, Van Assche, Bertoni) → <b>estándar FIPS 202 en 2015</b></li>
+<li><b>Construcción esponja</b>: estado de b = r + c bits (r = <i>rate</i>, c = <i>capacity</i>), con fases de <b>absorción</b> y <b>exprimido</b></li>
+<li>Estado 5×5×2<sup>L</sup>; b ∈ {25, 50, …, 1600}; vueltas = 12 + 2L</li>
+<li>SHA3-256: b = 1600, r = 1088, c = 512, <b>24 vueltas</b></li>
+<li>5 pasos por vuelta: θ, ρ, π, χ, ι</li>
+<li>Salida variable: SHAKE128 y SHAKE256. Lo usa Ethereum (Keccak-256)</li>
+<li>No reemplaza a SHA-2: lo <b>complementa</b></li>
+</ul>
+</div>
+</div>
+
+<h3>8. Ataques reales a MD5 y SHA-1 (práctica 4.2)</h3>
+<ul>
+<li><b>MD5</b>: colisiones prácticas desde 2004-2005 (Wang). Ejemplos de la práctica: <code>hello.exe</code> y <code>erase.exe</code> (mismo MD5 y 6.144 bytes, solo cambian unos bytes), imágenes JPG, PDF (Barack/Paris), bloques de 1024 bits y <b>certificados X.509 que colisionan</b> (Lenstra, Wang y de Weger, 2005).</li>
+<li><b>SHA-1</b>: SHAttered (Google/CWI, 2017), dos PDF distintos con el mismo SHA-1 (<code>38762CF7…</code>).</li>
+<li><b>Forense</b>: MD5 y SHA-1 siguen apareciendo para identificar evidencias, pero se recomienda calcular también SHA-256.</li>
+</ul>
+
+<h3>9. MAC y HMAC</h3>
+<div class="card">
+<p><b>MAC</b> = función pública + clave secreta compartida → etiqueta (<i>tag</i>) de longitud fija. Da <b>integridad y autenticación</b>, pero <b>no repudio</b>, porque los dos extremos tienen la misma clave. Puede construirse con un cifrador de bloque (p. ej. DES-CBC-MAC: se cifra el último bloque en modo CBC) o con un hash (HMAC).</p>
+<p><b>Ataques que un MAC debe resistir</b>: falsificación universal (MAC válido para cualquier mensaje), selectiva (para un mensaje elegido antes del ataque), existencial (para algún mensaje) y existencial con mensaje elegido (usando un oráculo).</p>
+<pre>HMAC_K(M) = H( (K⁺ ⊕ opad) || H( (K⁺ ⊕ ipad) || M ) )      (RFC 2104 · FIPS 198)
+ipad = 0x36 repetido · opad = 0x5C repetido · K⁺ = K rellenada con ceros hasta el bloque (512 bits)
+Si K es más larga que el bloque, primero se reemplaza por H(K).</pre>
+<div class="alert"><b>Ojo con las filminas:</b> una dice <code>opad = 01011010</code> (0x5A) y que K⁺ se rellena «a la izquierda». En el RFC 2104 es <b>0x5C = 01011100</b> y los ceros van <b>a la derecha</b> (la otra filmina sí lo dice bien). Si lo preguntan, contestá con el RFC y aclaralo.</div>
+<ul>
+<li>La seguridad de HMAC es el <b>mínimo</b> entre la longitud de la clave y la del hash. HMAC-SHA-256 con clave de 256 bits da 256 bits.</li>
+<li>Si la clave sale de una contraseña, la seguridad cae a la <b>entropía de la contraseña</b>. Si el generador aleatorio es débil (1 bit de entropía cada 2), hay que duplicar el tamaño de la clave.</li>
+<li>Usos: TLS/IPsec, base de las KDF como PBKDF2. Ejemplo: <code>echo "MSG" | openssl dgst -sha1 -hmac "CLAVE"</code></li>
+</ul>
+</div>
+
+<h3>10. Almacenamiento de contraseñas</h3>
+<ul>
+<li><b>Problemas</b>: los hashes son deterministas (la misma contraseña da el mismo hash), existen tablas arcoíris y de búsqueda (crackstation), y las contraseñas memorizables tienen poca entropía (ataque por diccionario).</li>
+<li><b>Sal</b>: valor aleatorio <b>de al menos 32 bits</b> y único por usuario (NIST SP 800-63B). Se guarda junto al hash.</li>
+<li><b>Pimienta</b> (<i>pepper</i>): secreto global guardado <b>fuera</b> de la base de datos.</li>
+<li><b>Factor de costo</b>: PBKDF2 con <b>al menos 10.000 iteraciones</b> (tantas como el servidor soporte).</li>
+<li>Recomendados (KDF lentas): <b>Argon2</b> (2015, ganador PHC), <b>scrypt</b> (2009), <b>bcrypt</b> (1999), <b>PBKDF2</b> (2000). Evitar MD5 y SHA-1 directos, y sha256crypt/sha512crypt.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Algoritmo (cluster de 25 GPU)</th><th>Claves/seg</th><th>Tiempo</th></tr>
+<tr><td>md5($pass)</td><td>180 mil millones</td><td>9,4 horas</td></tr>
+<tr><td>sha1($pass)</td><td>61 mil millones</td><td>27 horas</td></tr>
+<tr><td>md5crypt</td><td>77 millones</td><td>2,5 años</td></tr>
+<tr><td>bcrypt</td><td>71 mil</td><td><b>2.700 años</b></td></tr>
+</table></div>
+
+<h3>11. Intercambio de claves (cierra la U4)</h3>
+<ul>
+<li><b>Con árbitro simétrico T</b>: T comparte K<sub>A</sub> con A y K<sub>B</sub> con B, genera una clave de sesión, la cifra con las dos y le manda ambas a A. A se queda con la suya y le reenvía la otra a B.</li>
+<li><b>Diffie-Hellman</b>: ver U5.</li>
+</ul>
+</section>
+
+<!-- ======================= U5 DH ======================= -->
+<section id="u5dh">
+<h2>Unidad 5 · Criptografía asimétrica: introducción y Diffie-Hellman</h2>
+<h3>El problema que resuelve</h3>
+<p>Con clave simétrica, k usuarios necesitan <b>k(k-1)/2</b> claves. Ejemplo de la filmina: las 140 representaciones argentinas en el exterior necesitan 9.730 claves, y cada oficina guarda 139. La clave pública resuelve la <b>distribución</b> de claves y permite <b>firmar</b>.</p>
+<div class="grid">
+<div class="card"><b>Modo confidencialidad</b><br>El emisor cifra con la <b>pública del destinatario</b> y solo el destinatario descifra con su privada. Se usa para <b>intercambiar claves de sesión</b>.</div>
+<div class="card"><b>Modo autenticación</b><br>El emisor cifra h(M) con <b>su privada</b> y cualquiera verifica con su pública. Da <b>integridad y autenticidad</b> (firma digital).</div>
+</div>
+
+<h3>Diffie-Hellman (1976)</h3>
+<p>Primer esquema de clave pública. Sirve para <b>acordar una clave</b>, no para cifrar. Su seguridad se basa en el <b>problema del logaritmo discreto (PLD)</b>.</p>
+<pre>Ejemplo (verificado): p = 1999, α = 33, a = 47, b = 117
+A → B: 33^47  mod 1999 = 1343
+B → A: 33^117 mod 1999 = 1991
+B: 1343^117 mod 1999 = 1506 ;  A: 1991^47 mod 1999 = 1506  →  K = 1506</pre>
+<div class="card"><b>Hombre en el medio (MITM)</b>: p = 41, α = 6. Alicia (a = 3) envía 11, Cristina (c = 5) intercepta y envía 27 a los dos, y Bernardo (b = 4) envía 25. Alicia y Cristina comparten K = 3; Cristina y Bernardo comparten K = 40. Cristina lee y modifica todo. <b>Solución</b>: autenticar los valores públicos (firmas y certificados).</div>
+<h4>Cómo elegir parámetros seguros</h4>
+<ol>
+<li>p muy grande.</li>
+<li>p no cercano a una potencia de 2.</li>
+<li>p-1 con un factor primo q grande (<b>primo seguro</b>: p = 2q+1), porque atacar el PLD cuesta ≈ 2<sup>r/2</sup>, con r el tamaño del mayor factor primo.</li>
+<li>Exponentes aleatorios entre 1 y q-1. Si q es primo de más de 256 bits, un exponente de 256 bits da 128 bits de seguridad.</li>
+</ol>
+<p><b>Grupos IKE/IPsec</b>: 1 (768), 2 (1024) y 5 (1536) <span class="bad">EVITAR</span> · 14 (2048) <span class="warn">MÍNIMO</span> · 19 (ECP 256) <span class="ok">ACEPTABLE</span> · 20 (ECP 384), 21 (ECP 521) y 24 <span class="ok">NGE</span>. Cisco y CheckPoint recomiendan ECDH; CheckPoint <b>no recomienda</b> el grupo 24 (RFC 5114).</p>
+</section>
+
+<!-- ======================= U5 RSA ======================= -->
+<section id="u5rsa">
+<h2>Unidad 5 · RSA</h2>
+<p><b>Rivest, Shamir y Adleman</b> (MIT, 1977, publicado en 1978). <b>Clifford Cocks</b> (GCHQ) lo había descrito en 1973, pero se mantuvo en secreto hasta 1997. La patente expiró en septiembre de 2000.</p>
+
+<h3>Algoritmo</h3>
+<ol>
+<li>Elegir primos p y q (secretos) y calcular n = p·q (público).</li>
+<li>Calcular φ(n) = (p-1)(q-1).</li>
+<li>Elegir e con 1 &lt; e &lt; φ(n) y mcd(e, φ(n)) = 1 (público).</li>
+<li>Calcular d = inv(e, φ(n)) (secreto). También se guardan p y q para descifrar con el <b>Teorema del Resto Chino (TRC)</b>, que es más rápido.</li>
+</ol>
+<p><b>Por qué funciona</b>: e·d = k·φ(n) + 1. Por Euler, N<sup>φ(n)</sup> ≡ 1 mod n, así que N<sup>ed</sup> ≡ N mod n. Con el TRC vale para todo N, aunque no sea coprimo con n.</p>
+<pre>Ejemplo (verificado): p = 7, q = 13 → n = 91, φ = 72, e = 5 → d = inv(5,72) = 29
+N = 48:  C = 48^5 mod 91 = 55      N = 55^29 mod 91 = 48 ✓
+55^29 tiene 51 dígitos → se usa exponenciación rápida, reducibilidad o (mejor) el TRC</pre>
+<pre>Intercambio de clave (B → A): K = DA9F₁₆ = 55.967
+Adela: n = 66.331 (113·587), e = 25, d = 18.377
+C = 55.967^25 mod 66.331 = 16.667  →  16.667^18.377 mod 66.331 = 55.967 ✓</pre>
+
+<h3>Tamaño de los parámetros</h3>
+<ul>
+<li>n de al menos 1024 bits según las filminas (<b>hoy el mínimo real es 2048</b>), con p y q de tamaño parecido pero <b>no demasiado cercanos</b>.</li>
+<li>e chico para que cifrar sea rápido, pero no demasiado: <b>e = F4 = 2<sup>16</sup>+1 = 65.537</b> (en el certificado aparece como <code>010001</code>).</li>
+<li>Como consecuencia, d tiene el tamaño de n (unos 1024 bits o más).</li>
+<li>Se recomiendan <b>primos seguros</b> (p = 2p'+1 con p' primo).</li>
+</ul>
+
+<h3>Claves privadas parejas (CPP)</h3>
+<p>Una CPP es un d' ≠ d que también descifra, porque las claves son inversas en φ(n) pero se trabaja en n. Siempre hay al menos una.</p>
+<pre>λ(n) = mcm(p-1, q-1)            d_γ = inv(e, λ)
+CPP: d_i = d_γ + i·λ   (i = 0, 1, 2… mientras d_i &lt; n)
+Ejemplo: p = 13, q = 19, n = 247, e = 41 → d = 137;  λ = mcm(12,18) = 36
+d_γ = inv(41,36) = 29  →  29, 65, 101, [137], 173, 209, 245 ✓</pre>
+<p>Con las públicas pasa lo mismo: hay <b>claves públicas parejas</b>, e<sub>i</sub> = inv(d, λ) + i·λ. En el ejemplo, firmar 24 con d = 137 da 215, y se verifica con e = 5, 41, 77, 113, 149, 185 o 221. <b>No es una vulnerabilidad práctica</b>: las CPP rondan el tamaño de n, así que buscarlas es tan difícil como la fuerza bruta.</p>
+
+<h3>Números no cifrables (NNC)</h3>
+<p>N es no cifrable si N<sup>e</sup> mod n = N, es decir, sale en claro. Siempre son NNC el 0, el 1 y n-1, y hay <b>como mínimo 9</b>.</p>
+<pre>σ = [1 + mcd(e-1, p-1)] · [1 + mcd(e-1, q-1)]
+Ejemplo: n = 35 (5·7), e = 11 → σ = (1+2)(1+2) = 9 → {0,1,6,14,15,20,21,29,34} ✓
+Los NNC son simétricos: x y n-x lo son a la vez</pre>
+<ul>
+<li>Una mala elección de e, relacionada con φ(n) (p. ej. e = φ(n)/2 + 1), puede hacer que <b>el 100% de los números</b> sean no cifrables.</li>
+<li>En el intercambio de claves no es grave porque la clave de sesión dura poco, pero se nota: una clave de 128 bits en un módulo de 1024 bits sale con cientos de ceros.</li>
+<li>En una firma no cifrable, el hash firmado se ve en claro. Es una pista para el criptoanalista.</li>
+</ul>
+</section>
+
+<!-- ======================= U5 ATAQUES ======================= -->
+<section id="u5att">
+<h2>Unidad 5 · Ataques a RSA</h2>
+<div class="tw"><table>
+<tr><th>Ataque</th><th>Qué necesita</th><th>Qué obtiene si prospera</th><th>Defensa</th></tr>
+<tr><td><b>1. Factorización de n</b></td><td>n</td><td>p, q → φ(n) → d</td><td>n grande (≥2048 bits)</td></tr>
+<tr><td><b>Fermat</b> (p ≈ q)</td><td>n</td><td>p, q rápidamente</td><td>p y q que difieran bastante</td></tr>
+<tr><td><b>2. Exponente pequeño</b></td><td>e muy chico</td><td>N en algunos casos</td><td>e = 65.537 y relleno (OAEP)</td></tr>
+<tr><td><b>3. Cifrado cíclico</b></td><td>C capturado + (n, e) públicos</td><td><b>N sin conocer d</b></td><td>Primos seguros (ciclos enormes)</td></tr>
+<tr><td><b>4. Paradoja del cumpleaños</b> (Merkle-Hellman, 1981)</td><td>(n, e)</td><td>d, una CPP o un falso positivo</td><td>Tamaño de n (inviable en la práctica)</td></tr>
+</table></div>
+
+<h3>1. Factorización (PFNG)</h3>
+<p>Complejidad ≈ e<sup>√(ln n · ln ln n)</sup>. Con 1 paso por segundo: 60 dígitos → 3 días; 100 dígitos → 74 años; 200 dígitos → 3,8·10<sup>9</sup> años.</p>
+<h4>Método de Fermat (si p y q son cercanos)</h4>
+<pre>n = x² − y²  con  x = (p+q)/2, y = (p−q)/2  →  probar x = ⌈√n⌉, ⌈√n⌉+1, … hasta que x² − n sea un cuadrado perfecto
+Ejemplo: n = 45.431, √n = 213,14
+x = 214 → 365 ✗   x = 215 → 794 ✗   x = 216 → 1.225 = 35² ✓
+p = 216 − 35 = 181 ;  q = 216 + 35 = 251 ✓</pre>
+
+<h3>3. Cifrado cíclico</h3>
+<p>Como RSA es un grupo multiplicativo, si se cifra C una y otra vez con la clave pública se termina volviendo a C. <b>El valor anterior es N</b>.</p>
+<pre>C_i = C_{i−1}^e mod n,  C_0 = C.  Si C_i = C  →  N = C_{i−1}
+Ejemplo: n = 247, e = 29, C = 119:
+119 → 6 → 93 → 175 → 54 → 123 → 119   ⇒  N = 123 ✓  (5 pasos)
+Ejemplo X.509: n = 187, e = 7, C = 50:
+50 → 118 → 101 → 84 → 50   ⇒  K = 84 ✓</pre>
+<p>Con primos seguros (n = 253 = 11·23) hicieron falta 19 vueltas en un módulo casi igual. Este ataque <b>no se distribuye bien</b>, necesita capturar el criptograma y la cantidad de vueltas varía muchísimo entre claves del mismo tamaño. Las claves públicas están en el certificado X.509 a la vista de todos, pero con números grandes el ataque es inviable.</p>
+
+<h3>4. Paradoja del cumpleaños (a la clave)</h3>
+<ol>
+<li>El atacante elige un N cualquiera y dos contadores: i (lo más chico posible) y j (≈ n/2).</li>
+<li>Calcula N<sup>i</sup> mod n y N<sup>j</sup> mod n incrementando los dos, hasta que un valor se repita.</li>
+<li>Con la colisión (i, j): w = (i − j) / mcd(e, |i − j|), y se resuelve w·s + e·t = 1 → <b>t = inv(e, |w|)</b> es el candidato a d.</li>
+</ol>
+<pre>Ejemplo: n = 91, e = 11 (d = 59), N = 20, i = 10, j = 50
+20^14 mod 91 = 36 = 20^50 mod 91 → colisión en i = 14, j = 50
+w = (14 − 50)/mcd(11, 36) = −36  →  t = inv(11, 36) = 23
+23 es CPP de 59 (todas: 11, 23, 35, 47, 59, 71, 83) ✓</pre>
+<p>El ataque <b>no es determinista</b>. Puede dar la clave privada, una CPP o un <b>falso positivo</b>: un valor que solo descifra el N usado en el ataque y no sirve en general. Se podría distribuir (un servidor reparte intervalos de i y j entre muchos clientes y detecta colisiones), lo que preocupa un poco porque un certificado vale alrededor de un año, pero no está demostrado que sea viable.</p>
+
+<h3>Ataques de canal lateral (<i>side channel</i>)</h3>
+<ul>
+<li>Atacan la <b>implementación</b> y no el algoritmo: tiempo de cómputo, consumo eléctrico, sonido, temperatura…</li>
+<li><b>Invasivos</b> (abren el chip) vs <b>no invasivos</b> (miden lo que se emite). <b>Activos</b> (inducen fallas) vs <b>pasivos</b> (solo observan).</li>
+<li>Son menos generales, pero pueden ser más potentes que el criptoanálisis clásico.</li>
+</ul>
+</section>
+
+<!-- ======================= U5 ElGamal ======================= -->
+<section id="u5elg">
+<h2>Unidad 5 · ElGamal, DSS y curvas elípticas</h2>
+
+<h3>ElGamal (Taher ElGamal, 1985): cifrado</h3>
+<ul>
+<li>Se basa en el <b>PLD</b> en Z<sub>p</sub>*. α debe ser <b>raíz primitiva</b> (generador): si no, se facilita el ataque.</li>
+<li>Clave privada b; clave pública (p, α, α<sup>b</sup> mod p).</li>
+</ul>
+<pre>Ejemplo (verificado): p = 13, α = 6, b = 5 → α^b = 2.  N = 10, v = 4
+γ = 6^4 mod 13 = 9 ;  (α^b)^v = 2^4 mod 13 = 3 ;  δ = 10·3 mod 13 = 4  →  C = [9, 4]
+Descifrar: 9^5 mod 13 = 3 ;  inv(3,13) = 9 ;  N = 4·9 mod 13 = 10 ✓</pre>
+<ul>
+<li><b>Ventaja</b>: es <b>probabilístico</b>, el mismo N da criptogramas distintos. <b>Desventaja</b>: el criptograma ocupa el <b>doble</b>.</li>
+<li>Cifrar requiere 2 exponenciaciones y descifrar 1.</li>
+<li><span class="bad">Si se repite v</span>: δ₁/δ₂ = m₁/m₂, así que conocer un mensaje revela el otro.</li>
+<li>Mensajes largos: se cortan en bloques de g-1 dígitos (g = dígitos del módulo). En la práctica no hace falta porque se cifran claves de unos 100 bits en cuerpos de más de 1024.</li>
+</ul>
+
+<h3>Firma ElGamal</h3>
+<pre>Privada a, pública α^a mod p. Para firmar M:
+1) h aleatorio con mcd(h, φ(p)) = 1,  h⁻¹ = inv(h, φ(p))
+2) r = α^h mod p
+3) s = (M − a·r) · h⁻¹ mod φ(p)          → firma (r, s)
+Verificar: (α^a)^r · r^s mod p  ==  α^M mod p</pre>
+<pre>Ejemplo (verificado): p = 79.903, α = 10, b = 20, h = 31, h(M) = A69B = 42.651
+h⁻¹ = 5.155 ; r = 10^31 mod p = 11.755 ; s = 68.539
+Verificar: 3.631^11.755 · 11.755^68.539 mod p = 64.419 = 10^42.651 mod p ✓</pre>
+<p>Para comprobar que α es generador: α<sup>(p-1)/q<sub>i</sub></sup> mod p ≠ 1 para cada factor primo q<sub>i</sub> de p-1. Con p-1 = 79.902 = 2·3²·23·193, α = 10 sirve (da 79.902, 71.324, 2.631 y 41.829, ninguno es 1) y α = 11 no, porque 11<sup>39.951</sup> mod p = 1. Con un α que no es generador, la verificación k = α<sup>M</sup> mod p falla.</p>
+
+<h3>DSS / DSA (NIST: propuesto en 1991, estándar en 1994, FIPS 186)</h3>
+<p>Variante de ElGamal y Schnorr que <b>reduce el tamaño de la firma</b>: (r, s) va módulo q (160 bits) en lugar de p (1024 bits). Es igual de seguro porque q es un subgrupo de p y resolver el PLD en q obliga a hacerlo en p. Requiere firmar un hash (SHA-1 en el original).</p>
+<pre>Ejemplo (verificado): p = 223, q = 37, α = 17 (g = 19), x = 25, y = 30, k = 12, h(M) = 30
+inv(12,37) = 34 ;  r = (17^12 mod 223) mod 37 = 171 mod 37 = 23
+s = (30 + 25·23)·34 mod 37 = 35   → firma (23, 35)
+Verificar: w = inv(35,37) = 18 ; u = 30·18 mod 37 = 22 ; v = 23·18 mod 37 = 7
+(17^22 · 30^7 mod 223) mod 37 = 23 = r ✓
+Si h(M) = 17 (o 17 + k·37) → s = 0 → no se puede firmar: se elige otro k</pre>
+
+<h3>Curvas elípticas (ECC)</h3>
+<p class="muted">Las filminas de ECC son casi todas imágenes (solo se extrajeron los títulos). Este resumen cubre esos títulos con el contenido estándar del tema.</p>
+<ul>
+<li><b>Motivación</b>: dispositivos móviles. Con claves mucho <b>más cortas</b> se logra la misma seguridad y hace falta menos procesamiento.</li>
+<li>Curva: <code>y² = x³ + ax + b mod p</code> (con 4a³ + 27b² ≠ 0) más el punto en el infinito O.</li>
+<li><b>Suma de puntos</b>: P + Q = la recta que pasa por P y Q corta la curva en un tercer punto, que se refleja sobre el eje x. Duplicar P usa la tangente.<br>
+λ = (y₂−y₁)/(x₂−x₁) (o (3x₁²+a)/(2y₁) si P = Q); x₃ = λ² − x₁ − x₂; y₃ = λ(x₁ − x₃) − y₁.</li>
+<li><b>Multiplicación escalar</b>: k·P = P + P + … + P. Problema difícil (<b>PLDE</b>): dados P y Q = k·P, hallar k.</li>
+<li><b>ElGamal elíptico</b>: pública Q = d·G. Para cifrar el punto M: C = (k·G, M + k·Q). Para descifrar: M = C₂ − d·C₁.</li>
+<li><b>ECDSA</b>: r = (k·G).x mod n; s = k⁻¹(h + d·r) mod n. Verificar: (u₁·G + u₂·Q).x mod n == r, con u₁ = h·s⁻¹ y u₂ = r·s⁻¹.</li>
+<li>Curvas útiles: NIST P-256/384/521, Brainpool, Curve25519/Ed25519. Los <b>ECC challenges</b> de Certicom muestran la dificultad del PLDE.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Seguridad (bits)</th><th>Simétrico</th><th>RSA / DH</th><th>ECC</th></tr>
+<tr><td>80</td><td>2TDEA</td><td>1024</td><td>160</td></tr>
+<tr><td>112</td><td>3DES</td><td>2048</td><td>224</td></tr>
+<tr><td>128</td><td>AES-128</td><td>3072</td><td>256</td></tr>
+<tr><td>192</td><td>AES-192</td><td>7680</td><td>384</td></tr>
+<tr><td>256</td><td>AES-256</td><td>15360</td><td>512</td></tr>
+</table></div>
+<p class="muted">Equivalencias según NIST SP 800-57.</p>
+
+<h3>Firmas simétricas vs asimétricas</h3>
+<div class="tw"><table>
+<tr><th></th><th>Simétricas</th><th>Asimétricas</th></tr>
+<tr><td>Claves</td><td>1 secreta compartida</td><td>Par pública/privada</td></tr>
+<tr><td>Cifrado</td><td>Bloque y flujo</td><td>Solo bloque</td></tr>
+<tr><td>Velocidad</td><td>MB/s</td><td>KB/s</td></tr>
+<tr><td>Fiabilidad</td><td>Baja (requiere intercambio previo)</td><td>Alta (sin intercambio previo)</td></tr>
+<tr><td>Vida de la clave</td><td>Efímera (segundos o minutos)</td><td>Duradera (meses o un año)</td></tr>
+<tr><td>Algoritmos</td><td>Rabin, Desmedt, Matyas-Meyer, Lamport-Diffie</td><td>RSA, ElGamal, DSS, Rabin, ECC</td></tr>
+</table></div>
+
+<h3>Autenticación con terceros y KDC</h3>
+<ul>
+<li><b>Juez activo</b> (simétrico): A envía E<sub>KA</sub>(M) al juez, que reenvía E<sub>KB</sub>{M, A, E<sub>KA</sub>(M)}.</li>
+<li><b>Tercero no siempre activo</b> (asimétrico): una Autoridad de Certificación que solo interviene si hay conflicto.</li>
+<li><b>KDC</b> (Needham-Schroeder, Denning-Sacco, <b>Kerberos</b>): cada usuario comparte una clave maestra con el KDC, que distribuye claves de sesión.<br>
+<code>1) A→KDC: ID<sub>A</sub>‖ID<sub>B</sub>‖N₁ · 2) KDC→A: E<sub>KA</sub>[K<sub>S</sub>‖ID<sub>B</sub>‖N₁‖E<sub>KB</sub>[K<sub>S</sub>‖ID<sub>A</sub>]] · 3) A→B: E<sub>KB</sub>[K<sub>S</sub>‖ID<sub>A</sub>]‖E<sub>KS</sub>[M]</code> (vulnerable a repeticiones).</li>
+</ul>
+<p><b>Problemas que debe resolver la autenticación</b>: autenticidad del emisor, integridad, actualidad (no repetición), no repudio del emisor y del receptor, y usurpación de identidad. Además, todo debe ser verificable por terceros.</p>
+</section>
+
+<!-- ======================= U5 PKI ======================= -->
+<section id="u5pki">
+<h2>Unidad 5 · Firma digital, certificados y PKI</h2>
+
+<h3>Firma digital</h3>
+<p><b>Definición</b>: una solución tecnológica que permite autenticar el origen y verificar la integridad de un mensaje de forma <b>demostrable ante terceros</b>. Su objetivo es reproducir en lo digital las características de la firma hológrafa (auténtica, infalsificable, no reutilizable, documento inalterable, no repudiable).</p>
+<div class="grid">
+<div class="card"><b>Propiedades</b><ul><li><b>Autenticidad</b>: se atribuye al autor</li><li><b>Integridad</b>: detecta alteraciones posteriores</li><li><b>Exclusividad</b>: está bajo el control exclusivo del firmante</li><li><b>No repudio</b>: el firmante no puede negarla</li></ul></div>
+<div class="card"><b>Lo que NO es firma digital</b><ul><li>Una firma escaneada (digitalizada)</li><li>Una contraseña</li><li>Un sistema biométrico</li><li>Un sistema de autenticación solo</li><li>Una firma electrónica</li><li>Un documento cifrado (solo da confidencialidad)</li></ul></div>
+<div class="card"><b>Requisitos</b><ul><li>Fácil de generar y de verificar</li><li>Irrevocable</li><li>Única (solo la genera su dueño)</li><li><b>Depende del mensaje y del autor</b> (impide reutilizarla)</li></ul></div>
+</div>
+<pre>FIRMAR:    M → hash (SHA-2/SHA-3) → digesto → cifrar con PRIVADA del emisor → firma
+VERIFICAR: firma → descifrar con PÚBLICA del emisor (del certificado) → digesto₁
+           M recibido → hash → digesto₂      ¿digesto₁ == digesto₂?</pre>
+
+<h3>Ley 25.506 (Argentina): digital vs electrónica vs digitalizada</h3>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Qué es</th><th>Valor legal</th></tr>
+<tr><td><b>Digital</b></td><td>Procedimiento matemático con información de exclusivo conocimiento y control del firmante, <b>verificable por terceros</b>, que identifica al firmante y detecta alteraciones. Usa un certificado de un <b>certificador licenciado</b>.</td><td>Plena: se presume la autoría y la integridad.</td></tr>
+<tr><td><b>Electrónica</b></td><td>Datos electrónicos usados como medio de identificación a los que <b>les falta algún requisito</b> de la firma digital.</td><td>Si se la desconoce, <b>quien la invoca debe probar su validez</b>.</td></tr>
+<tr><td><b>Digitalizada</b></td><td>Firma manuscrita escaneada.</td><td>Ninguno.</td></tr>
+</table></div>
+<ul>
+<li><b>Estructura</b>: autoridad de aplicación (Jefatura de Gabinete) → ente licenciante → <b>AC-Raíz</b> → certificadores licenciados (<b>AC-ONTI, AC-AFIP, AC-ANSES</b>…). Los certificadores no licenciados generan firma electrónica.</li>
+<li><b>Certificador licenciado</b>: persona jurídica, registro público u organismo con licencia del ente licenciante (el Estado para sus agentes, empresas para sus empleados, colegios profesionales, bancos…).</li>
+<li><b>Con token</b>: dispositivo criptográfico (PKCS#11, FIPS 140-2 nivel 3, RSA-2048, SHA-256) del que la clave no se puede exportar. <b>Remota sin token</b>: plataforma PFDR (firmar.gob.ar) más una app de OTP en el celular.</li>
+<li>La CA <b>no tiene copia</b> de la clave privada (si se pierde, no se recupera), <b>no interviene</b> en las comunicaciones, no hace falta un certificado por documento y la firma digital <b>no se puede imprimir</b>.</li>
+</ul>
+
+<h3>Certificado digital X.509</h3>
+<p>Documento que <b>une una clave pública a una identidad</b> y está <b>firmado por una CA</b>. El estándar es <b>X.509 v3</b> (ITU-T, RFC 5280), nacido como capa de autenticación del directorio X.500.</p>
+<div class="tw"><table>
+<tr><th>Campo</th><th>Contenido</th></tr>
+<tr><td>V</td><td>Versión (v3)</td></tr>
+<tr><td>SN</td><td>Número de serie (único dentro de la CA, es el que se lista en la CRL)</td></tr>
+<tr><td>AI</td><td>Algoritmo de firma (p. ej. ecdsa-with-SHA384)</td></tr>
+<tr><td>CA / Issuer</td><td>Nombre X.500 de la autoridad emisora</td></tr>
+<tr><td>TA / Validity</td><td>Not Before y Not After</td></tr>
+<tr><td>A / Subject</td><td>Titular (nombre distinguido)</td></tr>
+<tr><td>AP</td><td>Clave pública + algoritmo + parámetros</td></tr>
+<tr><td>Extensiones v3</td><td>Key Usage, EKU (serverAuth/clientAuth), Basic Constraints (CA:FALSE), <b>SAN</b>, AIA (OCSP y emisor), CRL DP</td></tr>
+<tr><td>Firma</td><td>Hash de lo anterior cifrado con la <b>privada de la CA</b></td></tr>
+</table></div>
+<p>Notación: <code>CA&lt;&lt;A&gt;&gt; = CA{V, SN, AI, CA, TA, A, AP}</code>. Para leerlo: <code>openssl x509 -noout -text</code>. Lo primero que hay que mirar es Validity, SAN, Issuer (¿está en mi almacén de confianza?), EKU y AIA.</p>
+
+<h3>Componentes de una PKI</h3>
+<ul>
+<li><b>CA</b>: emite y revoca, y da legitimidad a la relación entre clave e identidad. <b>RA</b>: verifica la identidad del titular. <b>VA</b>: valida si el certificado sigue vigente. <b>TSA</b>: sella el tiempo (prueba que un documento existía antes de un instante). <b>Repositorios</b>: de certificados y de CRL. <b>Usuarios y entidades finales</b>.</li>
+<li><b>Jerarquía</b>: CA raíz (autofirmada, fuera de línea) → CA intermedias o emisoras → certificados hoja (servidor, persona).</li>
+<li><b>Almacén de confianza</b> (<i>trust store</i>): las raíces en las que confía el sistema operativo, el navegador o la JVM.</li>
+<li><b>Una CA necesita</b>: política de certificación (CP/CPS, RFC 3647), su propio certificado, los certificados de usuarios, protocolos de gestión, procedimiento de emisión (en línea o presencial) y una CRL.</li>
+<li><b>Puesta en marcha de una CA</b>: genera su par de claves, protege la privada con una frase de paso, genera su propio certificado y lo distribuye (X.500 o web).</li>
+<li><b>Protocolo</b>: 1) pido un certificado; 2) la CA valida y lo emite; 3) se lo presento a A; 4) A le consulta a la CA; 5-6) la CA confirma que es válido.</li>
+</ul>
+
+<h3>Revocación: CRL vs OCSP</h3>
+<p><b>Motivos para revocar</b>: clave privada robada, que desaparezca la condición por la que se emitió (p. ej. cambio de apoderado), datos erróneos u orden judicial.</p>
+<div class="grid">
+<div class="card"><b>CRL</b><br>Lista firmada de <b>números de serie</b> revocados. El cliente la descarga y la <b>recorre secuencialmente</b>. Puede ser grande y quedar desactualizada, y además es información sensible (como la lista de morosos de un banco).</div>
+<div class="card"><b>OCSP</b> (Online Certificate Status Protocol)<br>Se consulta el estado de <b>un</b> certificado en línea. Es <b>más actual</b>, ahorra tráfico y procesamiento al cliente (usa una base de datos), permite encadenar <i>responders</i> y cobrarle la validación al vendedor. Es el método preferido.</div>
+</div>
+
+<h3>Formatos de archivo</h3>
+<div class="tw"><table>
+<tr><th>Formato</th><th>Qué es</th><th>¿Clave privada?</th></tr>
+<tr><td>DER (.der, .cer)</td><td>ASN.1 binario</td><td>No</td></tr>
+<tr><td>PEM (.pem, .crt, .key)</td><td>DER en Base64 entre <code>-----BEGIN…</code></td><td>Opcional</td></tr>
+<tr><td>PKCS#7 / P7B</td><td>Cadena de certificados</td><td>No</td></tr>
+<tr><td>PKCS#12 / PFX</td><td>Certificado + cadena + clave, protegido con contraseña</td><td><b>Sí</b></td></tr>
+<tr><td>JKS / PSE (SAP)</td><td>Almacenes de claves</td><td><b>Sí</b></td></tr>
+<tr><td>PKCS#10 (.csr)</td><td>Solicitud de certificado</td><td>No (la firma prueba que tenés la privada)</td></tr>
+</table></div>
+<p class="muted">Regla: todo lo que contenga una clave privada es un secreto. No se manda por correo ni se sube al repositorio.</p>
+
+<h3>Clases y tipos de certificado</h3>
+<ul>
+<li><b>Clases</b> (según cuánto se verifica): <b>1</b> nombre y correo · <b>2</b> + documento con foto · <b>3</b> + verificación crediticia · <b>4</b> + cargo dentro de la organización.</li>
+<li><b>Tipos</b>: personal, de pertenencia a empresa, de representante, de persona jurídica, de atributo (médico, apoderado…), de servidor seguro (TLS) y de firma de código.</li>
+<li><b>Web</b>: <b>DV</b> (control del dominio, automático y gratis con Let's Encrypt, ≈ 93-96% de los sitios) · <b>OV</b> (verifica la organización) · <b>EV</b> (verificación extendida; los navegadores ya no lo distinguen visualmente).</li>
+<li><b>Certificate Transparency</b> (RFC 9162): toda CA pública registra cada certificado en logs públicos de solo agregado (árboles de Merkle). El certificado lleva SCT y sin ellos Chrome y Safari lo rechazan.</li>
+</ul>
+
+<h3>Ciclo de vida y vigencias</h3>
+<p>Generar la clave (en el equipo que la va a usar) → CSR → validar y emitir → instalar (hoja + intermedias) → monitorear → renovar (idealmente con <b>clave nueva</b>) → revocar o archivar.</p>
+<div class="tw"><table>
+<tr><th>Hasta mar-2026</th><th>Mar-2026</th><th>Mar-2027</th><th>Mar-2029</th></tr>
+<tr><td>398 días</td><td>200 días</td><td>100 días</td><td><b>47 días</b></td></tr>
+</table></div>
+<p class="muted">CA/Browser Forum, voto SC-081. Con vigencias así es obligatorio automatizar (ACME, RFC 8555, y herramientas de gestión del ciclo de vida) y tener alertas a 30, 15 y 7 días.</p>
+
+<h3>Marcos y normas</h3>
+<p>X.509 / RFC 5280 (formato) · RFC 3647 (CP/CPS) · CA/Browser Forum Baseline Requirements · WebTrust / ETSI EN 319 401/411 (auditoría) · NIST SP 800-57 (gestión de claves) · SP 800-52r2 (TLS) · FIPS 140-3 (módulos criptográficos) · eIDAS (UE) · Ley 25.506 (AR).</p>
+
+<h3>Diez riesgos de las PKI (Ellison y Schneier)</h3>
+<ol>
+<li>¿En quién confío? (hay muchísimas CA).</li>
+<li>¿Quién tiene acceso a mi clave privada? (sistemas operativos vulnerables, virus, troyanos).</li>
+<li>¿Qué tan seguro es el equipo que verifica? (alguien puede agregar una CA falsa).</li>
+<li>¿Cuál «Jesús Cea» es el correcto? (nombres homónimos).</li>
+<li>¿La CA es realmente una autoridad sobre lo que certifica? (correo, nombre legal…).</li>
+<li>¿El diseño tiene en cuenta al usuario? (casi nadie mira el certificado).</li>
+<li>¿Es la CA o la CA más la RA?</li>
+<li>¿Cómo identifica la CA al usuario?</li>
+<li>¿Los certificados son seguros? (la cadena es tan fuerte como su eslabón más débil).</li>
+<li>¿Por qué existe la estructura de CA? Conclusión: que certifiquen organismos oficiales con autoridad sobre esos datos y usar tarjetas chip (como el proyecto CERES).</li>
+</ol>
+
+<h3>Incidentes reales</h3>
+<ul>
+<li><b>2001</b>: Verisign emite 2 certificados a nombre de <b>Microsoft</b> a desconocidos. No tenían enlace a una CRL e Internet Explorer no consultaba CRL.</li>
+<li><b>2006</b>: phishing a Mountain America Credit Union con un certificado válido de <code>mountain-america.net</code>.</li>
+<li><b>Marzo de 2011</b>: atacantes comprometen la cuenta de un socio de <b>Comodo</b> y generan 8 certificados falsos (mail.google.com, www.google.com…), según la filmina.</li>
+<li><b>Julio-agosto de 2011</b>: atacantes entran en la red de la CA <b>DigiNotar</b> y generan más de 200 certificados falsos, según la filmina. La CA termina quebrando.</li>
+</ul>
+<p><b>Usos de una PKI</b>: correo (S/MIME, OpenPGP), documentos (XML-DSig), autenticación de usuarios (tarjeta inteligente, TLS de cliente), arranque de IKE y SSL/TLS. <b>Herramientas</b>: ssllabs.com, ssl-tools.net, crt.sh.</p>
+</section>
+
+<!-- ======================= EJERCICIOS ======================= -->
+<section id="ej">
+<h2>Ejercicios tipo (con resolución)</h2>
+<p class="muted">Todos los números están verificados con Python. Intentá resolverlos antes de abrir la solución.</p>
+
+<details><summary>E1 · RSA: p = 7, q = 13, e = 5. Calcular d, cifrar N = 48 y descifrar.</summary>
+<pre>n = 91, φ = 6·12 = 72, mcd(5,72) = 1 ✓
+d = inv(5,72): 5·29 = 145 = 2·72 + 1 → d = 29
+C = 48^5 mod 91 = 55 ;  N = 55^29 mod 91 = 48 ✓</pre></details>
+
+<details><summary>E2 · ¿Cuántos números no cifrables tiene la clave p = 7, q = 13, e = 5? ¿Y p = 7, q = 19, e = 5?</summary>
+<pre>σ = [1+mcd(4,6)]·[1+mcd(4,12)] = 3·5 = 15
+   {0,1,8,13,14,21,27,34,57,64,70,77,78,83,90}  (la lista del TP sin el 0)
+σ = [1+mcd(4,6)]·[1+mcd(4,18)] = 3·3 = 9
+   {0,1,20,56,57,76,77,113,132}</pre></details>
+
+<details><summary>E3 · Claves privadas parejas para p = 7, q = 13, e = 5 y para p = 7, q = 19, e = 5.</summary>
+<pre>(7,13): λ = mcm(6,12) = 12 ; inv(5,12) = 5 → 5, 17, [29], 41, 53, 65, 77, 89
+        d = 29 ; la CPP que aparece en el TP es d_i = 17 ✓
+(7,19): φ = 108 → d = inv(5,108) = 65 ; λ = mcm(6,18) = 18 ; inv(5,18) = 11
+        → 11, 29, 47, [65], 83, 101, 119   (el TP encuentra 29 y 11) ✓</pre></details>
+
+<details><summary>E4 · Fermat: factorizar n = 45.431.</summary>
+<pre>√45.431 ≈ 213,14 → x = 214: 365 ✗ ; 215: 794 ✗ ; 216: 1.225 = 35² ✓
+p = 216 − 35 = 181 ; q = 216 + 35 = 251</pre></details>
+
+<details><summary>E5 · Cifrado cíclico: n = 187, e = 7, se captura C = 50. Hallar el secreto.</summary>
+<pre>50^7 mod 187 = 118 → 118^7 = 101 → 101^7 = 84 → 84^7 = 50 (volvió) → K = 84</pre></details>
+
+<details><summary>E6 · Diffie-Hellman: p = 1999, α = 33, a = 47, b = 117.</summary>
+<pre>A envía 1343, B envía 1991, K = 1506</pre></details>
+
+<details><summary>E7 · ElGamal: p = 13, α = 6, b = 5, cifrar N = 10 con v = 4.</summary>
+<pre>pública α^b = 2 ; C = (6^4, 10·2^4) mod 13 = (9, 4)
+descifrar: 9^5 mod 13 = 3 ; inv(3,13) = 9 ; 4·9 mod 13 = 10 ✓</pre></details>
+
+<details><summary>E8 · DSS: p = 223, q = 37, α = 17, x = 25, k = 12, h(M) = 30. Firmar y verificar.</summary>
+<pre>y = 17^25 mod 223 = 30 ; r = (17^12 mod 223) mod 37 = 171 mod 37 = 23
+s = (30 + 25·23)·inv(12,37) mod 37 = 605·34 mod 37 = 35   → (23, 35)
+w = inv(35,37) = 18 ; u = 22 ; v = 7 ; (17^22·30^7 mod 223) mod 37 = 23 ✓</pre></details>
+
+<details><summary>E9 · Paradoja del cumpleaños: ¿cuántos intentos para una colisión en SHA-256? ¿Y en un hash de 4 bits?</summary>
+<p>SHA-256: 2<sup>128</sup>. Hash de 4 bits: 2<sup>2</sup> = 4 intentos para tener probabilidad ≈ 50% (hay solo 16 valores posibles).</p></details>
+
+<details><summary>E10 · Relleno MD5 de «Hola, buenos días. ¿Cómo estás?» (31 bytes)</summary>
+<pre>31 bytes = 248 bits = 0xF8
+Bloque de 64 bytes = 31 (mensaje) + 25 (relleno: 0x80 + 24 bytes 00) + 8 (longitud)
+Relleno = 25 bytes = 200 bits
+MD5   (little-endian): F8 00 00 00 00 00 00 00
+SHA-1 (big-endian):    00 00 00 00 00 00 00 F8</pre>
+<p class="muted">Si el texto se codifica en UTF-8 en vez de ANSI, «í», «¿», «ó» y «á» ocupan 2 bytes cada uno y el mensaje pasa a tener 35 bytes. CriptoRes usa ANSI (31 bytes).</p></details>
+</section>
+
+<!-- ======================= TP ======================= -->
+<section id="tp">
+<h2>Respuestas a las preguntas de los TP</h2>
+<details><summary>TP4 · ¿Alcanzan 64 bits para indicar el tamaño del archivo?</summary>
+<p>Sí. 2<sup>64</sup> bits = 2<sup>61</sup> bytes ≈ 2,3·10<sup>18</sup> bytes ≈ <b>2 exabytes (EiB)</b> en un solo mensaje. Es más que cualquier archivo real; el volumen mundial de datos se mide en zettabytes, pero en total y no por archivo. Además, MD5 guarda la longitud mod 2<sup>64</sup>.</p></details>
+<details><summary>TP4 · ¿Por qué se procesan 64 bytes para un mensaje corto?</summary><p>Porque el bloque mínimo es de 512 bits = 64 bytes: mensaje + relleno + 8 bytes de longitud siempre completan al menos un bloque.</p></details>
+<details><summary>TP4 · Mensaje de exactamente 512 bits (64 bytes): ¿cuántos bloques?</summary><p><b>Dos</b>. El relleno es obligatorio (al menos un bit 1) y quedan 64 bits para la longitud, así que hace falta un bloque extra completo de relleno y longitud. Lo mismo pasa con más de 448 bits en el último bloque. Por eso CriptoRes solo muestra el relleno de mensajes de hasta 448 bits = 56 bytes.</p></details>
+<details><summary>TP4 · SHA-1 no acepta mensajes de 2<sup>64</sup> bits o más: ¿cuántos bytes son?</summary><p>2<sup>61</sup> = 2.305.843.009.213.693.952 bytes ≈ 2 EiB.</p></details>
+<details><summary>Práctica 4.2 · ¿Por qué contamos solo los unos del XOR?</summary><p>Porque el XOR da 1 exactamente donde los bits <b>difieren</b> y 0 donde son iguales. La cantidad de unos es la distancia de Hamming, o sea los bits que cambiaron. En el ejemplo de MD5 dio 63 de 128 (≈ 50%) y en SHA-1, 85 de 160.</p></details>
+<details><summary>Práctica 4.2 · ¿Por qué conviene hacer el XOR con las entradas en hexadecimal?</summary><p>Porque al pasar a binario se <b>pierden los ceros a la izquierda</b> y las cadenas quedan de distinto largo (aparece un error o hay que rellenar a mano). El hexadecimal mantiene la longitud fija (32 dígitos en MD5, 40 en SHA-1).</p></details>
+<details><summary>Práctica 4.2 · ¿Por qué se produce el efecto avalancha?</summary><p>Por la <b>difusión</b> del diseño: funciones no lineales (F, G, H, I), rotaciones, sumas mod 2<sup>32</sup>, 64 u 80 pasos encadenados en los que cada palabra del mensaje entra varias veces, y la expansión W<sub>t</sub> en SHA-1. Un bit distinto se propaga a todo el estado.</p></details>
+<details><summary>Práctica 4.2 · ¿Los dos números de 1024 bits que colisionan podrían ser un módulo RSA?</summary><p><b>No</b>. Terminan en <code>…a70</code> (hexadecimal), o sea que son <b>pares</b>, divisibles por 2, y se factorizan al instante. Un módulo RSA es producto de dos primos grandes impares. Lo que sí demostraron Lenstra, Wang y de Weger (2005) es que se pueden construir módulos RSA y certificados X.509 válidos que colisionan en MD5.</p></details>
+<details><summary>Práctica 4.2 · ¿Cuánta vida le queda a SHA-1? ¿SHA-2 es definitivo? ¿Por qué no usamos SHA-3?</summary>
+<ul>
+<li><b>SHA-1</b>: ya está roto (SHAttered 2017, colisión de prefijo elegido «Shambles» 2020). NIST lo retira en 2030 y ya no se acepta en certificados.</li>
+<li><b>SHA-0/SHA-1 y la NSA</b>: SHA-0 (1993) se retiró enseguida por una falla «no explicada» y SHA-1 la corrigió agregando la rotación &lt;&lt;&lt;1 en la expansión.</li>
+<li><b>SHA-2</b>: hoy es seguro, pero es una solución temporal: comparte la estructura Merkle-Damgård con MD5 y SHA-1 (y es vulnerable a extensión de longitud si se usa como MAC sin HMAC).</li>
+<li><b>SHA-3</b>: no hace falta todavía porque SHA-2 no está roto. SHA-2 está en todo el hardware, el software y los estándares, y en CPU suele ser más rápido. SHA-3 es el plan B con un diseño distinto (esponja).</li>
+</ul></details>
+<details><summary>TP5 · ¿Qué es un falso positivo en el ataque por cumpleaños?</summary><p>Un valor d<sub>FP</sub> que descifra <b>solo el número N usado en el ataque</b>, pero no es ni d ni una CPP, así que no sirve para descifrar en general. Ejemplo del TP: para n = 91, d<sub>FP</sub> = 2 aparece con N = 9, 18, 22… Se comprueba con la calculadora: (N<sup>5</sup>)<sup>2</sup> mod 91 = N para ese N y no para otros.</p></details>
+<details><summary>TP5 · Ataque a claves de 50 bits con e = 65.537 y M = 2</summary><p>Con genRSA (unos 5 millones de cifrados por segundo en claves chicas y 1,5 millones en 2048 bits) el ataque prospera en 50 bits. Con una clave de 1024 bits queda «en pausa», porque crece exponencialmente. Moraleja: el ataque es teóricamente válido y prácticamente inviable con tamaños reales.</p></details>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="quiz">
+<h2>Autoevaluación rápida</h2>
+<details><summary>1. ¿Qué diferencia hay entre resistencia débil y fuerte a colisiones?</summary><p>Débil: dado un M <b>fijo</b>, no se puede hallar M' con el mismo hash (segunda preimagen). Fuerte: no se puede hallar <b>ningún par</b>. La fuerte es más difícil de garantizar y se ataca con la paradoja del cumpleaños en 2<sup>n/2</sup>.</p></details>
+<details><summary>2. ¿Por qué se firma el hash y no el mensaje?</summary><p>Porque el cifrado asimétrico es lento (KB/s) y la firma quedaría del tamaño del mensaje. El hash tiene unos cientos de bits.</p></details>
+<details><summary>3. ¿Qué no aporta un MAC que sí aporta la firma digital?</summary><p>El <b>no repudio</b>: en un MAC los dos extremos tienen la misma clave, así que cualquiera de los dos pudo generarlo.</p></details>
+<details><summary>4. ¿Por qué HMAC y no simplemente H(K‖M)?</summary><p>H(K‖M) con hashes Merkle-Damgård (MD5, SHA-1, SHA-2) es vulnerable al <b>ataque de extensión de longitud</b>. La doble aplicación con ipad y opad lo evita. Además HMAC está probado y estandarizado (RFC 2104).</p></details>
+<details><summary>5. ¿Para qué sirven la sal y la pimienta?</summary><p>La <b>sal</b> (aleatoria, por usuario, guardada con el hash) evita las tablas arcoíris y que dos contraseñas iguales tengan el mismo hash. La <b>pimienta</b> (secreta, fuera de la base de datos) protege si se roba la base.</p></details>
+<details><summary>6. ¿En qué se basa la seguridad de RSA, DH, ElGamal, DSS y ECC?</summary><p>RSA: factorización (PFNG). DH, ElGamal y DSS: logaritmo discreto (PLD). ECC: logaritmo discreto elíptico (PLDE).</p></details>
+<details><summary>7. ¿Por qué e = 65.537?</summary><p>Es primo (cuarto número de Fermat, F4 = 2<sup>16</sup>+1) y en binario tiene solo dos unos (<code>10000000000000001</code>), así que cifrar es rápido con exponenciación rápida. No es tan chico como para permitir ataques de exponente pequeño (e = 3).</p></details>
+<details><summary>8. ¿Qué pasa si p y q son muy cercanos?</summary><p>n se factoriza rápido con el método de Fermat, porque (p−q)/2 es chico y (p+q)/2 ≈ √n.</p></details>
+<details><summary>9. ¿Cómo se evita el ataque cíclico?</summary><p>Con <b>primos seguros</b>, que hacen que los ciclos o subgrupos sean enormes. Además, con n de 2048 bits es inviable.</p></details>
+<details><summary>10. ¿Qué gana DSS frente a la firma ElGamal?</summary><p>Firmas más cortas, porque (r, s) va módulo q (160 bits) en vez de p (1024). La seguridad es la misma porque el PLD en el subgrupo q obliga a resolverlo en p.</p></details>
+<details><summary>11. ¿Qué es un certificado digital y quién lo firma?</summary><p>Un documento X.509 que liga una identidad con una clave pública, firmado con la <b>clave privada de la CA</b>. Se verifica con la pública de la CA, que está en el almacén de confianza.</p></details>
+<details><summary>12. ¿Por qué se prefiere OCSP a la CRL?</summary><p>Porque está más actualizado, consulta un solo certificado (menos tráfico y procesamiento), no expone la lista entera, que es sensible, y la CRL hay que recorrerla secuencialmente.</p></details>
+<details><summary>13. Firma digital, electrónica o digitalizada: ¿cuál tiene presunción legal en Argentina?</summary><p>Solo la <b>digital</b> (Ley 25.506, con certificado de un certificador licenciado). En la electrónica, si se la desconoce, quien la invoca debe probarla. La digitalizada no tiene valor.</p></details>
+<details><summary>14. ¿Por qué DH «puro» es vulnerable a MITM?</summary><p>Porque no autentica los valores públicos α<sup>a</sup> y α<sup>b</sup>: un atacante en el medio acuerda una clave con cada parte. Se resuelve firmando o certificando esos valores (por ejemplo en TLS o IKE).</p></details>
+<details><summary>15. ¿Qué ventaja y qué riesgo tiene ElGamal frente a RSA en el cifrado?</summary><p>Ventaja: es probabilístico (con v aleatorio, el mismo mensaje da criptogramas distintos). Riesgo y costo: el criptograma ocupa el doble y, si se repite v, se filtra la relación entre mensajes.</p></details>
+<details><summary>16. Con SC-081, ¿cuánto durará un certificado TLS público en 2029 y qué implica?</summary><p>47 días. Implica renovar unas 8 veces por año, así que hay que automatizar con ACME y CLM y rotar la clave en cada renovación.</p></details>
+</section>
+</main>
+<footer>Fuentes: filminas CA-U4 Hash, CA-U5 RSA, CA-U5 Firma Digital, ElGamal + CE, TP Unidad 4, Práctica 4.2 y TP Unidad 5. Las cuentas de los ejemplos se verificaron con Python.</footer>
+</body>
+</html>

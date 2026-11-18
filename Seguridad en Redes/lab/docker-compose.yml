@@ -1,0 +1,155 @@
+# Laboratorio Seguridad en Redes - topologia del esquema de catedra
+#
+#   Internet <- NAT Docker <- [wan 192.168.123.0/24]
+#                                   | eth1 .236
+#                              +----+----+
+#                              |   FW    |  ip_forward=1 + iptables
+#                              +----+----+
+#                                   | eth0 192.168.1.254
+#               [intnet 192.168.1.0/24]  (bridge SIN IP: solo se sale por el FW)
+#          CLI .1    DNS .10    PRX .20    WWW .50    RAD .60
+#                                                       | eth1
+#                                              [dbnet]--+-- DB
+
+x-nodo: &nodo
+  image: lab-fedora-net
+  cap_add: [NET_ADMIN, NET_RAW]
+  depends_on: [fw]
+
+services:
+
+  fw:
+    build: .
+    image: lab-fedora-net
+    container_name: lab-fw
+    hostname: fw
+    cap_add: [NET_ADMIN, NET_RAW]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    depends_on: []
+    # Equivalente al adaptador host-only de VirtualBox: unico punto de
+    # entrada desde Windows. El FW debe hacer DNAT hacia los servicios.
+    ports:
+      - "8080:80"     # -> www  192.168.1.50:80
+      - "3128:3128"   # -> prx  192.168.1.20:3128
+      - "5354:53/udp" # -> dns  192.168.1.10:53
+    networks:
+      wan:
+        ipv4_address: 192.168.123.236
+        priority: 100
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth1
+      intnet:
+        ipv4_address: 192.168.1.254
+        priority: 10
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+    command: >
+      sh -c "ip route replace default via 192.168.123.1 dev eth1 && sleep infinity"
+
+  cli:
+    <<: *nodo
+    container_name: lab-cli
+    hostname: cli
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.1
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+    command: >
+      sh -c "ip route replace default via 192.168.1.254 && sleep infinity"
+
+  dns:
+    <<: *nodo
+    container_name: lab-dns
+    hostname: dns
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.10
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+    command: >
+      sh -c "ip route replace default via 192.168.1.254 && sleep infinity"
+
+  prx:
+    <<: *nodo
+    container_name: lab-prx
+    hostname: prx
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.20
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+    command: >
+      sh -c "ip route replace default via 192.168.1.254 && sleep infinity"
+
+  www:
+    <<: *nodo
+    container_name: lab-www
+    hostname: www
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.50
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+    command: >
+      sh -c "ip route replace default via 192.168.1.254 && sleep infinity"
+
+  rad:
+    <<: *nodo
+    container_name: lab-rad
+    hostname: rad
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.60
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth0
+      dbnet:
+        ipv4_address: 192.168.200.60
+        driver_opts:
+          com.docker.network.endpoint.ifname: eth1
+    command: >
+      sh -c "ip route replace default via 192.168.1.254 && sleep infinity"
+
+  db:
+    image: mariadb:11
+    container_name: lab-db
+    hostname: db
+    environment:
+      MARIADB_ROOT_PASSWORD: lab
+      MARIADB_DATABASE: radius
+      MARIADB_USER: radius
+      MARIADB_PASSWORD: radius
+    networks:
+      dbnet:
+        ipv4_address: 192.168.200.10
+
+networks:
+
+  # OJO: 'lab-ext-wan' NO es un nombre cosmetico. Docker decide a que IP del
+  # contenedor apunta el DNAT de los puertos publicados segun el orden
+  # alfabetico del NOMBRE de red. Tiene que ordenar antes que 'lab-intnet',
+  # cuyo bridge no tiene IP (inhibit_ipv4) y no es enrutable desde Windows.
+  # Si se renombra a 'lab-wan', los puertos publicados dejan de funcionar.
+  wan:
+    name: lab-ext-wan
+    ipam:
+      config:
+        - subnet: 192.168.123.0/24
+
+  intnet:
+    name: lab-intnet
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+          gateway: 192.168.1.253
+
+  dbnet:
+    name: lab-dbnet
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+    ipam:
+      config:
+        - subnet: 192.168.200.0/24
