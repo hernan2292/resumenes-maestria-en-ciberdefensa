@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cripto U4 y U5 fácil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a2e; --card:#18223a; --text:#e8edf6; --muted:#9aa7bd;
+  --border:rgba(255,255,255,.09); --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --code:#0e1527; --font:'Inter',system-ui,sans-serif; --mono:'Fira Code',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f6f8fc; --panel:#ffffff; --card:#f1f4fa; --text:#111827; --muted:#5b6578;
+    --border:rgba(15,23,42,.1); --accent:#0369a1; --ok:#047857; --warn:#b45309; --bad:#b91c1c; --code:#eef2f8; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.65;font-size:16px}
+header{padding:28px 16px 12px;max-width:820px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+nav .inner{max-width:820px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);padding:6px 11px;border-radius:999px;font-size:.85rem}
+main{max-width:820px;margin:0 auto;padding:8px 16px 60px}
+section{margin-top:30px}
+h2{font-size:1.35rem;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 12px}
+h3{font-size:1.1rem;margin:24px 0 8px;color:var(--accent)}
+.idea{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px 0}
+.idea .t{font-weight:700;display:block;margin-bottom:4px}
+.analogia{border-left:4px solid var(--ok);background:var(--card);padding:10px 14px;border-radius:8px;margin:10px 0}
+.analogia::before{content:"🧩 Pensalo así: ";font-weight:700;color:var(--ok)}
+.examen{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:8px;margin:10px 0}
+.examen::before{content:"📝 Si te preguntan: ";font-weight:700;color:var(--warn)}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:.88rem;background:var(--code);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+.tw{overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Criptografía Aplicada U4 y U5, explicada fácil</h1>
+  <p>Primero la idea con palabras simples, después un ejemplo con números chiquitos y al final lo que conviene decir en el examen.</p>
+</header>
+<nav><div class="inner">
+  <a href="#base">0. Lo básico</a>
+  <a href="#hash">1. Hash</a>
+  <a href="#mac">2. MAC y contraseñas</a>
+  <a href="#asim">3. Clave pública</a>
+  <a href="#dh">4. Diffie-Hellman</a>
+  <a href="#rsa">5. RSA</a>
+  <a href="#ataques">6. Ataques a RSA</a>
+  <a href="#elgamal">7. ElGamal, DSS, curvas</a>
+  <a href="#firma">8. Firma y certificados</a>
+  <a href="#mapa">9. Mapa final</a>
+</div></nav>
+<main>
+
+<!-- 0 -->
+<section id="base">
+<h2>0. Lo básico que se usa en todo</h2>
+
+<h3>¿Qué es «mod»?</h3>
+<p>Es el <b>resto de una división</b>. Funciona como un reloj: después del 12 vuelve al 1.</p>
+<pre>17 mod 5 = 2     (17 ÷ 5 = 3 y sobran 2)
+14 mod 12 = 2    (las 14 h son las 2 de la tarde)</pre>
+<p>En criptografía se hacen todas las cuentas «mod algo» para que los números no crezcan infinitamente: siempre quedan entre 0 y ese número.</p>
+
+<h3>¿Qué es el «inverso» (inv)?</h3>
+<p>Es el número que, multiplicado por otro, da 1 en ese «reloj».</p>
+<pre>inv(5, 72) = 29   porque 5 × 29 = 145 y 145 mod 72 = 1</pre>
+<p>Sirve para «deshacer» una operación. En RSA, la clave privada es el inverso de la pública.</p>
+
+<h3>Las 4 cosas que la criptografía quiere proteger</h3>
+<div class="tw"><table>
+<tr><th>Objetivo</th><th>En palabras simples</th><th>Se logra con…</th></tr>
+<tr><td><b>Confidencialidad</b></td><td>Que nadie más lo pueda leer</td><td>Cifrar</td></tr>
+<tr><td><b>Integridad</b></td><td>Que nadie lo haya cambiado</td><td>Hash, MAC</td></tr>
+<tr><td><b>Autenticidad</b></td><td>Saber quién lo mandó de verdad</td><td>MAC, firma digital</td></tr>
+<tr><td><b>No repudio</b></td><td>Que después no pueda decir «yo no fui»</td><td>Solo la firma digital</td></tr>
+</table></div>
+</section>
+
+<!-- 1 HASH -->
+<section id="hash">
+<h2>1. Funciones hash (Unidad 4)</h2>
+
+<div class="idea"><span class="t">La idea</span>
+Un hash es una función que toma <b>cualquier cosa</b> (una palabra, un PDF, una película) y devuelve un <b>código corto de tamaño fijo</b>, siempre el mismo para la misma entrada.</div>
+<div class="analogia">es la <b>huella dactilar</b> de un archivo. La huella es chica, identifica a la persona, pero de la huella no podés reconstruir a la persona entera.</div>
+<pre>MD5("Hola")  → 128 bits (32 caracteres hexa)
+MD5("hola")  → otro valor totalmente distinto</pre>
+
+<h3>Las propiedades, con palabras simples</h3>
+<ol>
+<li><b>Ida sin vuelta</b> (unidireccional): del hash no se puede volver al mensaje.</li>
+<li><b>Tamaño fijo</b> (compresión): entre lo que entre, sale siempre el mismo largo.</li>
+<li><b>Rápida de calcular</b>.</li>
+<li><b>Efecto avalancha</b> (difusión): si cambiás <b>1 letra</b>, cambia <b>más o menos la mitad</b> del hash. En la práctica, «carro» y «barro» dieron hashes completamente distintos.</li>
+<li><b>Sin colisiones</b>: no debería poder encontrarse dos mensajes distintos con el mismo hash.
+  <ul>
+  <li><b>Resistencia débil</b>: te doy UN mensaje y no podés encontrar otro con su mismo hash.</li>
+  <li><b>Resistencia fuerte</b>: no podés encontrar NINGÚN par que choque, aunque elijas los dos.</li>
+  </ul></li>
+</ol>
+
+<h3>¿Qué es una colisión y por qué es grave?</h3>
+<p>Una <b>colisión</b> es cuando dos mensajes distintos dan el mismo hash. Es grave porque la firma digital se hace sobre el hash: si dos documentos tienen el mismo hash, <b>la firma de uno sirve para el otro</b>.</p>
+<div class="analogia">firmás un contrato que dice «Rechazamos la oferta». Alguien fabrica otro que dice «Firmá todo lo que te pongan» con el mismo hash. Tu firma vale para los dos.</div>
+
+<h3>Paradoja del cumpleaños</h3>
+<p>¿Cuántas personas tiene que haber en un aula para que haya más de un 50% de chances de que dos cumplan el mismo día? Parece que serían muchas, pero son solo <b>23</b>. Es porque no buscás a alguien que cumpla el mismo día que vos, sino a <b>cualquier par</b> entre todos.</p>
+<p>Con los hash pasa lo mismo: encontrar una colisión cuesta mucho menos de lo que parece. <b>Cuesta la raíz cuadrada</b> de la cantidad de valores posibles.</p>
+<pre>Hash de n bits → colisión en unos 2^(n/2) intentos
+MD5 (128 bits)    → 2^64   ← hoy es alcanzable: ROTO
+SHA-1 (160 bits)  → 2^80   ← ROTO (2017)
+SHA-256 (256 bits) → 2^128 ← seguro</pre>
+<div class="examen">«La seguridad de un hash ante colisiones es la mitad de sus bits, por la paradoja del cumpleaños».</div>
+
+<h3>Los algoritmos, en simple</h3>
+<div class="tw"><table>
+<tr><th>Algoritmo</th><th>Tamaño</th><th>¿Usar?</th><th>Lo que hay que recordar</th></tr>
+<tr><td>MD5</td><td>128 bits</td><td class="bad">No</td><td>Roto desde 2004-2005. En la práctica hubo dos programas, dos fotos y dos PDF distintos con el mismo MD5.</td></tr>
+<tr><td>SHA-1</td><td>160 bits</td><td class="bad">No</td><td>Roto en 2017 (SHAttered: dos PDF con el mismo SHA-1).</td></tr>
+<tr><td>SHA-2 (SHA-256…)</td><td>224 a 512</td><td class="ok">Sí</td><td>Es el que se usa hoy.</td></tr>
+<tr><td>SHA-3 (Keccak)</td><td>224 a 512</td><td class="ok">Sí</td><td>Ganó un concurso del NIST (2012, estándar en 2015). Funciona distinto (esponja). Es el «plan B» si SHA-2 cae.</td></tr>
+</table></div>
+
+<h3>¿Cómo funciona MD5 por dentro? (versión corta)</h3>
+<ol>
+<li>Se completa el mensaje hasta que mida un múltiplo de 512 bits: se agrega un <b>1</b>, después <b>ceros</b> y al final <b>64 bits que dicen el largo original</b>. Eso es el <b>relleno</b>.</li>
+<li>Se corta en bloques de 512 bits.</li>
+<li>Hay 4 «cajitas» (A, B, C, D) con valores iniciales fijos.</li>
+<li>Cada bloque se «licúa» con esas cajitas en <b>64 pasos</b> de mezcla.</li>
+<li>Lo que queda en las cajitas al final es el hash (4 × 32 = 128 bits).</li>
+</ol>
+<p><b>SHA-1</b> es igual pero con <b>5 cajitas</b> (160 bits) y <b>80 pasos</b>.</p>
+<p><b>Little-endian vs big-endian</b> es solo el <b>orden en que se escriben los bytes</b>. MD5 escribe «al revés», empezando por el byte chico (como Intel). SHA-1 los escribe «al derecho» (como SUN). Por eso en la práctica el largo del mensaje aparece al principio en MD5 y al final en SHA-1.</p>
+<div class="analogia">es como escribir la fecha 18/11/2026 o 2026/11/18: el dato es el mismo, cambia el orden.</div>
+
+<h3>¿Por qué un mensaje de exactamente 64 bytes usa 2 bloques?</h3>
+<p>Porque el relleno es <b>obligatorio</b> y siempre hay que guardar 8 bytes para el largo. Si el mensaje ya ocupa el bloque entero, no entra nada más y hace falta un bloque extra.</p>
+</section>
+
+<!-- 2 MAC -->
+<section id="mac">
+<h2>2. MAC, HMAC y contraseñas</h2>
+
+<h3>El problema del hash solo</h3>
+<p>Un hash dice si el mensaje cambió, pero <b>cualquiera puede calcularlo</b>. Un atacante cambia el mensaje, recalcula el hash y listo.</p>
+
+<h3>MAC: un hash con contraseña</h3>
+<div class="idea"><span class="t">La idea</span>
+Un <b>MAC</b> es un hash que se calcula usando una <b>clave secreta</b> que solo conocen el emisor y el receptor. Sin la clave no se puede fabricar un MAC válido.</div>
+<div class="analogia">es un <b>sello lacrado</b> que solo tienen vos y tu socio. Si llega con el sello, lo mandó uno de los dos y nadie lo tocó.</div>
+<p><b>HMAC</b> es la forma estándar de hacer un MAC usando una función hash (por ejemplo HMAC-SHA256). Mezcla la clave con el mensaje y aplica el hash <b>dos veces</b> (una con «ipad» y otra con «opad», que son dos constantes).</p>
+<div class="examen">«El MAC da integridad y autenticación, pero <b>NO da no repudio</b>: como los dos tienen la misma clave, cualquiera de los dos pudo haberlo generado. La firma digital sí da no repudio».</div>
+
+<h3>Guardar contraseñas</h3>
+<p>Los sistemas no guardan tu contraseña, guardan su hash. Pero hay trampas:</p>
+<ul>
+<li><b>Tablas arcoíris</b>: listas gigantes ya calculadas de «contraseña → hash». Si tu hash está en la lista, sale tu contraseña.</li>
+<li><b>Sal</b>: un valor aleatorio distinto para cada usuario que se mezcla con la contraseña antes del hash. Así dos personas con la contraseña «1234» tienen hashes distintos y las tablas no sirven. Se guarda junto al hash. Mínimo 32 bits.</li>
+<li><b>Pimienta</b>: igual que la sal, pero es un secreto guardado <b>fuera</b> de la base de datos.</li>
+<li><b>Algoritmos lentos a propósito</b> (bcrypt, scrypt, Argon2, PBKDF2): cuanto más lento el hash, más tarda el atacante. Con MD5 se rompe una contraseña en 9 horas; con bcrypt, en 2.700 años.</li>
+</ul>
+</section>
+
+<!-- 3 ASIMETRICA -->
+<section id="asim">
+<h2>3. Criptografía de clave pública (asimétrica)</h2>
+
+<h3>El problema de la clave simétrica</h3>
+<p>En simétrica (AES, DES), los dos usan <b>la misma clave</b>. ¿Cómo se la pasás al otro sin que la intercepten? Además, con muchas personas se necesitan muchísimas claves: 140 embajadas necesitan 9.730 claves distintas (fórmula k·(k−1)/2).</p>
+
+<h3>La solución: dos claves</h3>
+<div class="idea"><span class="t">La idea</span>
+Cada persona tiene <b>un par de claves</b>:
+<ul>
+<li><b>Clave pública</b>: la puede ver todo el mundo.</li>
+<li><b>Clave privada</b>: solo la tiene su dueño.</li>
+</ul>
+Lo que cierra una, solo lo abre la otra.</div>
+<div class="analogia">la clave pública es un <b>candado abierto</b> que repartís a todo el mundo. Cualquiera puede cerrar una caja con tu candado, pero <b>solo vos tenés la llave</b> (la privada) para abrirla.</div>
+
+<h3>Los dos usos (esto es clave para el examen)</h3>
+<div class="tw"><table>
+<tr><th>Quiero…</th><th>Uso la clave…</th><th>Resultado</th></tr>
+<tr><td><b>Mandar algo secreto</b> a Juan</td><td><b>Pública de Juan</b></td><td>Solo Juan lo puede abrir (confidencialidad)</td></tr>
+<tr><td><b>Firmar</b> algo para demostrar que fui yo</td><td><b>Mi privada</b></td><td>Todos verifican con mi pública que fui yo (autenticidad)</td></tr>
+</table></div>
+<p><b>Desventaja</b>: es <b>muy lenta</b>. Por eso se usa para pasar una clave simétrica corta (que después cifra todo rápido) o para firmar el <b>hash</b> en lugar del documento entero.</p>
+</section>
+
+<!-- 4 DH -->
+<section id="dh">
+<h2>4. Diffie-Hellman: ponerse de acuerdo en una clave a la vista de todos</h2>
+<div class="idea"><span class="t">La idea</span>
+Dos personas que nunca se vieron <b>acuerdan una clave secreta</b> hablando por un canal que todos escuchan, y el que escucha no puede deducirla.</div>
+<div class="analogia">las pinturas. Los dos arrancan con el mismo color público (amarillo). Cada uno le agrega un color secreto suyo y le manda la mezcla al otro. Cada uno le agrega su secreto a lo que recibió. Los dos terminan con <b>el mismo color final</b>. El espía vio las mezclas intermedias, pero separar los colores es imposible.</div>
+<pre>Públicos: p = 23 (primo) y α = 5 (generador)
+Alicia elige a = 6 (secreto)   → manda 5^6 mod 23 = 8
+Bernardo elige b = 15 (secreto) → manda 5^15 mod 23 = 19
+Alicia:  19^6  mod 23 = 2
+Bernardo: 8^15 mod 23 = 2      → ¡los dos tienen K = 2!</pre>
+<p>Es seguro porque, sabiendo 5, 23 y 8, averiguar el 6 es muy difícil con números grandes. Eso se llama <b>problema del logaritmo discreto</b>.</p>
+
+<h3>Su debilidad: el hombre en el medio</h3>
+<p>DH no verifica <b>con quién</b> estás hablando. Cristina se mete en el medio, hace un DH con Alicia y otro con Bernardo, y los dos creen que hablan entre ellos, pero todo pasa por ella.</p>
+<div class="examen">«DH no autentica, por eso es vulnerable a MITM. Se soluciona firmando los valores o usando certificados».</div>
+</section>
+
+<!-- 5 RSA -->
+<section id="rsa">
+<h2>5. RSA, paso a paso</h2>
+<div class="idea"><span class="t">La idea</span>
+Multiplicar dos primos es facilísimo (7 × 13 = 91). Hacer lo contrario, encontrar qué dos primos dan 91, es fácil con números chicos y <b>prácticamente imposible</b> con números de 600 dígitos. RSA se apoya en eso.</div>
+
+<h3>Armar las claves (receta)</h3>
+<div class="tw"><table>
+<tr><th>Paso</th><th>Qué hago</th><th>Ejemplo</th><th>¿Secreto?</th></tr>
+<tr><td>1</td><td>Elijo dos primos <b>p</b> y <b>q</b></td><td>p = 7, q = 13</td><td>🔒 Sí</td></tr>
+<tr><td>2</td><td>Los multiplico: <b>n</b> = p × q</td><td>n = 91</td><td>🌍 Público</td></tr>
+<tr><td>3</td><td>Calculo <b>φ(n)</b> = (p−1) × (q−1)</td><td>φ = 6 × 12 = 72</td><td>🔒 Sí</td></tr>
+<tr><td>4</td><td>Elijo <b>e</b>, que no tenga divisores en común con φ</td><td>e = 5</td><td>🌍 Público</td></tr>
+<tr><td>5</td><td>Calculo <b>d</b> = el inverso de e</td><td>d = 29 (5 × 29 = 145 = 2×72 + 1)</td><td>🔒 Sí</td></tr>
+</table></div>
+<p><b>Clave pública = (n, e) = (91, 5)</b>, la que se reparte. <b>Clave privada = d = 29</b>, la que se guarda.</p>
+
+<h3>Usarlas</h3>
+<pre>CIFRAR (con la pública):    C = N^e mod n   →  48^5 mod 91 = 55
+DESCIFRAR (con la privada): N = C^d mod n   →  55^29 mod 91 = 48 ✓</pre>
+<p><b>¿Por qué el atacante no puede sacar d?</b> Para calcular d necesita φ(n), y para φ(n) necesita p y q. Para obtenerlos tiene que <b>factorizar n</b>, que con n de 2048 bits es imposible hoy.</p>
+<p><b>¿Por qué casi siempre e = 65.537?</b> Porque es un primo con pocos «unos» en binario y hace que cifrar sea rápido. Es chico, pero no tan chico como para ser peligroso.</p>
+
+<h3>Las «rarezas» de RSA</h3>
+<div class="idea"><span class="t">Clave privada pareja (CPP)</span>
+Además de d, <b>hay otros números que también descifran</b>. En el ejemplo, la privada es 29, pero 5, 17, 41, 53… también funcionan. No es un peligro real porque con claves grandes esas «parejas» son igual de difíciles de encontrar que d.</div>
+<div class="analogia">una cerradura que por casualidad abre con 2 o 3 llaves distintas, todas igual de difíciles de copiar.</div>
+<div class="idea"><span class="t">Número no cifrable (NNC)</span>
+Hay números que al «cifrarlos» <b>quedan iguales</b>: entran 8 y sale 8. Siempre existen al menos 9 (por ejemplo 0, 1 y n−1). Si se elige mal e, puede haber muchísimos.</div>
+<div class="analogia">un traductor que no sabe traducir ciertas palabras y las deja tal cual.</div>
+</section>
+
+<!-- 6 ATAQUES -->
+<section id="ataques">
+<h2>6. Los ataques a RSA</h2>
+<div class="tw"><table>
+<tr><th>Ataque</th><th>En simple</th><th>Defensa</th></tr>
+<tr><td><b>Factorización</b></td><td>Encontrar p y q a partir de n. Con eso se calcula d.</td><td>n muy grande (2048 bits o más)</td></tr>
+<tr><td><b>Primos muy parecidos</b> (Fermat)</td><td>Si p y q son casi iguales, n está cerca de un cuadrado perfecto y se descubren rápido.</td><td>Elegir p y q bien distintos</td></tr>
+<tr><td><b>Cifrado cíclico</b></td><td>Agarro el mensaje cifrado y lo vuelvo a cifrar una y otra vez con la clave pública. En algún momento <b>vuelve al principio</b>, y el paso anterior era el mensaje original. ¡No necesito d!</td><td>Primos seguros: hacen que la vuelta sea larguísima</td></tr>
+<tr><td><b>Paradoja del cumpleaños</b></td><td>Calculo muchas potencias de un número hasta que dos resultados coinciden. Con esa coincidencia saco d, una CPP o un falso positivo.</td><td>Tamaño de clave (en la práctica es inviable)</td></tr>
+</table></div>
+<h3>Ejemplo de cifrado cíclico</h3>
+<pre>Clave pública: n = 187, e = 7. Capturo C = 50.
+50 → 118 → 101 → 84 → 50  (¡volvió al 50!)
+El número anterior al 50 es el secreto: K = 84</pre>
+<div class="analogia">un reloj: si avanzás siempre de a 7 horas, tarde o temprano volvés a la hora de partida, y la hora anterior es donde estabas antes.</div>
+<p><b>Falso positivo</b> (en el ataque por cumpleaños): un número que descifra <b>solo el mensaje que usé para atacar</b>, pero no sirve para descifrar otros. Parece la clave, pero no lo es.</p>
+</section>
+
+<!-- 7 ELGAMAL -->
+<section id="elgamal">
+<h2>7. ElGamal, DSS y curvas elípticas</h2>
+
+<h3>ElGamal</h3>
+<div class="idea"><span class="t">La idea</span>
+Es como Diffie-Hellman, pero usado para <b>cifrar un mensaje</b>. Cada vez que cifrás se elige un número al azar nuevo, así que <b>el mismo mensaje sale distinto cada vez</b>.</div>
+<ul>
+<li><span class="ok">Ventaja</span>: cifrar dos veces lo mismo da resultados distintos, y el espía no puede saber si mandaste lo mismo.</li>
+<li><span class="bad">Desventaja</span>: el resultado ocupa el <b>doble</b> (son dos números).</li>
+<li><b>Regla de oro</b>: el número al azar <b>nunca se repite</b>. Si se repite, conocer un mensaje revela el otro.</li>
+</ul>
+<pre>Benito publica p = 13, α = 6 y su clave pública 2 (su secreto es b = 5)
+Adela cifra N = 10 eligiendo al azar v = 4:
+   parte 1 = 6^4 mod 13 = 9
+   parte 2 = 10 × 2^4 mod 13 = 4      → manda [9, 4]
+Benito: 9^5 mod 13 = 3 → «divide» 4 entre 3 (en mod 13) → 10 ✓</pre>
+
+<h3>DSS (o DSA)</h3>
+<div class="idea"><span class="t">La idea</span>
+Es el <b>estándar de firma</b> del gobierno de EE. UU. (NIST, 1994). Es una versión de la firma ElGamal que produce <b>firmas mucho más cortas</b>: hace las cuentas en un número chico, q de 160 bits, en vez de uno grande de 1024. Sigue siendo igual de seguro.</div>
+<p>La firma son dos números <b>(r, s)</b>. Quien verifica hace unas cuentas con la clave pública y comprueba que le dé <b>r</b>. Si da r, la firma vale.</p>
+
+<h3>Curvas elípticas (ECC)</h3>
+<div class="idea"><span class="t">La idea</span>
+Usan otro problema matemático difícil (sobre puntos de una curva) que permite <b>la misma seguridad con claves mucho más chicas</b>.</div>
+<div class="tw"><table>
+<tr><th>Seguridad</th><th>RSA necesita</th><th>ECC necesita</th></tr>
+<tr><td>Normal (128 bits)</td><td>3072 bits</td><td><b>256 bits</b></td></tr>
+<tr><td>Alta (256 bits)</td><td>15360 bits</td><td><b>512 bits</b></td></tr>
+</table></div>
+<p>Por eso es ideal para <b>celulares, tarjetas y dispositivos chicos</b>: menos cálculo, menos batería y menos memoria. La versión para firmar se llama <b>ECDSA</b>.</p>
+<div class="analogia">un billar. Desde un punto inicial le pegás a la bola k veces y termina en un lugar. Viendo dónde terminó es imposible saber cuántos golpes le diste. Ese número de golpes es la clave privada.</div>
+
+<h3>¿En qué se basa cada uno?</h3>
+<div class="tw"><table>
+<tr><th>Algoritmo</th><th>Problema difícil</th><th>En criollo</th></tr>
+<tr><td>RSA</td><td>Factorización</td><td>Separar n en p × q</td></tr>
+<tr><td>DH, ElGamal, DSS</td><td>Logaritmo discreto</td><td>Saber a qué potencia elevé el número</td></tr>
+<tr><td>Curvas elípticas</td><td>Logaritmo discreto elíptico</td><td>Saber cuántas veces sumé el punto</td></tr>
+</table></div>
+</section>
+
+<!-- 8 FIRMA -->
+<section id="firma">
+<h2>8. Firma digital y certificados</h2>
+
+<h3>Cómo se firma</h3>
+<ol>
+<li>Al documento le saco el <b>hash</b> (su huella).</li>
+<li>Cifro ese hash con <b>mi clave privada</b>. Eso es la <b>firma</b>.</li>
+<li>Mando el documento + la firma.</li>
+</ol>
+<h3>Cómo se verifica</h3>
+<ol>
+<li>El receptor descifra la firma con <b>mi clave pública</b> y obtiene el hash que yo calculé.</li>
+<li>Calcula él mismo el hash del documento que recibió.</li>
+<li>Si <b>son iguales</b>, el documento no cambió (integridad) y lo firmé yo (autenticidad).</li>
+</ol>
+<div class="examen">«Se firma el hash y no el documento entero porque la criptografía asimétrica es lenta y la firma quedaría tan larga como el documento».</div>
+
+<h3>Firma digital ≠ firma electrónica ≠ firma digitalizada (Ley 25.506)</h3>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>Qué es</th><th>¿Vale legalmente?</th></tr>
+<tr><td><b>Digitalizada</b></td><td>Una foto o escaneo de tu firma en papel</td><td class="bad">No</td></tr>
+<tr><td><b>Electrónica</b></td><td>Cualquier forma electrónica de identificarte a la que le falta algún requisito (por ejemplo, el certificado no es de un certificador licenciado)</td><td>Sí, pero si la niegan, <b>quien la presenta tiene que probarla</b></td></tr>
+<tr><td><b>Digital</b></td><td>Firma con criptografía y certificado de un <b>certificador licenciado</b></td><td class="ok">Sí, plena: se presume que la firmaste vos</td></tr>
+</table></div>
+
+<h3>¿Y el certificado digital qué es?</h3>
+<div class="idea"><span class="t">El problema</span>
+Si te llega una clave pública que dice «soy de Juan», ¿cómo sabés que es de Juan y no de un impostor?</div>
+<div class="idea"><span class="t">La solución</span>
+Un <b>certificado digital</b> es un documento que dice «esta clave pública pertenece a Juan Pérez» y está <b>firmado por una Autoridad de Certificación (CA)</b> en la que todos confían. El formato estándar se llama <b>X.509</b>.</div>
+<div class="analogia">el certificado es tu <b>DNI</b>. Tiene tus datos y tu foto (tu clave pública), y está emitido por el <b>RENAPER</b> (la CA). Le creen a tu DNI porque confían en el RENAPER, no en vos.</div>
+<p><b>¿Qué tiene un certificado?</b> Versión, número de serie, quién lo emitió, desde y hasta cuándo vale, de quién es, su clave pública y la firma de la CA.</p>
+
+<h3>Los actores (PKI = todo el sistema)</h3>
+<div class="tw"><table>
+<tr><th>Sigla</th><th>Qué hace</th><th>Analogía</th></tr>
+<tr><td><b>CA</b></td><td>Emite y revoca certificados</td><td>El RENAPER, que imprime el DNI</td></tr>
+<tr><td><b>RA</b></td><td>Verifica que seas quien decís ser</td><td>La ventanilla donde mostrás tu partida de nacimiento</td></tr>
+<tr><td><b>VA</b></td><td>Responde si un certificado sigue siendo válido</td><td>El que atiende el teléfono para consultas</td></tr>
+<tr><td><b>TSA</b></td><td>Pone sello de fecha y hora</td><td>El sello del correo con la fecha</td></tr>
+</table></div>
+<p>Las CA tienen <b>jerarquía</b>: una CA <b>raíz</b> firma a CA <b>intermedias</b>, que firman los certificados de las personas o los servidores. En Argentina: AC-Raíz → AC-ONTI, AC-AFIP, AC-ANSES…</p>
+
+<h3>Revocación: anular un certificado antes de que venza</h3>
+<p>Pasa si te roban la clave, si cambian tus datos o si hay una orden judicial.</p>
+<div class="tw"><table>
+<tr><th></th><th>CRL</th><th>OCSP</th></tr>
+<tr><td>Qué es</td><td>Una <b>lista</b> de certificados anulados</td><td>Una <b>consulta en línea</b> sobre un certificado</td></tr>
+<tr><td>Analogía</td><td>La lista impresa de DNI robados que tenés que revisar entera</td><td>Llamar por teléfono y preguntar «¿este DNI sigue valiendo?»</td></tr>
+<tr><td>Ventaja</td><td>Funciona sin conexión</td><td><b>Más actualizado y liviano</b> (es el preferido)</td></tr>
+</table></div>
+
+<h3>Certificados de sitios web</h3>
+<ul>
+<li><b>DV</b>: solo comprueba que el dominio es tuyo. Es automático y gratis (Let's Encrypt), y lo tiene la mayoría de la web.</li>
+<li><b>OV</b>: además comprueba que la empresa existe.</li>
+<li><b>EV</b>: verificación más estricta de la empresa.</li>
+</ul>
+<p>Los certificados web duran cada vez menos: 398 días hoy y <b>47 días en 2029</b>. Por eso hay que renovarlos automáticamente.</p>
+
+<h3>Firma digital en Argentina, en la práctica</h3>
+<ul>
+<li><b>Con token</b>: un pendrive especial donde vive tu clave privada y del que no se puede copiar.</li>
+<li><b>Remota sin token</b>: firmás en la web (firmar.gob.ar) con un código del celular.</li>
+<li>La CA <b>nunca tiene tu clave privada</b>: si la perdés, no se recupera y hay que sacar otra.</li>
+</ul>
+</section>
+
+<!-- 9 MAPA -->
+<section id="mapa">
+<h2>9. Mapa final: ¿qué uso para qué?</h2>
+<div class="tw"><table>
+<tr><th>Necesito…</th><th>Herramienta</th></tr>
+<tr><td>Saber si un archivo cambió</td><td><b>Hash</b> (SHA-256)</td></tr>
+<tr><td>Saber si cambió <b>y</b> que lo mandó mi socio (con clave compartida)</td><td><b>MAC / HMAC</b></td></tr>
+<tr><td>Guardar contraseñas</td><td><b>bcrypt, Argon2, PBKDF2</b> + sal</td></tr>
+<tr><td>Acordar una clave con alguien por un canal inseguro</td><td><b>Diffie-Hellman</b> (+ autenticación)</td></tr>
+<tr><td>Mandar un secreto a alguien</td><td><b>RSA o ElGamal</b> con <b>su</b> clave pública</td></tr>
+<tr><td>Firmar con no repudio</td><td><b>Firma digital</b>: RSA, DSS, ECDSA con <b>mi</b> clave privada</td></tr>
+<tr><td>Confiar en que una clave pública es de quien dice</td><td><b>Certificado X.509</b> firmado por una <b>CA</b></td></tr>
+<tr><td>Claves chicas para celulares</td><td><b>Curvas elípticas</b></td></tr>
+</table></div>
+
+<h3>Las 10 frases para el examen</h3>
+<ol>
+<li>Un hash es la huella del mensaje: tamaño fijo, sin vuelta atrás, y un bit cambia la mitad.</li>
+<li>Por la paradoja del cumpleaños, un hash de n bits resiste colisiones solo hasta 2^(n/2).</li>
+<li>MD5 y SHA-1 están rotos; hoy se usa SHA-2 y SHA-3 es la alternativa.</li>
+<li>El MAC da integridad y autenticación, pero no no repudio.</li>
+<li>Las contraseñas se guardan con sal y un algoritmo lento.</li>
+<li>Para cifrar uso la pública del otro; para firmar, mi privada.</li>
+<li>RSA es seguro porque factorizar n es difícil; DH, ElGamal y DSS porque el logaritmo discreto es difícil.</li>
+<li>DH sin autenticación es vulnerable al hombre en el medio.</li>
+<li>Se firma el hash y no el documento porque lo asimétrico es lento.</li>
+<li>Un certificado une una identidad con una clave pública y lo firma una CA en la que todos confían.</li>
+</ol>
+</section>
+</main>
+<footer>Versión simplificada de resumen_U4_U5_ayudamemoria.html. Para fórmulas completas y ejercicios, usá esa guía.</footer>
+</body>
+</html>

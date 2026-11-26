@@ -1,0 +1,22 @@
+$TTL 3600
+@       IN SOA  dns.lab.internal. admin.lab.internal. (
+                2026102001 ; serial
+                3600       ; refresh
+                900        ; retry
+                604800     ; expire
+                300 )      ; negative TTL
+
+        IN NS   dns.lab.internal.
+
+fw      IN A    192.168.1.254
+dns     IN A    192.168.1.10
+prx     IN A    192.168.1.20
+www     IN A    192.168.1.50
+rad     IN A    192.168.1.60
+cli     IN A    192.168.1.1
+db      IN A    10.99.0.2     ; solo alcanzable desde RAD (red dbnet)
+
+gw      IN CNAME fw
+proxy   IN CNAME prx
+web     IN CNAME www
+radius  IN CNAME rad

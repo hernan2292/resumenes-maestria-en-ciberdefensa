@@ -1,0 +1,325 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1252">
+<meta name=ProgId content=Word.Document>
+<meta name=Generator content="Microsoft Word 9">
+<meta name=Originator content="Microsoft Word 9">
+<link rel=File-List href="./squid_files/filelist.xml">
+<title>Transparent proxies with Squid By Ankit fadia hackingtruths.box.sk Proxy
+Servers</title>
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>Ankit Fadia</o:Author>
+  <o:Template>Normal</o:Template>
+  <o:LastAuthor>Ankit Fadia</o:LastAuthor>
+  <o:Revision>1</o:Revision>
+  <o:TotalTime>3</o:TotalTime>
+  <o:Created>2001-07-02T13:57:00Z</o:Created>
+  <o:LastSaved>2001-07-02T14:00:00Z</o:LastSaved>
+  <o:Pages>2</o:Pages>
+  <o:Words>954</o:Words>
+  <o:Characters>5442</o:Characters>
+  <o:Company>Hacking Truths</o:Company>
+  <o:Lines>45</o:Lines>
+  <o:Paragraphs>10</o:Paragraphs>
+  <o:CharactersWithSpaces>6683</o:CharactersWithSpaces>
+  <o:Version>9.2720</o:Version>
+ </o:DocumentProperties>
+</xml><![endif]-->
+<style>
+<!--
+ /* Font Definitions */
+@font-face
+	{font-family:Verdana;
+	panose-1:2 11 6 4 3 5 4 4 2 4;
+	mso-font-charset:0;
+	mso-generic-font-family:swiss;
+	mso-font-pitch:variable;
+	mso-font-signature:647 0 0 0 159 0;}
+ /* Style Definitions */
+p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{mso-style-parent:"";
+	margin:0in;
+	margin-bottom:.0001pt;
+	mso-pagination:widow-orphan;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	mso-fareast-font-family:"Times New Roman";}
+a:link, span.MsoHyperlink
+	{mso-ansi-font-size:11.0pt;
+	mso-bidi-font-size:11.0pt;
+	mso-ascii-font-family:Verdana;
+	mso-hansi-font-family:Verdana;
+	color:#003399;
+	mso-text-animation:none;
+	font-weight:bold;
+	text-decoration:none;
+	text-underline:none;
+	text-decoration:none;
+	text-line-through:none;}
+a:visited, span.MsoHyperlinkFollowed
+	{color:purple;
+	text-decoration:underline;
+	text-underline:single;}
+p
+	{margin-right:0in;
+	mso-margin-top-alt:auto;
+	mso-margin-bottom-alt:auto;
+	margin-left:0in;
+	mso-pagination:widow-orphan;
+	font-size:12.0pt;
+	font-family:Verdana;
+	mso-fareast-font-family:"Times New Roman";
+	mso-bidi-font-family:"Times New Roman";}
+@page Section1
+	{size:8.5in 11.0in;
+	margin:1.0in 1.25in 1.0in 1.25in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;
+	mso-paper-source:0;}
+div.Section1
+	{page:Section1;}
+-->
+</style>
+</head>
+
+<body lang=EN-US link="#003399" vlink=purple style='tab-interval:.5in'>
+
+<div class=Section1>
+
+<p class=MsoNormal><b><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>______________________________________________________________<br
+style='mso-special-character:line-break'>
+<![if !supportLineBreakNewLine]><br style='mso-special-character:line-break'>
+<![endif]><o:p></o:p></span></b></p>
+
+<p class=MsoNormal><b><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Transparent
+Proxies in Squid By Ankit Fadia <a href="mailto:Ankit@bol.net.in"><span
+style='mso-ansi-font-size:10.0pt;mso-bidi-font-size:12.0pt;mso-ascii-font-family:
+"Times New Roman";mso-hansi-font-family:"Times New Roman";font-weight:normal'>Ankit@bol.net.in</span></a><o:p></o:p></span></b></p>
+
+<p class=MsoNormal><b><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>_______________________________________________________________</span></b><span
+style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>With,
+the extremely uncontrollable growth in the number of Hackers, not only system
+administrators of servers have to worry about the security of their system, but
+even if you are running a standalone PPP Linux box, you simply cannot afford to
+ignore your system's security. <o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>If
+your system is the main server which communicates with the external untrusted
+network called the Internet, or even if you simply use your linux box to
+connect to your ISP and surf the net through PPP, then you should definitely
+think about installing a firewall on your system.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>The
+preferable and the best option in this case is to install a commercial
+firewall. However, this option is not always possible and is more often than
+not unnecesarry. Buying, installing and configuring a good commercial firewall
+is not only expensive but most beginners find it pretty formidable. OK, I do
+not want to go through the hassle of a commercial firewall, what do I do? Well,
+'ipchains' hold the key for you.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>The
+Firewalling code in the Linux Kernel chnaged considerably after the release of
+Kernel 2.2. Since then, a lot of new utilites and features have been added.
+Amongst these improvements, is a kewl feature called 'ipchains', which is
+primariarly used for configuring the firewalling rules and other such related
+details. <o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>*************************<br>
+<b>HACKING TRUTH:</b> The usage of ipchains is very much similiar to that of
+ipfwadm. For more information(like, help on setting rules.) refer to the
+wrapper script:<br>
+/sbin/ipfwadm_wrapper<br>
+**************************<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Anyway,
+in this manual, we will learn about how to use ipchains to configure a
+transparent proxy on your linux box. So what exactly is a transparent proxy? <br>
+<br>
+Well, a transparent proxy is basically something which fools the client (who
+connect to the server running the transparent proxy) into believing that they
+are directly connected to the web server (and not through a proxy.). OK, I am
+sorry, that is not exactly the correct way to describe it. ;-) Read on for a
+better description.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Well,
+a transparent proxy works in the following manner: It listens to a specific
+port (like the HTTP port i.e. 80) for any connections. As soon as it gets a
+request for a connection (in this case a HTTP request for a file.) then it
+redirects the user i.e. connection to another port on the same machine. Now
+this new port to which the connection is transferred is actually running a
+Proxy.<br>
+<br>
+So, in affect what happens is, the client i.e. the user who connects to the
+server where the transparent proxy installed, assumes that it is directly
+connected and is communicating with the HTTP daemon. However, the truth of the
+matter is that all communication is being carried out via the proxy running on
+the server. All this would be clearer when you see the below picture of what
+happens:<br>
+<br>
+Client --------&gt; Server(Port 80 or HTTP) <br>
+<br>
+The rules of the ipchains transfers client to the port where the proxy is
+running. So, now the communication takes place in the following manner:<br>
+<br>
+Client --------&gt; Server(Port of Proxy) --------&gt; Server (Port 80 or HTTP)<br>
+<br>
+So, the connection to Port 80 is indirect, however the client has little idea
+about it.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Now,
+that you know the working of transparent proxies, let us get down to
+configuring them on your machine. However, before we get down to the actual
+process, you need to check whether this is possible on you system or not.
+Simply look for the file:<br>
+<br>
+/proct/net/ip_fwchains<br>
+<br>
+If you have this file, then well and good, else you will have to recompile your
+Kernel. However, I am sure almost 98% of you would definitely have this file.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>NOTE:
+In this case, we will be transferring all connections from Port 80 to Port 8080
+where Squid runs by default. You could always transfer connections to any proxy
+port of your choice, by changing the revelant parts. I have taken up Squid, as
+it is the most common one.<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Firstly,
+in order to transfer all connections from Port 80 to Port 8080, add the
+following lines to your startup script, so that they are executed each time you
+boot up. <br>
+Note: The server IP is xxx.xx.xx.xx<br>
+<br>
+ipchains -A input -p TCP -d 127.0.0.1/32 www-j ACCEPT<br>
+ipchains -A input -p TCP -d xxx.xx.xx.xx/32 www-j ACCEPT<br>
+ipchains -A input -p TCP -d 0/0 www-j REDIRECT 8080<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>NOTE:
+If you are using ipfwadm, then add the following lines to the startup script:<br>
+<br>
+ipfwadm -I -a-a -P tcp-s any/0 -D 127.0.0.1<br>
+ipfwadm -I -a-a -P tcp-s any/0 -D xxx.xx.xx.xx<br>
+ipfwadm -I -a-a -P tcp-s any/0 -D any/0 80 -r 8080<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Once
+this is done, then configure Squid by following the below process. Please note that
+you need atleast Squid 2.x to be able to make use of Transparent Proxies.
+Anyway, to configure Squid, edit the, /etc/squid/squid.conf file and make the
+following changes:<br>
+<br>
+httpd_accel_host virtual<br>
+httpd_accel_port 80<br>
+httpd_accel_with_proxy on<br>
+httpd_accel_uses_host_header on<br>
+<br>
+Then,restart Squid by typing:<br>
+<br>
+/etc/rc.d/init.d/squid.init restart<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Linux
+Users: I also suggest you compile and execute the following C program. It is
+simply great and allows you to configure or control Firewall rules etc. <a
+href="Sitefirewall.c"><b><span style='mso-ansi-font-size:10.0pt;mso-bidi-font-size:
+9.0pt;mso-ascii-font-family:"Times New Roman";mso-hansi-font-family:"Times New Roman"'>Click
+Here To Download</span></b></a><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Voila,
+your transparent proxy is configured and running!!! Anyway, have fun and watch
+out for updated versions of this manual. <o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Ankit
+Fadia<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><a
+href="mailto:Ankit@bol.net.in"><b><span style='mso-ansi-font-size:10.0pt;
+mso-ascii-font-family:"Times New Roman";mso-hansi-font-family:"Times New Roman"'>Ankit@bol.net.in</span></b></a><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>&nbsp;<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><a
+href="mailto:ankit@bol.net.in"><b><span style='mso-ansi-font-size:10.0pt;
+mso-ascii-font-family:"Times New Roman";mso-hansi-font-family:"Times New Roman"'><span
+style='mso-field-code:"HYPERLINK \0022http\:\/\/hackingtruths\.box\.sk\0022"'>http://hackingtruths.box.sk</span></span></b></a></span><span
+style='font-size:10.0pt'><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><a
+href="mailto:ankit@bol.net.in"></a></span><span class=MsoHyperlink><span
+style='font-size:10.0pt;mso-bidi-font-size:11.0pt;mso-ascii-font-family:"Times New Roman";
+mso-hansi-font-family:"Times New Roman"'><o:p></o:p></span></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>To
+receive tutorials written by Ankit Fadia on everything you ever dreamt of in
+your Inbox, join his mailing list by sending a blank email to: <a
+href="mailto:programmingforhackers-subscribe@egroups.com"><span
+style='mso-ansi-font-size:10.0pt;mso-bidi-font-size:12.0pt;mso-ascii-font-family:
+"Times New Roman";mso-hansi-font-family:"Times New Roman";color:windowtext;
+mso-ansi-font-weight:normal;mso-bidi-font-weight:normal'>programmingforhackers-subscribe@egroups.com</span></a><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt'>&nbsp;<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Wanna
+ask a question? Got a comment to make? Criticize, Comment and more…..by sending
+me an Instant Message on MSN Messenger. The ID that I use is: <a
+href="mailto:ankit_fadia@hotmail.com"><b><span style='mso-ansi-font-size:10.0pt;
+mso-ascii-font-family:"Times New Roman";mso-hansi-font-family:"Times New Roman"'>ankit_fadia@hotmail.com</span></b></a></span><span
+style='font-size:10.0pt'><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt'>&nbsp;<o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'>Wanna
+learn Hacking? Wanna attend monthly lectures and discussions on various
+Networking/Hacking topics? Lectures, Debates and Discussions, get it all by
+simply joining <b><u>The Hacking Truths club</u></b> by <a
+href="http://hackingtruths.box.sk/club.htm" title="Join Now!!!!"><b><span
+style='mso-ansi-font-size:10.0pt;mso-ascii-font-family:"Times New Roman";
+mso-hansi-font-family:"Times New Roman"'>clicking Here</span></b></a></span><span
+style='font-size:10.0pt'><o:p></o:p></span></p>
+
+<p><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt;font-family:"Times New Roman"'>Take
+the <b><u>HTCH examination</u></b> to give recognition to your Hacking Skills. <a
+href="http://hackingtruths.box.sk/certi.htm"><b><span style='mso-ansi-font-size:
+10.0pt;mso-ascii-font-family:"Times New Roman";mso-hansi-font-family:"Times New Roman"'>Click
+Here</span></b></a><o:p></o:p></span></p>
+
+<p class=MsoNormal><span style='font-size:10.0pt;mso-bidi-font-size:12.0pt'><![if !supportEmptyParas]>&nbsp;<![endif]><o:p></o:p></span></p>
+
+</div>
+
+</body>
+
+</html>

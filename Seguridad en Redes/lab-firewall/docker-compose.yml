@@ -1,0 +1,221 @@
+name: lab-firewall
+
+# Topología:
+#   Internet <-> [wan] <-> FW <-> [intnet 192.168.1.0/24] <-> DNS, PRX, WWW, RAD, CLI
+#                                                              RAD <-> [dbnet 10.99.0.0/24] <-> DB
+# intnet y dbnet son "internal": sin salida directa. Todo lo que sale pasa por FW.
+
+networks:
+  intnet:
+    # No se usa "internal: true" porque Docker descarta en el bridge el tráfico con destino
+    # fuera de la subred, y eso rompe el enrutamiento a través del FW. En su lugar se desactiva
+    # el NAT de Docker: la única salida real es el MASQUERADE del FW.
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+          gateway: 192.168.1.253 # IP del bridge en el host; deja libre el .1 para CLI
+  dbnet:
+    internal: true # solo RAD <-> DB, sin enrutamiento
+    ipam:
+      config:
+        - subnet: 10.99.0.0/24
+          gateway: 10.99.0.254
+  wan:
+    # NAT de Docker = salida a internet (equivale a la eth1 NAT del diagrama)
+    # El nombre tiene que ordenar alfabéticamente antes que lab-firewall_intnet: el
+    # reenvío de puertos de Docker Desktop (Windows -> localhost:8080) usa la IP del
+    # contenedor en la primera red por nombre e ignora gw_priority.
+    name: lab-firewall_ext-wan
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+
+volumes:
+  dbdata: {}
+
+x-ssh-env: &ssh-env
+  SSH_RADIUS_SERVER: 192.168.1.60
+  RADIUS_SECRET: ${RADIUS_SECRET}
+  SSH_USER: ${RAD_TEST_USER}
+
+x-lan-env: &lan-env
+  <<: *ssh-env
+  LAN_GW: 192.168.1.254
+  LAN_DNS: 192.168.1.10
+
+services:
+  # ---------------------------------------------------------------- FW
+  fw:
+    build:
+      context: .
+      args: { PACKAGES: "" }
+    image: lab/fw
+    hostname: fw
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    ports:
+      - "${WWW_PUBLIC_PORT:-8080}:80" # publicación de WWW (DNAT en el FW)
+      - "127.0.0.1:${SSH_PUBLIC_PORT:-2222}:22" # SSH al FW como bastión, solo desde esta PC
+    environment:
+      <<: *ssh-env
+      DNS_IP: 192.168.1.10
+      PRX_IP: 192.168.1.20
+      WWW_IP: 192.168.1.50
+      WAN_IP: 172.30.0.2
+      WAN_GW: 172.30.0.1
+    volumes:
+      - ./scripts:/scripts:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["bash", "/scripts/fw.sh"]
+    networks:
+      # ifname fija eth0/eth1 como en el diagrama (Docker no garantiza el orden)
+      intnet:
+        ipv4_address: 192.168.1.254
+        driver_opts: { com.docker.network.endpoint.ifname: eth0 }
+      wan:
+        ipv4_address: 172.30.0.2
+        gw_priority: 1 # la ruta por defecto y los puertos publicados van por wan
+        driver_opts: { com.docker.network.endpoint.ifname: eth1 }
+
+  # ---------------------------------------------------------------- DNS
+  dns:
+    build:
+      context: .
+      args: { PACKAGES: "bind9 bind9-utils" }
+    image: lab/dns
+    hostname: dns
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    environment: *lan-env
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./config/dns/named.conf.options:/etc/bind/named.conf.options:ro
+      - ./config/dns/named.conf.local:/etc/bind/named.conf.local:ro
+      - ./config/dns/zones:/etc/bind/zones:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["named", "-g", "-u", "bind", "-c", "/etc/bind/named.conf"]
+    networks:
+      intnet: { ipv4_address: 192.168.1.10 }
+
+  # ---------------------------------------------------------------- PRX
+  prx:
+    build:
+      context: .
+      args: { PACKAGES: "squid" }
+    image: lab/prx
+    hostname: prx
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    environment: *lan-env
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./config/prx/squid.conf:/etc/squid/squid.conf:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["squid", "-N", "-f", "/etc/squid/squid.conf"]
+    networks:
+      intnet: { ipv4_address: 192.168.1.20 }
+
+  # ---------------------------------------------------------------- WWW
+  www:
+    build:
+      context: .
+      args: { PACKAGES: "nginx" }
+    image: lab/www
+    hostname: www
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    environment: *lan-env
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./config/www/default.conf:/etc/nginx/sites-enabled/default:ro
+      - ./config/www/index.html:/var/www/html/index.html:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["nginx", "-g", "daemon off;"]
+    networks:
+      intnet: { ipv4_address: 192.168.1.50 }
+
+  # ---------------------------------------------------------------- RAD
+  rad:
+    build:
+      context: .
+      args: { PACKAGES: "freeradius freeradius-mysql freeradius-utils mariadb-client" }
+    image: lab/rad
+    hostname: rad
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      <<: *lan-env
+      DB_HOST: 10.99.0.2
+      DB_PASS: ${DB_PASS}
+      RADIUS_SECRET: ${RADIUS_SECRET}
+      RAD_TEST_USER: ${RAD_TEST_USER}
+      RAD_TEST_PASS: ${RAD_TEST_PASS}
+      RAD_DEBUG: ${RAD_DEBUG:-}
+    volumes:
+      - ./scripts:/scripts:ro
+      # Se montan aparte y rad-start.sh los copia con permisos 640: Docker Desktop en
+      # Windows los expone como 0777 y FreeRADIUS rechaza config escribible por todos.
+      - ./config/rad/clients.conf:/lab/rad/clients.conf:ro
+      - ./config/rad/sql:/lab/rad/sql:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["bash", "/scripts/rad-start.sh"]
+    networks:
+      intnet:
+        ipv4_address: 192.168.1.60
+        driver_opts: { com.docker.network.endpoint.ifname: eth0 }
+      dbnet:
+        ipv4_address: 10.99.0.1
+        driver_opts: { com.docker.network.endpoint.ifname: eth1 }
+
+  # ---------------------------------------------------------------- DB
+  db:
+    build:
+      context: .
+      args: { PACKAGES: "mariadb-server" }
+    image: lab/db
+    hostname: db
+    restart: unless-stopped
+    environment:
+      DB_PASS: ${DB_PASS}
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./config/db/99-lab.cnf:/etc/mysql/mariadb.conf.d/99-lab.cnf:ro
+      - dbdata:/var/lib/mysql
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["bash", "/scripts/db-start.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin --socket=/run/mysqld/mysqld.sock ping --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      dbnet: { ipv4_address: 10.99.0.2 }
+
+  # ---------------------------------------------------------------- CLI
+  cli:
+    build:
+      context: .
+      args: { PACKAGES: "freeradius-utils sshpass" }
+    image: lab/cli
+    hostname: cli
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    environment:
+      <<: *lan-env
+      RADIUS_SECRET: ${RADIUS_SECRET}
+      http_proxy: http://192.168.1.20:3128
+      https_proxy: http://192.168.1.20:3128
+      no_proxy: localhost,127.0.0.1,.lab.internal,192.168.1.0/24
+    volumes:
+      - ./scripts:/scripts:ro
+    entrypoint: ["bash", "/scripts/entrypoint.sh"]
+    command: ["sleep", "infinity"]
+    networks:
+      intnet: { ipv4_address: 192.168.1.1 }

@@ -1,0 +1,44 @@
+#!/usr/bin/perl -w
+# /usr/local/sbin/snort-notify - Notificacion de alertas de Snort
+# Sigue /var/log/snort/alert (formato alert_fast) y por cada alerta nueva:
+#   1) envia un correo al administrador (Postfix local),
+#   2) la registra en syslog (auth.alert -> /var/log/auth/errors),
+#   3) la muestra en todas las terminales abiertas (wall).
+use strict;
+
+my $alert = "/var/log/snort/alert";
+my $dest  = "root";
+
+open(my $fh, "<", $alert) or die "No se puede abrir $alert: $!\n";
+seek($fh, 0, 2);                         # solo alertas nuevas
+
+while (1) {
+    while (my $line = <$fh>) {
+        chomp $line;
+        next unless $line =~ /\[\*\*\] \[[\d:]+\] (.+?) \[\*\*\]/;
+        notify($1, $line);
+    }
+    sleep 1;
+    seek($fh, 0, 1);                     # limpia EOF para seguir leyendo
+    if ((stat($alert))[7] < tell($fh)) { # archivo truncado o rotado
+        close($fh);
+        open($fh, "<", $alert) or die "No se puede reabrir $alert: $!\n";
+    }
+}
+
+sub notify {
+    my ($msg, $line) = @_;
+
+    open(my $mail, "| /usr/sbin/sendmail -t") or warn "sendmail: $!\n";
+    print $mail "To: $dest\n",
+                "Subject: [IDS 192.168.1.70] $msg\n\n",
+                "El sensor Snort detecto un posible ataque:\n\n$line\n\n",
+                "Revisar /var/log/snort/alert y el servidor WWW (192.168.1.50).\n";
+    close($mail);
+
+    system("/usr/bin/logger", "-p", "auth.alert", "-t", "snort-notify", $line);
+
+    open(my $wall, "| /usr/bin/wall") or warn "wall: $!\n";
+    print $wall "*** ALERTA IDS: $msg ***\n$line\n";
+    close($wall);
+}

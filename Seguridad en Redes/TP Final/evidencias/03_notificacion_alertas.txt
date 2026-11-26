@@ -1,0 +1,25 @@
+### /var/log/snort/alert (ultimas alertas)
+11/19-21:22:00.187395  [**] [1:1000001:3] SQLi - Tautologia OR/AND en URI (bypass de login) [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32781 -> 192.168.1.50:80
+11/19-21:22:07.181162  [**] [1:1000001:3] SQLi - Tautologia OR/AND en URI (bypass de login) [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32782 -> 192.168.1.50:80
+11/19-21:22:14.168359  [**] [1:1000002:1] SQLi - UNION SELECT en URI (extraccion de datos) [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32783 -> 192.168.1.50:80
+11/19-21:22:20.914091  [**] [1:1000003:1] SQLi - Comilla y comentario SQL en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32784 -> 192.168.1.50:80
+
+### Correo de notificacion (/root/Maildir/new, ultimo)
+To: root@ids.lab.local
+Subject: [IDS 192.168.1.70] SQLi - Comilla y comentario SQL en URI
+Date: Thu, 19 Nov 2026 21:22:21 -0300 (ART)
+From: root@ids.lab.local (root)
+
+El sensor Snort detecto un posible ataque:
+
+11/19-21:22:20.914091  [**] [1:1000003:1] SQLi - Comilla y comentario SQL en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32784 -> 192.168.1.50:80
+
+Revisar /var/log/snort/alert y el servidor WWW (192.168.1.50).
+
+### syslog (/var/log/auth/errors)
+Nov 19 21:22:20 IDS snort: [1:1000003:1] SQLi - Comilla y comentario SQL en URI [Classification: Web Application Attack] [Priority: 1]: {TCP} 192.168.1.1:32784 -> 192.168.1.50:80
+Nov 19 21:22:21 IDS snort-notify: 11/19-21:22:20.914091  [**] [1:1000003:1] SQLi - Comilla y comentario SQL en URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.1.1:32784 -> 192.168.1.50:80
+
+### Entrega de correo (/var/log/mail/info)
+Nov 19 21:22:15 IDS postfix/local[827]: 24FDEC2F99: to=<root@ids.lab.local>, relay=local, delay=0, status=sent (maildir)
+Nov 19 21:22:21 IDS postfix/local[827]: 388DBC2F99: to=<root@ids.lab.local>, relay=local, delay=0, status=sent (maildir)

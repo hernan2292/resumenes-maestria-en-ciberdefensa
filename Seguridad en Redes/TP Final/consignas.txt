@@ -1,0 +1,14 @@
+Tema: IDS + Ataque Inyecion SQL
+
+1. Instalar IDS
+2. Crear Firma p/detectar SQL Injection
+3. Explicar SQL Injection. Ejemplificar
+4. Notificar el ataque
+-5. IPS (opcinal)
+-6. Aplicar al FW local para permitir solo los servicios provistos, adminstración via SSH y PING
+
+Subir entregables en esta tarea:
+
+    Documento que justifique la elección del/los paquetes utilizados para cumplir el objetivo.
+    Documento con las configuraciónes realizadas y su explicación.
+    -Conjunto de Preguntas y respuestas. 

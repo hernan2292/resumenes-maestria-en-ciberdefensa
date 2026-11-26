@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<AutopsyCase>
+  <SchemaVersion>6.0</SchemaVersion>
+  <CreatedDate>2026/11/05 19:18:13 (ART)</CreatedDate>
+  <ModifiedDate>2026/11/05 19:18:14 (ART)</ModifiedDate>
+  <CreatedByAutopsyVersion>4.23.1</CreatedByAutopsyVersion>
+  <SavedByAutopsyVersion>4.23.1</SavedByAutopsyVersion>
+  <Case>
+    <Name>practica_clases_20261105_191813</Name>
+    <DisplayName>practica clases</DisplayName>
+    <Number>1</Number>
+    <Examiner>asd</Examiner>
+    <ExaminerPhone>11</ExaminerPhone>
+    <ExaminerEmail>asd@mail</ExaminerEmail>
+    <CaseNotes/>
+    <CaseType>Single-user case</CaseType>
+    <Database/>
+    <CaseDatabase>autopsy.db</CaseDatabase>
+    <TextIndex/>
+  </Case>
+  <ContentProvider>
+    <Name/>
+  </ContentProvider>
+  <OriginalCase/>
+</AutopsyCase>

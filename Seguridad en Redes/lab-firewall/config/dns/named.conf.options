@@ -1,0 +1,20 @@
+options {
+    directory "/var/cache/bind";
+    pid-file  "/var/cache/bind/named.pid";   // sin systemd no existe /run/named
+
+    listen-on { 127.0.0.1; 192.168.1.10; };
+    listen-on-v6 { none; };
+
+    // Solo la LAN puede consultar y recursar
+    allow-query     { 127.0.0.1; 192.168.1.0/24; };
+    allow-recursion { 127.0.0.1; 192.168.1.0/24; };
+    allow-transfer  { none; };
+    recursion yes;
+
+    // Salida a internet: pasa por el FW (único host con regla para el puerto 53)
+    forwarders { 8.8.8.8; 1.1.1.1; };
+    forward first;
+
+    dnssec-validation auto;
+    version "none";
+};

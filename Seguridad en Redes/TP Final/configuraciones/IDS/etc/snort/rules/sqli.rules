@@ -1,0 +1,18 @@
+# /etc/snort/rules/sqli.rules - Firmas de SQL Injection contra el servidor WWW
+# uricontent y pcre con modificador "U" inspeccionan la URI ya normalizada por
+# http_inspect: %27 -> '  %20 -> espacio  %23 -> #  %3D -> =
+# Los espacios tambien pueden llegar como "+", por eso se contemplan (\s|\+).
+
+# 1000001 rev:3 - Tautologia (' OR '1'='1, ' or 1=1, 'or'a'='a): bypass de login.
+# Reemplaza a rev:2, que solo reconocia el texto exacto enviado por wget desde CLI.
+alert tcp $EXTERNAL_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:"SQLi - Tautologia OR/AND en URI (bypass de login)"; flow:to_server,established; uricontent:"'"; pcre:"/\x27(\s|\+)*(or|and)(\s|\+|\x27)[^&]*=/Ui"; classtype:web-application-attack; sid:1000001; rev:3;)
+
+# 1000002 - UNION SELECT: extraccion de datos de otras tablas.
+alert tcp $EXTERNAL_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:"SQLi - UNION SELECT en URI (extraccion de datos)"; flow:to_server,established; uricontent:"union"; nocase; pcre:"/union((\s|\+)+all)?(\s|\+|\/\*.*?\*\/)+select/Ui"; classtype:web-application-attack; sid:1000002; rev:1;)
+
+# 1000003 - Comilla seguida de comentario SQL (-- # /*): anula el resto de la consulta.
+alert tcp $EXTERNAL_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:"SQLi - Comilla y comentario SQL en URI"; flow:to_server,established; uricontent:"'"; pcre:"/\x27[^&]*(--|#|\/\*)/U"; classtype:web-application-attack; sid:1000003; rev:1;)
+
+# Nota: no hace falta una firma aparte para POST. Se verifico que http_inspect
+# tambien normaliza el cuerpo del POST (aun en un segmento TCP separado) y la
+# firma 1000001 lo detecta.

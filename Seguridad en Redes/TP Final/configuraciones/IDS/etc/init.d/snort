@@ -1,0 +1,54 @@
+#!/bin/bash
+#
+# Init script de Snort (sensor IDS) y del notificador de alertas.
+# chkconfig: 345 60 40
+# description: Snort IDS sobre eth0 + snort-notify (correo, syslog y wall).
+
+. /etc/init.d/functions
+
+SNORT=/usr/local/bin/snort
+CONF=/etc/snort/snort.conf
+IFACE=eth0
+LOGDIR=/var/log/snort
+NOTIFY=/usr/local/sbin/snort-notify
+NOTIFY_PID=/var/run/snort-notify.pid
+
+case "$1" in
+	start)
+		echo -n "Starting snort: "
+		touch $LOGDIR/alert
+		daemon $SNORT -D -q -i $IFACE -c $CONF -l $LOGDIR
+		echo
+		echo -n "Starting snort-notify: "
+		$NOTIFY >/dev/null 2>&1 &
+		echo $! > $NOTIFY_PID
+		success "snort-notify"
+		echo
+		;;
+	stop)
+		echo -n "Stopping snort: "
+		killproc snort
+		echo
+		echo -n "Stopping snort-notify: "
+		[ -f $NOTIFY_PID ] && kill `cat $NOTIFY_PID` 2>/dev/null
+		rm -f $NOTIFY_PID
+		success "snort-notify"
+		echo
+		;;
+	restart)
+		$0 stop
+		$0 start
+		;;
+	status)
+		status snort
+		[ -f $NOTIFY_PID ] && kill -0 `cat $NOTIFY_PID` 2>/dev/null \
+			&& echo "snort-notify (pid `cat $NOTIFY_PID`) is running..." \
+			|| echo "snort-notify is stopped"
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart|status}"
+		exit 1
+		;;
+esac
+
+exit 0

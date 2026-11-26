@@ -1,0 +1,43 @@
+sql {
+    driver = "rlm_sql_mysql"
+    dialect = "mysql"
+
+    # DB: solo alcanzable desde RAD por la red dbnet
+    server = "$ENV{DB_HOST}"
+    port = 3306
+    login = "radius"
+    password = "$ENV{DB_PASS}"
+    radius_db = "radius"
+
+    acct_table1 = "radacct"
+    acct_table2 = "radacct"
+    postauth_table = "radpostauth"
+    authcheck_table = "radcheck"
+    groupcheck_table = "radgroupcheck"
+    authreply_table = "radreply"
+    groupreply_table = "radgroupreply"
+    usergroup_table = "radusergroup"
+
+    read_groups = yes
+    read_profiles = yes
+    delete_stale_sessions = yes
+
+    sql_user_name = "%{User-Name}"
+
+    read_clients = no
+    client_table = "nas"
+    group_attribute = "SQL-Group"
+
+    pool {
+        start = 5
+        min = 3
+        max = 32
+        spare = 10
+        uses = 0
+        retry_delay = 30
+        lifetime = 0
+        idle_timeout = 60
+    }
+
+    $INCLUDE ${modconfdir}/${.:name}/main/${dialect}/queries.conf
+}

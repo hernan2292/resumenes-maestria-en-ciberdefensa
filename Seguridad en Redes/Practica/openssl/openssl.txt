@@ -1,0 +1,8 @@
+CA: openssl genrsa 4096 > ca/private.key
+CA: openssl req -new -x509 -sha1 -key ca/private.key > ca/CA_cert.pem
+CLI: openssl genrsa 1024 > cli/private.key
+CLI: openssl req -new -sha1 -key cli/private.key > cli/test.certreq
+CA: (opcional)  openssl req -noout -text -in cli/test.certreq -verify
+CA: openssl x509 -req -sha1 -in cli/test.certreq -CA ca/CA_cert.pem -CAkey ca/private.key > cli/test_cert.pem
+ 
+Otro: openssl verify  -CAfile ca/CA_cert.pem cli/test_cert.pem
