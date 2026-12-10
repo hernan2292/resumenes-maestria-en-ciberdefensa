@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GANS resumen final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a2e; --card:#18223a; --text:#e8edf6; --muted:#9aa7bd;
+  --border:rgba(255,255,255,.09); --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --extra:#c084fc;
+  --code:#0e1527; --font:'Inter',system-ui,sans-serif; --mono:'Fira Code',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f6f8fc; --panel:#ffffff; --card:#f1f4fa; --text:#111827; --muted:#5b6578;
+    --border:rgba(15,23,42,.1); --accent:#0369a1; --ok:#047857; --warn:#b45309; --bad:#b91c1c; --extra:#7e22ce; --code:#eef2f8; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.65;font-size:16px}
+header{padding:28px 16px 12px;max-width:860px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0 0 6px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+nav .inner{max-width:860px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);padding:6px 11px;border-radius:999px;font-size:.85rem}
+main{max-width:860px;margin:0 auto;padding:8px 16px 60px}
+section{margin-top:34px;scroll-margin-top:56px}
+h2{font-size:1.35rem;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 12px}
+h3{font-size:1.1rem;margin:24px 0 8px;color:var(--accent)}
+.idea{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px 0}
+.idea .t{font-weight:700;display:block;margin-bottom:4px}
+.analogia{border-left:4px solid var(--ok);background:var(--card);padding:10px 14px;border-radius:8px;margin:10px 0}
+.analogia::before{content:"🧩 Pensalo así: ";font-weight:700;color:var(--ok)}
+.examen{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:8px;margin:10px 0}
+.examen::before{content:"📝 Si te preguntan: ";font-weight:700;color:var(--warn)}
+.ojo{border-left:4px solid var(--bad);background:var(--card);padding:10px 14px;border-radius:8px;margin:10px 0}
+.ojo::before{content:"⚠️ Trampa típica: ";font-weight:700;color:var(--bad)}
+.src{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;vertical-align:middle;margin-left:6px;border:1px solid currentColor}
+.src.cat{color:var(--ok)} .src.ext{color:var(--extra)}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:5px}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:none}
+ul,ol{padding-left:22px} li{margin:3px 0}
+details{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.flow span{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.9rem}
+.flow b{color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<header>
+  <h1>GANS: Gestión, Auditoría y Normas de Seguridad</h1>
+  <p>Resumen para el final del miércoles 16/12/2026 (TP final + teórico).</p>
+  <p><span class="src cat">Cátedra</span> = sale del material de la materia (escenarios, TPs, clase de redes OT del Prof. Benítez).
+     <span class="src ext">Complemento</span> = teoría estándar que agregué para completar; verificala contra el programa de la materia.</p>
+</header>
+<nav><div class="inner">
+  <a href="#mapa">Mapa</a><a href="#riesgo">Riesgo</a><a href="#proceso">Análisis de riesgos</a><a href="#csf">NIST CSF 2.0</a>
+  <a href="#bcp">BIA / BCP / DRP</a><a href="#incidentes">Incidentes</a><a href="#ot">IT/OT e ICS</a><a href="#siem">SIEM / SOAR</a>
+  <a href="#auditoria">Auditoría y normas</a><a href="#preguntas">Autoevaluación</a>
+</div></nav>
+<main>
+
+<section id="mapa">
+<h2>0. Mapa de la materia</h2>
+<p>Todo en GANS gira alrededor de una misma pregunta: <b>¿cómo decide una organización qué proteger, cuánto invertir y cómo seguir funcionando cuando algo sale mal?</b> Las unidades son distintas formas de responderla.</p>
+<div class="flow">
+  <span>Gestión de riesgos</span><b>→</b><span>Marco NIST CSF 2.0</span><b>→</b><span>Continuidad (BIA/BCP/DRP)</span><b>→</b><span>Respuesta a incidentes</span><b>→</b><span>Entornos IT/OT</span><b>→</b><span>Monitoreo (SIEM/SOAR)</span><b>→</b><span>Auditoría y mejora</span>
+</div>
+<div class="idea"><span class="t">Los trabajos prácticos que hiciste en la cursada <span class="src cat">Cátedra</span></span>
+<ul>
+  <li><b>TechApp Solutions</b>: análisis de riesgos del desarrollo de una app web y móvil con datos de salud y pagos.</li>
+  <li><b>IndusCorp S.A.</b>: análisis de riesgos de una planta con IT y OT convergentes (SCADA, PLC, Historian).</li>
+  <li><b>Taller NIST CSF 2.0 / TecnoSur</b>: perfil actual y objetivo, brechas y acción priorizada ante un ransomware.</li>
+  <li><b>Mercado Norte S.A.</b> (TP del grupo 1): BIA, riesgos, estrategias, BCP y DRP, más un ejercicio de crisis con eventos inyectados.</li>
+</ul></div>
+</section>
+
+<section id="riesgo">
+<h2>1. Conceptos base de riesgo</h2>
+<div class="idea"><span class="t">Vocabulario mínimo <span class="src ext">Complemento</span></span>
+<ul>
+  <li><b>Activo</b>: lo que tiene valor para la organización (datos, servicios, personas, equipos, reputación).</li>
+  <li><b>Amenaza</b>: lo que puede causar daño (ransomware, un proveedor comprometido, un corte de luz).</li>
+  <li><b>Vulnerabilidad</b>: la debilidad que permite que la amenaza funcione (sin MFA, backups conectados, SO sin soporte).</li>
+  <li><b>Riesgo</b>: posibilidad de que una amenaza explote una vulnerabilidad y dañe un activo. Se estima con <code>Riesgo = Probabilidad × Impacto</code>.</li>
+  <li><b>Control</b>: medida que baja la probabilidad o el impacto.</li>
+  <li><b>Riesgo inherente</b> (antes de los controles) y <b>riesgo residual</b> (lo que queda después). La dirección decide si acepta el residual.</li>
+  <li><b>Apetito de riesgo</b>: cuánto riesgo está dispuesta a asumir la organización para cumplir sus objetivos.</li>
+</ul></div>
+<div class="analogia">el riesgo es "qué tan probable es que me roben" × "cuánto pierdo si me roban". Una cerradura (control) baja la probabilidad; un seguro baja el impacto económico.</div>
+
+<h3>Las cuatro formas de tratar un riesgo <span class="src ext">Complemento</span></h3>
+<div class="tw"><table>
+<tr><th>Opción</th><th>Qué significa</th><th>Ejemplo</th></tr>
+<tr><td><b>Mitigar</b> (reducir)</td><td>Aplicar controles para bajar probabilidad o impacto</td><td>MFA, backups inmutables, segmentación</td></tr>
+<tr><td><b>Transferir</b> (compartir)</td><td>Pasar parte del impacto a un tercero</td><td>Ciberseguro, SLA con penalidades al proveedor</td></tr>
+<tr><td><b>Evitar</b></td><td>Dejar de hacer la actividad que genera el riesgo</td><td>No guardar datos de tarjetas: usar la pasarela de pago</td></tr>
+<tr><td><b>Aceptar</b> (retener)</td><td>Asumirlo conscientemente, con aprobación de la dirección</td><td>Riesgo residual bajo cuyo control cuesta más que el daño</td></tr>
+</table></div>
+
+<h3>Dimensiones del impacto <span class="src cat">Cátedra</span></h3>
+<p>En IT se mide el impacto sobre la tríada <b>CID</b>: Confidencialidad, Integridad y Disponibilidad. En los escenarios OT la cátedra agrega tres dimensiones más:</p>
+<ul>
+  <li><b>Safety</b>: seguridad física de las personas y del medio ambiente.</li>
+  <li><b>Reliability</b>: que el proceso funcione de forma confiable.</li>
+  <li><b>Compliance</b>: cumplimiento de la normativa del sector.</li>
+</ul>
+<div class="examen">"¿Por qué un riesgo OT de probabilidad media puede ser Crítico?" Porque su impacto sobre Safety (vidas, daño físico o ambiental) es tan alto que domina el cálculo, aunque la probabilidad no sea alta.</div>
+
+<h3>Normas de referencia <span class="src ext">Complemento</span></h3>
+<ul>
+  <li><b>ISO 31000:2018</b>: gestión de riesgos en general, para cualquier tipo de organización.</li>
+  <li><b>ISO/IEC 27005:2022</b>: guía de gestión de riesgos de seguridad de la información.</li>
+  <li><b>ISO/IEC 27001:2022, cláusula 6.1</b>: obliga a valorar y tratar los riesgos dentro del SGSI. Los escenarios de la cátedra la citan explícitamente.</li>
+</ul>
+</section>
+
+<section id="proceso">
+<h2>2. Cómo se hace un análisis de riesgos (el método de los TPs)</h2>
+<p>Todos los escenarios de la cátedra piden los mismos cuatro pasos <span class="src cat">Cátedra</span>:</p>
+<div class="flow"><span>1. Identificar</span><b>→</b><span>2. Evaluar</span><b>→</b><span>3. Proponer controles</span><b>→</b><span>4. Plan de acción</span></div>
+<div class="tw"><table>
+<tr><th>Paso</th><th>Qué se hace</th></tr>
+<tr><td><b>1. Identificar</b></td><td>Activos críticos, y para cada uno, sus amenazas y vulnerabilidades. En IT/OT, además, ver si el riesgo puede escalar de IT a OT, es decir, al mundo físico.</td></tr>
+<tr><td><b>2. Evaluar</b></td><td>Probabilidad (según la exposición actual), impacto (en cada dimensión) y nivel de riesgo combinado: <b>Bajo / Medio / Alto / Crítico</b>.</td></tr>
+<tr><td><b>3. Controles</b></td><td>Medida específica para cada riesgo, no genérica. Ejemplo: "MFA para cuentas de administrador con acceso a OT", no solo "mejorar la seguridad".</td></tr>
+<tr><td><b>4. Plan de acción</b></td><td>Para cada control: responsable técnico y responsable funcional, recursos (tiempo, herramientas, capacitación), plazo, prioridad y <b>métricas</b> de seguimiento.</td></tr>
+</table></div>
+<div class="idea"><span class="t">La matriz de riesgos (planilla del escenario IT/OT) <span class="src cat">Cátedra</span></span>
+La planilla de la práctica organiza el análisis así: detalle de la evaluación, riesgos <b>antes del tratamiento</b>, nivel por dueño del riesgo, opción de tratamiento elegida, <b>costo</b> del tratamiento, responsable de la acción y riesgos <b>después del tratamiento</b>. La comparación entre antes y después muestra cuánto riesgo reduce cada inversión.</div>
+<div class="ojo">poner el mismo nivel a todo. La gracia del análisis es <b>priorizar</b>: qué medida reduce más riesgo con menos costo o menos interrupción operativa.</div>
+
+<h3>Riesgos típicos del desarrollo de software (escenario TechApp) <span class="src cat">Cátedra</span></h3>
+<ul>
+  <li><b>Falta de cifrado de datos sensibles</b>: robo y venta de datos personales y de salud. Control: cifrado en tránsito (TLS) y en reposo.</li>
+  <li><b>Autenticación débil</b>: toma de cuentas. Control: MFA, política de contraseñas, bloqueo por intentos.</li>
+  <li><b>API REST vulnerable</b>: expone los datos de web y móvil a la vez. Control: autorización por objeto, límite de pedidos, validación.</li>
+  <li><b>Credenciales guardadas de forma insegura en el móvil</b>. Control: Keychain (iOS) o Keystore (Android).</li>
+  <li><b>Falta de validación de entrada</b>: inyecciones (SQL, XSS). Control: validar del lado del servidor y usar consultas parametrizadas.</li>
+  <li><b>Errores de configuración del servidor</b> y <b>actualizaciones inseguras de la app</b>. Control: hardening, firma de código y despliegue controlado.</li>
+</ul>
+<div class="examen">el despliegue continuo agrega riesgo porque cada actualización frecuente puede introducir fallas. Por eso la seguridad tiene que estar integrada en el ciclo de desarrollo, no solo al final.</div>
+</section>
+
+<section id="csf">
+<h2>3. NIST Cybersecurity Framework 2.0</h2>
+<p>Marco del NIST (publicado en 2024) para gestionar el riesgo de ciberseguridad. No es una lista de controles: describe <b>resultados</b> (outcomes) que la organización debe alcanzar. Cada organización decide cómo lograrlos. <span class="src cat">Cátedra</span></p>
+
+<h3>Las 6 funciones</h3>
+<div class="tw"><table>
+<tr><th>Función</th><th>Pregunta que responde</th><th>Categorías principales</th></tr>
+<tr><td><b>GV – Govern</b> (gobernar; nueva en la 2.0)</td><td>¿Quién decide, con qué estrategia y con qué política?</td><td>GV.OC contexto · GV.RM estrategia de riesgo · GV.RR roles y autoridades · GV.PO política · GV.OV supervisión · GV.SC cadena de suministro</td></tr>
+<tr><td><b>ID – Identify</b> (identificar)</td><td>¿Qué tengo y qué riesgos corre?</td><td>ID.AM activos · ID.RA evaluación de riesgos · ID.IM mejora</td></tr>
+<tr><td><b>PR – Protect</b> (proteger)</td><td>¿Cómo evito o reduzco el daño?</td><td>PR.AA identidad y acceso · PR.AT concientización · PR.DS datos · PR.PS plataformas · PR.IR resiliencia de la infraestructura</td></tr>
+<tr><td><b>DE – Detect</b> (detectar)</td><td>¿Me entero a tiempo?</td><td>DE.CM monitoreo continuo · DE.AE análisis de eventos adversos</td></tr>
+<tr><td><b>RS – Respond</b> (responder)</td><td>¿Qué hago cuando pasa?</td><td>RS.MA gestión del incidente · RS.AN análisis · RS.CO comunicación · RS.MI mitigación</td></tr>
+<tr><td><b>RC – Recover</b> (recuperar)</td><td>¿Cómo vuelvo a la normalidad?</td><td>RC.RP ejecución del plan de recuperación · RC.CO comunicación de la recuperación</td></tr>
+</table></div>
+<div class="analogia">Govern es el "centro" que ordena a las otras cinco: sin autoridades ni prioridades definidas, tener la herramienta técnica no alcanza. En TecnoSur el EDR detectó el ataque, pero nadie tenía autoridad para aislar los sistemas.</div>
+
+<h3>Perfiles y niveles</h3>
+<ul>
+  <li><b>Perfil actual</b>: qué resultados alcanza hoy la organización. <b>Perfil objetivo</b>: cuáles quiere alcanzar. La diferencia entre los dos son las <b>brechas</b>, que se priorizan por riesgo.</li>
+  <li><b>Niveles</b> (tiers) de madurez de la gestión: 1 Parcial · 2 Informado por el riesgo · 3 Repetible · 4 Adaptativo. <span class="src ext">Complemento</span></li>
+  <li>Hay que distinguir el <b>resultado</b> CSF (qué lograr), el <b>control</b> que lo apoya (por ejemplo, uno del anexo de ISO 27001) y su <b>implementación</b> concreta (cómo se hace).</li>
+</ul>
+
+<h3>La regla del taller <span class="src cat">Cátedra</span></h3>
+<div class="idea"><span class="t">Toda prioridad debe expresar:</span>
+<code>resultado CSF</code> + <code>riesgo que reduce</code> + <code>acción</code> + <code>evidencia verificable</code><br>
+Ejemplo (TecnoSur): <b>PR.DS-11 + RC.RP-03</b> (backups protegidos y probados) → reduce el riesgo de no poder recuperarse sin pagar el rescate → prueba de restauración completa en un entorno aislado dentro de 30 días → acta firmada con el RTO y el RPO medidos y la verificación de integridad (hashes).</div>
+<div class="examen">"¿Por qué priorizar la prueba de restauración?" Porque mientras no se pruebe la recuperación no se sabe si existe una alternativa al pago del rescate: es la brecha que define el peor caso. Las otras dos brechas eran la autoridad para aislar sistemas (GV.RR-02) y los privilegios permanentes de la cuenta de soporte sobre la identidad compartida (PR.AA-05 + GV.SC).</div>
+<div class="ojo">tener ISO 27001 no significa estar cubierto. TecnoSur estaba certificada, pero no había revisado el riesgo de ransomware ese año (brecha en GV.PO-02 / GV.OV-03).</div>
+</section>
+
+<section id="bcp">
+<h2>4. Continuidad del negocio: BIA, BCP y DRP</h2>
+<p>Base del TP Mercado Norte <span class="src cat">Cátedra</span>. La norma de referencia es la <b>ISO 22301</b> (sistemas de gestión de la continuidad) <span class="src ext">Complemento</span>.</p>
+<div class="idea"><span class="t">Evaluación de riesgos vs. BIA</span>
+La <b>evaluación de riesgos</b> identifica los <b>escenarios</b> (qué puede pasar). El <b>BIA</b> (análisis de impacto al negocio) determina las <b>consecuencias en el tiempo</b> (qué pasa si el proceso se detiene 2 h, 8 h, 24 h…).</div>
+
+<h3>Las métricas clave</h3>
+<div class="tw"><table>
+<tr><th>Sigla</th><th>Nombre</th><th>Qué mide</th><th>Ejemplo (Mercado Norte, gestión de pedidos)</th></tr>
+<tr><td><b>MTPD</b></td><td>Período máximo tolerable de interrupción</td><td>Cuánto puede estar detenido el proceso antes de que el daño sea inaceptable</td><td>24 h</td></tr>
+<tr><td><b>RTO</b></td><td>Objetivo de tiempo de recuperación</td><td>En cuánto tiempo hay que restablecerlo. <b>Siempre RTO &lt; MTPD</b></td><td>4 h</td></tr>
+<tr><td><b>RPO</b></td><td>Objetivo de punto de recuperación</td><td>Cuántos datos se pueden perder, medido en tiempo hacia atrás. Define la frecuencia de los backups</td><td>1 h</td></tr>
+<tr><td>Capacidad mínima</td><td>(MBCO en ISO 22301)</td><td>Nivel mínimo de operación aceptable durante la crisis</td><td>25 % inicial, 50 % a las 12 h</td></tr>
+</table></div>
+<div class="ojo">confundir el <b>RPO planificado</b> (lo que la empresa dijo que toleraba) con el <b>punto recuperable real</b> (lo que los backups permiten recuperar). En Mercado Norte el RPO era de 1 h, pero la única copia segura tenía 4 días: <b>brecha grave de capacidad</b>.</div>
+
+<h3>Qué contiene cada documento</h3>
+<div class="tw"><table>
+<tr><th>BIA</th><th>Estrategias</th><th>BCP (plan de continuidad, foco en el negocio)</th><th>DRP (recuperación ante desastres, foco en la tecnología)</th></tr>
+<tr><td>Procesos prioritarios, impacto por horizonte de tiempo, MTPD, RTO, RPO, capacidad mínima, dependencias, orden de recuperación</td>
+<td>Se deciden <b>antes</b> del incidente: ¿se sigue vendiendo sin ERP? ¿cómo operar a mano? ¿qué pedidos priorizar? ¿qué respaldo e infraestructura alternativa hacen falta? ¿cómo comunicar?</td>
+<td>Criterios de activación, responsables, comité de crisis, procedimientos alternativos, priorización, comunicación, registro manual, escalamiento, condiciones de retorno</td>
+<td>Inventario tecnológico, dependencias, orden de recuperación, procedimiento de restauración, RTO y RPO tecnológicos, ambiente alternativo, controles de seguridad, pruebas, validación antes de pasar a producción</td></tr>
+</table></div>
+
+<h3>Lecciones del ejercicio de crisis (ransomware)</h3>
+<ul>
+  <li><b>El orden de recuperación empieza por la identidad</b>: Active Directory y cuentas privilegiadas → base de datos → ERP → integraciones. Si se restaura sobre una identidad comprometida, hay reinfección.</li>
+  <li><b>No aceptar la restauración rápida sin condiciones</b>: el proveedor ofrecía 18 h sin garantizar que el ambiente estuviera limpio. Antes hay que verificar si 18 h cumple el RTO y el MTPD, si el ambiente está aislado, si se renovaron las credenciales, si se conoce el vector de entrada y si el backup está íntegro.</li>
+  <li><b>Comunicación de crisis</b>: un único vocero; solo hechos confirmados; no negar ni confirmar una filtración sin evidencia; reconocer la interrupción; canales oficiales; registro de mensajes y horarios; evaluar las notificaciones obligatorias.</li>
+  <li><b>Lecciones aprendidas</b>: matriz <i>Planificado / Ocurrido / Brecha / Acción correctiva</i> para RTO, RPO, operación manual, recuperación segura, comunicación y proveedor.</li>
+  <li><b>Mejoras típicas</b>: backups inmutables o desconectados más frecuentes, pruebas periódicas de restauración, ambiente alternativo limpio, MFA, cuentas de administrador separadas, segmentación de AD, monitoreo de la permanencia del atacante, plantillas de comunicación.</li>
+</ul>
+</section>
+
+<section id="incidentes">
+<h2>5. Respuesta a incidentes y marco argentino</h2>
+<h3>NIST SP 800-61 <span class="src cat">Cátedra</span> <span class="src ext">Complemento</span></h3>
+<p>La cátedra cita la <b>Rev. 3</b> (2025), que reorganiza la respuesta a incidentes según las funciones del CSF 2.0 (Govern, Identify y Protect como preparación; Detect, Respond y Recover durante el incidente). El ciclo clásico de la <b>Rev. 2</b> sigue siendo muy preguntado:</p>
+<div class="flow"><span>1. Preparación</span><b>→</b><span>2. Detección y análisis</span><b>→</b><span>3. Contención, erradicación y recuperación</span><b>→</b><span>4. Actividad post-incidente</span><b>↺</b></div>
+<div class="examen">en OT el playbook de respuesta no puede asumir la misma tolerancia a la interrupción que en IT: apagar un sistema puede ser más peligroso que el ataque. Hay que definir cuándo se pasa a <b>operación manual de emergencia</b>. <span class="src cat">Cátedra</span></div>
+
+<h3>Normativa argentina citada por la cátedra <span class="src cat">Cátedra</span></h3>
+<ul>
+  <li><b>Disposición 1/2026 del Centro Nacional de Ciberseguridad (CNC)</b>: marco regulatorio nacional para el Sector Público Nacional y los proveedores de infraestructura crítica.</li>
+  <li><b>Guía de Notificación y Gestión de Incidentes del CERT.ar</b> (IF-2023-69993929): procedimiento oficial de notificación de incidentes; el escenario indica un plazo de <b>menos de 48 horas</b>.</li>
+</ul>
+</section>
+
+<section id="ot">
+<h2>6. IT/OT y sistemas de control industrial (ICS)</h2>
+<p>Tema de la clase "Redes OT" del Prof. Benítez y del escenario IndusCorp <span class="src cat">Cátedra</span>.</p>
+
+<h3>Conceptos</h3>
+<ul>
+  <li><b>OT</b> (tecnología operativa): hardware y software que detecta o provoca cambios mediante el control directo de dispositivos, procesos y eventos <b>físicos</b>. <b>IT</b>: sistemas, software y redes para procesar y distribuir <b>datos</b>.</li>
+  <li><b>ICS</b> (sistema de control industrial) y <b>CPS</b> (sistema ciberfísico): integran cómputo, comunicaciones, sensores y procesos. Interactúan con el medio físico y son vulnerables a ataques.</li>
+</ul>
+
+<h3>IT vs. OT: por qué no se protegen igual</h3>
+<div class="tw"><table>
+<tr><th></th><th>IT</th><th>OT</th></tr>
+<tr><td>Prioridad</td><td>Confidencialidad → Integridad → Disponibilidad</td><td><b>Safety</b> primero, luego Disponibilidad e Integridad; la confidencialidad pesa menos</td></tr>
+<tr><td>Protocolos</td><td>HTTP, DNS, SSH, SMTP, SNMP, NTP</td><td>Modbus, DNP3, IEC 61850, IEC 60870-5, EtherCAT, BACnet (muchos sin autenticación ni cifrado)</td></tr>
+<tr><td>Datos y operación</td><td>Payloads grandes, comportamiento estocástico</td><td>Valores binarios o analógicos, comportamiento <b>determinístico</b> y en tiempo real</td></tr>
+<tr><td>Ciclo de vida</td><td>Corto (3 a 5 años)</td><td>Muy largo (décadas), gran inversión de capital, retorno lento</td></tr>
+<tr><td>Parches</td><td>Frecuentes</td><td>Delicados: requieren ventanas de mantenimiento y el fabricante tiene que certificarlos</td></tr>
+<tr><td>Consecuencia de un incidente</td><td>Pérdida o robo de datos</td><td>Daño físico, víctimas, impacto ambiental, parada de producción</td></tr>
+</table></div>
+<div class="idea"><span class="t">Limitaciones de seguridad típicas de los equipos OT (según NIST SP 800-82)</span>
+No pueden forzar el control de acceso; casi no generan logs para auditoría; pueden tener credenciales fijas en el código (hard-coded); la autenticación es débil y no se integra con LDAP ni RADIUS; no protegen los datos en tránsito; verifican poco la integridad.</div>
+<div class="examen">"¿Por qué no se cifra todo en OT?" Por la latencia. La norma IEC 61850 exige respuestas de 3 ms en protección. En la medición de la clase, una firma RSA-2048 tarda unos 61 ms, mientras que AES-128 tarda 0,07 ms y SHA-256 0,02 ms. Los sistemas embebidos además tienen poco procesamiento, memoria y ancho de banda.</div>
+
+<h3>Componentes de un ICS</h3>
+<div class="tw"><table>
+<tr><th>Componente</th><th>Qué hace</th></tr>
+<tr><td><b>PLC</b></td><td>Controlador local en tiempo real (ms): lee sensores, ejecuta la lógica y mueve actuadores. Se programa según IEC 61131-3 (Ladder, bloques de función, texto estructurado, SFC). Se usa en líneas de producción, robots y embotelladoras.</td></tr>
+<tr><td><b>RTU</b></td><td>Unidad remota autónoma, de bajo consumo y muy robusta; se comunica por radio, satélite o celular y sigue funcionando sin el SCADA. Se usa en oleoductos, pozos y acueductos.</td></tr>
+<tr><td><b>PAC</b></td><td>Evolución del PLC con más procesamiento, memoria y comunicaciones.</td></tr>
+<tr><td><b>IED</b></td><td>Dispositivo de protección eléctrica (sobrecorriente, falla a tierra), medición y registro de eventos. Se usa en subestaciones (IEC 61850, DNP3).</td></tr>
+<tr><td><b>HMI</b></td><td>Pantalla del operador: ve el estado del proceso y puede mandar comandos.</td></tr>
+<tr><td><b>Estación de ingeniería</b></td><td>PC Windows o Linux con el software para programar la lógica y el firmware de PLC, RTU e IED. Es un blanco muy valioso.</td></tr>
+<tr><td><b>Historian</b></td><td>Base de datos de la telemetría del proceso, en tiempo real e histórica. Suele hacer de puente con IT.</td></tr>
+<tr><td>Gateway / FEP</td><td>Traducen entre protocolos o medios; el FEP prioriza la comunicación con muchos controladores.</td></tr>
+<tr><td>Dispositivos de campo</td><td>Sensores (miden), transductores (convierten energía en señal) y actuadores (mueven mecanismos).</td></tr>
+</table></div>
+
+<h3>Tipos de ICS</h3>
+<div class="tw"><table>
+<tr><th>Sistema</th><th>Controla</th><th>Alcance</th><th>Uso típico</th></tr>
+<tr><td><b>SCADA</b></td><td>Instalaciones distribuidas</td><td>Muy grande</td><td>Energía, agua, petróleo, gas (el <b>EMS</b> es un SCADA de red eléctrica)</td></tr>
+<tr><td><b>DCS</b></td><td>Procesos continuos</td><td>Una planta</td><td>Refinerías, química, cementeras</td></tr>
+<tr><td><b>PCS</b></td><td>Automatización de una planta</td><td>Planta</td><td>Procesos discretos, por lotes o continuos</td></tr>
+<tr><td><b>SIS</b></td><td>La seguridad física: <b>no produce, protege</b></td><td>Planta</td><td>Parada de emergencia, sobrepresión. Es independiente del PCS (normas IEC 61508 e IEC 61511)</td></tr>
+<tr><td><b>BAS / BMS</b></td><td>Edificios inteligentes</td><td>Edificio</td><td>Climatización (HVAC), iluminación, ascensores, incendio, accesos</td></tr>
+<tr><td><b>CNC</b></td><td>Máquinas herramienta</td><td>Local</td><td>Tornos, fresadoras, corte láser</td></tr>
+</table></div>
+
+<h3>Comunicaciones inalámbricas y amenazas</h3>
+<ul>
+  <li><b>WirelessHART</b>: red mesh industrial en tiempo real; un gestor de red mantiene las tablas de vecinos y genera las claves.</li>
+  <li><b>ISA 100.11a</b>: red mesh o estrella, apta para generación eléctrica; puede usar IPv6 (6LoWPAN).</li>
+  <li><b>Microondas</b>: enlaces con línea de vista entre el centro de control y sitios remotos, punto a punto o punto a multipunto.</li>
+  <li><b>Amenazas</b>: ataques pasivos (escuchar) o activos (paquetes falsos o malformados), contra el dispositivo o contra el protocolo; problemas de gestión y distribución de claves; <b>jamming</b> (interferencia); agotamiento de baterías.</li>
+</ul>
+
+<h3>Seguridad durante el ciclo de vida: evitar, remover y tolerar fallas</h3>
+<div class="tw"><table>
+<tr><th>Etapa</th><th>Objetivo</th><th>En ciberseguridad</th></tr>
+<tr><td><b>Diseño – Fault Avoidance</b> (evitar fallas)</td><td>Que las fallas no entren al sistema</td><td>Modelo Purdue, zonas y conductos, segmentación, firewalls industriales, MFA, seguridad desde el diseño, análisis de riesgos (HAZOP, FMEA)</td></tr>
+<tr><td><b>Validación – Fault Removal</b> (remover fallas)</td><td>Eliminar defectos antes de producción</td><td>Pruebas de aceptación en fábrica y en sitio (FAT y SAT), parches y firmware, corrección de configuraciones, auditorías</td></tr>
+<tr><td><b>Operación – Fault Tolerance</b> (tolerar fallas)</td><td>Seguir operando aunque algo falle</td><td>Redundancia de PLC, SCADA y red (PRP, HSR), alta disponibilidad, failover, backups, planes de continuidad</td></tr>
+<tr><td><b>Mejora continua</b></td><td>Mantener y evolucionar</td><td>Gestión de vulnerabilidades, parches controlados, monitoreo, auditorías periódicas, lecciones aprendidas, capacitación</td></tr>
+</table></div>
+<p>En un proyecto OT el orden habitual es: evaluación inicial (inventario de activos, análisis de riesgos, procesos críticos) → diseño → validación → operación resiliente.</p>
+
+<h3>Modelo Purdue e ISA/IEC 62443</h3>
+<div class="tw"><table>
+<tr><th>Nivel</th><th>Contenido</th></tr>
+<tr><td>5 – 4 (IT)</td><td>Empresa e Internet; ERP, correo, Active Directory</td></tr>
+<tr><td>3.5 – DMZ industrial</td><td>Zona intermedia entre IT y OT (ahí debería estar el Historian). Nada pasa directo de IT a OT</td></tr>
+<tr><td>3 – Operaciones del sitio</td><td>Historian, MES, servidores de la planta</td></tr>
+<tr><td>2 – Supervisión</td><td>SCADA, HMI</td></tr>
+<tr><td>1 – Control básico</td><td>PLC, RTU, IED</td></tr>
+<tr><td>0 – Proceso físico</td><td>Sensores y actuadores</td></tr>
+</table></div>
+<ul>
+  <li><b>ISA/IEC 62443</b>: norma de referencia para la ciberseguridad de sistemas de automatización y control industrial (IACS). Define <b>zonas</b> (grupos de activos con los mismos requisitos de seguridad), <b>conductos</b> (canales controlados entre zonas) y <b>niveles de seguridad SL 1 a 4</b>, según la capacidad del atacante: del error casual (SL1) al atacante sofisticado con muchos recursos (SL4).</li>
+  <li><b>NIST SP 800-82 Rev. 3</b> (2023): guía de seguridad para OT. <b>MITRE ATT&amp;CK for ICS</b>: tácticas y técnicas de ataque específicas de entornos industriales.</li>
+</ul>
+
+<h3>Riesgos y controles del escenario IndusCorp</h3>
+<div class="tw"><table>
+<tr><th>Riesgo</th><th>Control propuesto</th><th>Caso real</th></tr>
+<tr><td>Movimiento lateral IT → Historian → SCADA → PLC</td><td>Segmentación Purdue con DMZ industrial y firewall IT/OT dedicado</td><td>Oldsmar 2021</td></tr>
+<tr><td>Cuentas de administrador del dominio con acceso a OT, sin MFA</td><td>Gestión de accesos privilegiados (PAM) con MFA; cuentas separadas para IT y OT</td><td>—</td></tr>
+<tr><td>Modbus y DNP3 sin autenticación: cualquiera escribe registros (Modbus FC 06 y 16)</td><td>Migrar a OPC-UA con TLS o usar un IDS-OT (Claroty, Dragos, Zeek con scripts ICS)</td><td>Ucrania 2015-16 (BlackEnergy, Industroyer)</td></tr>
+<tr><td>HMI con Windows XP o 7 sin soporte (EternalBlue)</td><td><b>Controles compensatorios</b>: aislamiento de red, lista blanca de aplicaciones, monitoreo pasivo, mientras se planifica la migración</td><td>—</td></tr>
+<tr><td>Proveedores por VPN con cuentas compartidas, sin MFA ni grabación</td><td>Acceso Just-in-Time: cuentas individuales, MFA, grabación de sesión, horario restringido, aprobación previa</td><td>Oldsmar 2021</td></tr>
+<tr><td>Red plana, sin segmentación</td><td>Zonas y conductos, lista blanca de tráfico entre zonas</td><td>NotPetya 2017 (Maersk, Mondelēz: más de USD 1.300 millones en pérdidas)</td></tr>
+<tr><td>Manipulación de los datos del Historian</td><td>Checksums, registro de modificaciones, permisos de lectura separados de los de escritura</td><td>—</td></tr>
+</table></div>
+<div class="examen">"¿Por qué la gestión de vulnerabilidades en OT es distinta?" Porque no se puede parchear cuando uno quiere: el fabricante tiene que certificar el cambio, hay que esperar una ventana de mantenimiento y un reinicio frena la producción. Por eso se usan controles compensatorios.</div>
+<p>Métricas OT sugeridas: porcentaje de activos OT inventariados, cobertura del IDS-OT, tiempo de detección de comandos anómalos (MTTD-OT) y cobertura de la grabación de sesiones de proveedores.</p>
+</section>
+
+<section id="siem">
+<h2>7. SIEM y SOAR</h2>
+<p>En tus notas de la cursada figuran "SIEM" y "SOAR → Shuffle" <span class="src cat">Cátedra</span>. No encontré diapositivas de este tema; lo que sigue es teoría estándar <span class="src ext">Complemento</span>.</p>
+<div class="tw"><table>
+<tr><th></th><th>SIEM (Security Information and Event Management)</th><th>SOAR (Security Orchestration, Automation and Response)</th></tr>
+<tr><td>Qué hace</td><td>Recolecta logs de muchas fuentes, los normaliza, los <b>correlaciona</b> y genera alertas; también guarda los logs para investigación y cumplimiento</td><td><b>Orquesta</b> herramientas y <b>automatiza</b> la respuesta mediante playbooks (bloquear una IP, deshabilitar una cuenta, abrir un ticket)</td></tr>
+<tr><td>Pregunta que responde</td><td>¿Qué está pasando?</td><td>¿Qué hago con eso, rápido y siempre igual?</td></tr>
+<tr><td>Función del CSF 2.0</td><td>Detect (DE.CM, DE.AE)</td><td>Respond (RS.MA, RS.MI)</td></tr>
+<tr><td>Ejemplo</td><td>Correlacionar el EDR con el proveedor de identidad para detectar movimiento lateral</td><td><b>Shuffle</b> (SOAR open source): flujo que recibe la alerta del SIEM, consulta la reputación de la IP y la bloquea en el firewall</td></tr>
+</table></div>
+<div class="analogia">el SIEM es la cámara de seguridad con alarma; el SOAR es el protocolo que se ejecuta solo cuando suena la alarma. Tu TP de Seguridad en Redes es un mini SOAR: Suricata detecta y fail2ban bloquea automáticamente.</div>
+</section>
+
+<section id="auditoria">
+<h2>8. Auditoría y normas</h2>
+<p>El nombre de la materia incluye "Auditoría", pero en el material que encontré solo aparece como parte de la mejora continua. Esta sección es teoría estándar <span class="src ext">Complemento</span>: <b>confirmá con el programa qué normas entran</b>.</p>
+<h3>Familia ISO/IEC 27000</h3>
+<ul>
+  <li><b>ISO/IEC 27001:2022</b>: requisitos de un SGSI (sistema de gestión de seguridad de la información). Es <b>certificable</b>. Cláusulas 4 a 10: contexto, liderazgo, planificación (6.1 riesgos), soporte, operación, evaluación del desempeño (9.2 auditoría interna, 9.3 revisión por la dirección) y mejora. Su Anexo A tiene 93 controles.</li>
+  <li><b>ISO/IEC 27002:2022</b>: guía para implementar esos 93 controles, en 4 temas: organizacionales (37), de personas (8), físicos (14) y tecnológicos (34). <b>No es certificable.</b></li>
+  <li><b>ISO/IEC 27005</b>: riesgos. <b>ISO 22301</b>: continuidad. <b>ISO/IEC 27007</b>: auditoría de un SGSI.</li>
+</ul>
+<h3>Auditoría (ISO 19011:2018)</h3>
+<ul>
+  <li><b>Tipos</b>: primera parte (interna), segunda parte (a un proveedor), tercera parte (organismo independiente: certificación).</li>
+  <li><b>Ciclo</b>: programa de auditoría → planificación → ejecución (reunión de apertura, recolección de <b>evidencia objetiva</b>, reunión de cierre) → informe → seguimiento de las acciones correctivas.</li>
+  <li><b>Hallazgos</b>: conformidad, <b>no conformidad mayor</b> (falla del sistema o un requisito no cumplido en absoluto), <b>no conformidad menor</b> (falla puntual), observación u oportunidad de mejora.</li>
+  <li><b>Principios del auditor</b>: integridad, presentación imparcial, debido cuidado profesional, confidencialidad, independencia, enfoque basado en evidencia y en riesgos.</li>
+</ul>
+<div class="analogia">la auditoría es el "Check" del ciclo PDCA (planificar, hacer, verificar, actuar): compara lo que la organización dice que hace (políticas, planes) con lo que realmente hace, y exige evidencia, no declaraciones.</div>
+<p><b>Otros marcos</b>: <b>COBIT 2019</b> (gobierno y gestión de TI, de ISACA) y el <b>NIST CSF 2.0</b>, que no es certificable pero sirve para medir la madurez y comunicarla a la dirección.</p>
+</section>
+
+<section id="preguntas">
+<h2>9. Autoevaluación</h2>
+<p>Intentá responder cada una antes de abrirla.</p>
+<details><summary>1. ¿Qué diferencia hay entre la evaluación de riesgos y el BIA?</summary><p>La evaluación de riesgos identifica los escenarios de amenaza y su probabilidad e impacto. El BIA mide las consecuencias en el tiempo de que un proceso se detenga, y de ahí salen el MTPD, el RTO, el RPO y la capacidad mínima.</p></details>
+<details><summary>2. Si el RPO es de 1 h y el único backup limpio tiene 4 días, ¿qué pasa?</summary><p>El RPO planificado no se cumple: el punto recuperable real es de 4 días. Es una brecha grave de capacidad. Hay que buscar fuentes alternativas para reconstruir los datos (portal, CRM, correos, proveedor de pagos) y corregir la estrategia de backup (más frecuentes, inmutables o desconectados).</p></details>
+<details><summary>3. ¿Qué agrega la función Govern en el CSF 2.0?</summary><p>Pone el gobierno en el centro: contexto, estrategia de riesgo, roles, responsabilidades y autoridades, política, supervisión y gestión del riesgo de la cadena de suministro. Sin Govern, las capacidades técnicas no se usan a tiempo, como en TecnoSur, donde nadie tenía autoridad para aislar los sistemas.</p></details>
+<details><summary>4. ¿Por qué en OT la confidencialidad no es la prioridad?</summary><p>Porque el sistema controla procesos físicos. Una falla de disponibilidad o de integridad puede causar daños a personas, equipos o el ambiente (Safety), mientras que la filtración de un dato de proceso suele tener menos consecuencias.</p></details>
+<details><summary>5. ¿Qué es un control compensatorio? Dé un ejemplo OT.</summary><p>Es un control alternativo que se aplica cuando el control ideal no es viable. Ejemplo: una HMI con Windows XP que no se puede actualizar se aísla en su propia zona, con lista blanca de aplicaciones y monitoreo pasivo, mientras se planifica su reemplazo.</p></details>
+<details><summary>6. ¿Qué son las zonas y los conductos de la norma IEC 62443?</summary><p>Las zonas agrupan activos con los mismos requisitos de seguridad. Los conductos son los canales de comunicación controlados entre zonas. A cada zona se le asigna un nivel de seguridad objetivo (SL 1 a 4) según la capacidad del atacante que tiene que resistir.</p></details>
+<details><summary>7. Diferencia entre PLC y RTU.</summary><p>El PLC controla procesos locales en tiempo real (milisegundos) y tiene muchas entradas y salidas locales. La RTU está pensada para sitios remotos: prioriza las comunicaciones de larga distancia, consume poco y sigue funcionando aunque pierda el enlace con el SCADA.</p></details>
+<details><summary>8. ¿Qué es un SIS y por qué está separado del PCS?</summary><p>Es el sistema instrumentado de seguridad: no produce, protege. Detiene la planta o cierra válvulas ante una condición peligrosa. Está separado para que una falla o un ataque al sistema de control no anule también la protección.</p></details>
+<details><summary>9. ¿Cuándo se autoriza restaurar el ERP después de un ransomware?</summary><p>Solo en un ambiente limpio, aislado y controlado, con credenciales renovadas, el vector de entrada identificado, la integridad del backup verificada y validaciones de seguridad y de negocio, y con la autorización de quien el BCP designe para el retorno.</p></details>
+<details><summary>10. ¿Cómo se formula una prioridad según el taller del CSF?</summary><p>Resultado CSF + riesgo que reduce + acción concreta + evidencia verificable de avance. Por ejemplo: PR.DS-11 (backups protegidos y probados) → riesgo de no poder recuperarse → prueba de restauración en 30 días → acta con el RTO y el RPO medidos.</p></details>
+<details><summary>11. ¿SIEM o SOAR: cuál detecta y cuál responde?</summary><p>El SIEM detecta: recolecta y correlaciona eventos y genera alertas. El SOAR responde: orquesta y automatiza las acciones mediante playbooks (Shuffle es un ejemplo de SOAR open source).</p></details>
+<details><summary>12. ¿Qué diferencia hay entre ISO 27001 e ISO 27002?</summary><p>La 27001 establece los requisitos del SGSI y es certificable. La 27002 es una guía de implementación de los controles y no se certifica.</p></details>
+</section>
+
+</main>
+</body>
+</html>
