@@ -3,16 +3,41 @@
 // punto 10): usa X25519/Ed25519 reales (@noble/curves) en vez de ECDH
 // P-256 de WebCrypto, y firma un mensaje que incluye 'scope'/'scopeLabel'
 // (adenda punto 2) para que no puedan alterarse después de firmados.
+// Formato v1 (adenda puntos 21-23): prefijo de dominio + nonce anti-replay,
+// la categoría viaja cifrada con K_enc y el médico verifica la firma.
 import { eciesEncrypt, eciesDecrypt, sign, verify } from './keyExchange';
-import { bytesToHex, hexToBytes, toRFC3339NoMillis, concatBytes, utf8ToBytes, bytesToBase64, base64ToBytes } from './encoding';
+import { encryptSmall, decryptSmall } from './aesGcm';
+import { computeScopeLabelHex } from './sseCore';
+import type { ActiveDelegationForDoctorResponse } from '../api/types';
+import {
+  bytesToHex,
+  hexToBytes,
+  toRFC3339NoMillis,
+  concatBytes,
+  utf8ToBytes,
+  bytesToBase64,
+  base64ToBytes,
+  randomBytes,
+} from './encoding';
 
-export interface DelegationTicketDraft {
+/** Debe coincidir con DelegationSigningDomain en delegation_service.go. */
+const SIGNING_DOMAIN = 'osa-delegation-v1';
+
+export type DelegationScope = 'all' | 'restricted';
+
+/** Todos los campos que cubre la firma del paciente. */
+export interface SignedDelegationFields {
+  nonceHex: string;
   doctorId: string;
-  scope: string; // "all" o nombre libre de categoría
-  scopeLabelHex?: string;
-  encryptedKeysForDoctorB64: string;
+  scope: DelegationScope;
+  scopeLabelHex: string; // "" si scope = "all"
+  scopeNameEncryptedB64: string; // "" si scope = "all"
   validFrom: string; // RFC3339 sin milisegundos — ver encoding.ts
   validUntil: string;
+  encryptedKeysForDoctorB64: string;
+}
+
+export interface DelegationTicketDraft extends SignedDelegationFields {
   patientSignatureHex: string;
 }
 
@@ -21,23 +46,18 @@ export interface DelegationTicketDraft {
  * server/internal/service/delegation_service.go:CanonicalSigningMessage.
  * Cualquier cambio acá requiere el cambio espejo del lado del servidor.
  */
-function canonicalSigningMessage(params: {
-  patientId: string;
-  doctorId: string;
-  scope: string;
-  scopeLabelHex: string; // "" si no hay
-  validFrom: string;
-  validUntil: string;
-  encryptedKeysForDoctorB64: string;
-}): Uint8Array {
+function canonicalSigningMessage(patientId: string, f: SignedDelegationFields): Uint8Array {
   const msg = [
-    params.patientId,
-    params.doctorId,
-    params.scope,
-    params.scopeLabelHex,
-    params.validFrom,
-    params.validUntil,
-    params.encryptedKeysForDoctorB64,
+    SIGNING_DOMAIN,
+    f.nonceHex,
+    patientId,
+    f.doctorId,
+    f.scope,
+    f.scopeLabelHex,
+    f.scopeNameEncryptedB64,
+    f.validFrom,
+    f.validUntil,
+    f.encryptedKeysForDoctorB64,
   ].join('|');
   return utf8ToBytes(msg);
 }
@@ -49,8 +69,8 @@ export interface CreateDelegationParams {
   patientSigningSecretKey: Uint8Array; // Ed25519 SK del paciente, sólo en RAM
   kIdx: Uint8Array;
   kEnc: Uint8Array;
-  scope: string; // "all" o categoría elegida por el paciente
-  scopeLabelHex?: string; // requerido si scope != "all" (ver sseCore.computeScopeLabelHex)
+  /** Categoría a la que se restringe el acceso; vacía o ausente = todo el historial. */
+  category?: string;
   durationMinutes: number; // se valida <=120 también en el servidor (adenda punto 12)
 }
 
@@ -65,49 +85,79 @@ export async function createDelegationTicket(params: CreateDelegationParams): Pr
 
   const keyBundle = concatBytes(params.kIdx, params.kEnc); // 64 bytes: K_idx(32) || K_enc(32)
   const encryptedKeys = await eciesEncrypt(params.doctorPublicKey, keyBundle, 'delegation-keys');
-  const encryptedKeysForDoctorB64 = bytesToBase64(encryptedKeys);
 
-  const scopeLabelHex = params.scopeLabelHex ?? '';
-  const message = canonicalSigningMessage({
-    patientId: params.patientId,
+  // El servidor sólo recibe la etiqueta opaca (para filtrar) y el nombre
+  // cifrado con K_enc (para mostrarlo al paciente y al médico): nunca la
+  // categoría en claro (adenda punto 22).
+  const category = params.category?.trim().toLowerCase() ?? '';
+  const restricted = category !== '';
+
+  const fields: SignedDelegationFields = {
+    nonceHex: bytesToHex(randomBytes(16)),
     doctorId: params.doctorId,
-    scope: params.scope,
-    scopeLabelHex,
+    scope: restricted ? 'restricted' : 'all',
+    scopeLabelHex: restricted ? computeScopeLabelHex(params.kIdx, category) : '',
+    scopeNameEncryptedB64: restricted ? bytesToBase64(await encryptSmall(params.kEnc, utf8ToBytes(category))) : '',
     validFrom,
     validUntil,
-    encryptedKeysForDoctorB64,
-  });
-  const signature = sign(message, params.patientSigningSecretKey);
+    encryptedKeysForDoctorB64: bytesToBase64(encryptedKeys),
+  };
+  const signature = sign(canonicalSigningMessage(params.patientId, fields), params.patientSigningSecretKey);
+  return { ...fields, patientSignatureHex: bytesToHex(signature) };
+}
 
+/** Cuerpo de POST /api/v1/delegations a partir de un ticket firmado. */
+export function delegationRequestBody(draft: DelegationTicketDraft) {
   return {
-    doctorId: params.doctorId,
-    scope: params.scope,
-    scopeLabelHex: params.scopeLabelHex,
-    encryptedKeysForDoctorB64,
-    validFrom,
-    validUntil,
-    patientSignatureHex: bytesToHex(signature),
+    doctor_id: draft.doctorId,
+    nonce_hex: draft.nonceHex,
+    scope: draft.scope,
+    scope_label_hex: draft.scopeLabelHex || undefined,
+    scope_name_encrypted_base64: draft.scopeNameEncryptedB64 || undefined,
+    encrypted_keys_for_doctor_base64: draft.encryptedKeysForDoctorB64,
+    valid_from: draft.validFrom,
+    valid_until: draft.validUntil,
+    patient_signature_hex: draft.patientSignatureHex,
   };
 }
 
-/** Verificación local opcional (defensa en profundidad): el paciente puede
- * re-verificar su propia firma antes de enviarla, detectando bugs de
- * codificación antes de que el servidor los rechace. */
-export function verifyOwnSignature(
-  draft: DelegationTicketDraft,
+/**
+ * Verificación del lado del médico (adenda punto 23): antes de usar las
+ * claves, reconstruye el mensaje con los campos que devolvió el servidor y
+ * verifica la firma con la PK_sig del paciente. Detecta un servidor que
+ * haya alterado el alcance o el vencimiento, o que entregue un sobre que
+ * no firmó el paciente.
+ */
+export function verifyDelegationTicket(
+  ticket: DelegationTicketDraft,
   patientId: string,
   patientSigningPublicKey: Uint8Array
 ): boolean {
-  const message = canonicalSigningMessage({
-    patientId,
-    doctorId: draft.doctorId,
-    scope: draft.scope,
-    scopeLabelHex: draft.scopeLabelHex ?? '',
-    validFrom: draft.validFrom,
-    validUntil: draft.validUntil,
-    encryptedKeysForDoctorB64: draft.encryptedKeysForDoctorB64,
-  });
-  return verify(hexToBytes(draft.patientSignatureHex), message, patientSigningPublicKey);
+  try {
+    return verify(hexToBytes(ticket.patientSignatureHex), canonicalSigningMessage(patientId, ticket), patientSigningPublicKey);
+  } catch {
+    return false;
+  }
+}
+
+/** Reconstruye el ticket firmado a partir de la respuesta de GET /delegations/active. */
+export function ticketFromActiveDelegation(active: ActiveDelegationForDoctorResponse): DelegationTicketDraft {
+  return {
+    nonceHex: active.nonce_hex,
+    doctorId: active.doctor_id,
+    scope: active.scope,
+    scopeLabelHex: active.scope_label_hex ?? '',
+    scopeNameEncryptedB64: active.scope_name_encrypted_base64 ?? '',
+    validFrom: active.valid_from,
+    validUntil: active.valid_until,
+    encryptedKeysForDoctorB64: active.encrypted_keys_for_doctor_base64,
+    patientSignatureHex: active.patient_signature_hex,
+  };
+}
+
+/** Nombre de la categoría de una delegación restringida, descifrado con K_enc. */
+export async function decryptScopeName(kEnc: Uint8Array, scopeNameEncryptedB64: string): Promise<string> {
+  return new TextDecoder().decode(await decryptSmall(kEnc, base64ToBytes(scopeNameEncryptedB64)));
 }
 
 export interface UnwrappedDelegationKeys {

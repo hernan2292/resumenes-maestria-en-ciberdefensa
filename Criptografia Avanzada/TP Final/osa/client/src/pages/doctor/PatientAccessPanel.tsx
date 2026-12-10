@@ -2,13 +2,24 @@
 // el médico busca al paciente por su código público (nunca por email —
 // adenda punto 15), pide la delegación vigente y descifra localmente
 // K_idx||K_enc con su propia SK_med. Nada de esto pasa nunca en claro por
-// el servidor.
+// el servidor. Antes de usar las claves verifica la firma Ed25519 del
+// paciente (adenda punto 23): no le alcanza con que el servidor la haya
+// validado al crear la delegación.
 import { useEffect, useState } from 'react';
 import { useCryptoSession } from '../../context/CryptoSessionContext';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import type { ActiveDelegationForDoctorResponse, PublicUserResponse } from '../../api/types';
-import { unwrapDelegationKeys } from '../../crypto/delegationCrypto';
+import { base64ToBytes } from '../../crypto/encoding';
+import {
+  decryptScopeName,
+  ticketFromActiveDelegation,
+  unwrapDelegationKeys,
+  verifyDelegationTicket,
+} from '../../crypto/delegationCrypto';
+import Icon from '../../components/Icon';
+import Notice from '../../components/Notice';
+import { formatMs, shortId } from '../../ui/format';
 
 function minutesLeft(iso: string): number {
   return Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
@@ -44,7 +55,17 @@ export default function PatientAccessPanel() {
       const active = await api.get<ActiveDelegationForDoctorResponse>(
         `/api/v1/delegations/active?patient_id=${patient.user_id}`
       );
+      const ticket = ticketFromActiveDelegation(active);
+      if (
+        ticket.doctorId !== session.userId ||
+        !verifyDelegationTicket(ticket, patient.user_id, base64ToBytes(patient.signing_public_key_base64))
+      ) {
+        throw new ApiError(400, 'La firma del paciente no coincide con la delegación recibida: no se usan sus claves.');
+      }
       const unwrapped = await unwrapDelegationKeys(keys.identity.secretKey, active.encrypted_keys_for_doctor_base64);
+      const scopeName = active.scope_name_encrypted_base64
+        ? await decryptScopeName(unwrapped.kEnc, active.scope_name_encrypted_base64)
+        : 'todo el historial';
       session.storeConsumedDelegation({
         delegationId: active.id,
         patientId: patient.user_id,
@@ -52,7 +73,7 @@ export default function PatientAccessPanel() {
         kEnc: unwrapped.kEnc,
         validUntil: active.valid_until,
       });
-      setMsg(`Acceso consumido: paciente ${code.trim()}, alcance "${active.scope}", vence en ${minutesLeft(active.valid_until)} min.`);
+      setMsg(`Acceso consumido: paciente ${code.trim()}, alcance "${scopeName}", firma verificada, vence en ${minutesLeft(active.valid_until)} min.`);
       setCode('');
     } catch (err) {
       if (err instanceof ApiError && err.status === 428) {
@@ -73,30 +94,74 @@ export default function PatientAccessPanel() {
   return (
     <div>
       <div className="panel">
-        <h2>Acceder a un paciente</h2>
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon">
+              <Icon name="key" size={20} />
+            </span>
+            <div>
+              <h2>Acceder a un paciente</h2>
+              <p>
+                Ingresá el código público del paciente. Si te otorgó acceso, las claves se descifran sólo en este
+                navegador con tu clave privada.
+              </p>
+            </div>
+          </div>
+        </div>
         <form onSubmit={onConsume} className="inline-form">
-          <label style={{ flex: 1, minWidth: 200 }}>
+          <label style={{ flex: 1, minWidth: 220 }}>
             Código público del paciente
             <input required placeholder="OSA-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
           </label>
           <button type="submit" disabled={busy}>
+            <Icon name="key" size={16} />
             {busy ? 'Consultando…' : 'Consumir delegación'}
           </button>
         </form>
-        {msg && <p className={msg.startsWith('Error') || needsMfa ? 'error' : 'success-note'}>{msg}</p>}
+        {msg && <Notice kind={msg.startsWith('Acceso consumido') ? 'success' : 'error'}>{msg}</Notice>}
+        {needsMfa && <p className="empty-note">Activalo en la pestaña «Seguridad» y volvé a intentar.</p>}
       </div>
 
       <div className="panel">
-        <h2>Sesiones de acceso activas</h2>
-        {activeSessions.length === 0 && <p className="empty-note">Todavía no consumiste ninguna delegación en esta sesión.</p>}
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon">
+              <Icon name="clock" size={20} />
+            </span>
+            <div>
+              <h2>Sesiones de acceso activas</h2>
+              <p>Las claves de cada paciente se borran de memoria automáticamente al vencer el permiso.</p>
+            </div>
+          </div>
+        </div>
+        {activeSessions.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-state-icon">
+              <Icon name="users" size={24} />
+            </div>
+            <strong>Sin accesos activos</strong>
+            <p>Todavía no consumiste ninguna delegación en esta sesión.</p>
+          </div>
+        )}
         <div className="entry-list">
           {activeSessions.map((s) => {
             const remaining = new Date(s.validUntil).getTime() - Date.now();
-            const mins = Math.max(0, Math.round(remaining / 60000));
+            const lowTime = remaining < 5 * 60 * 1000;
             return (
               <div className="entry" key={s.patientId}>
-                <div className="entry-title">Paciente {s.patientId.slice(0, 8)}…</div>
-                <div className="entry-meta">vence en {mins} min</div>
+                <div className="entry-header">
+                  <div className="entry-main">
+                    <span className="doc-icon">
+                      <Icon name="user" size={20} />
+                    </span>
+                    <div className="entry-text">
+                      <div className="entry-title">Paciente {shortId(s.patientId)}</div>
+                      <div className="entry-meta">
+                        vence en <span className={`countdown${lowTime ? ' warn' : ''}`}>{formatMs(remaining)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}

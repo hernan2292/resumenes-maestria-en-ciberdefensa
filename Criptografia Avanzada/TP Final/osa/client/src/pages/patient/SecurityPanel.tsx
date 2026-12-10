@@ -2,55 +2,19 @@
 // obligatorio por política para médico/clínica — ver adenda puntos 4/18) y
 // rotación soberana de la clave maestra (Sección 4.2 / adenda punto 19).
 import { useState } from 'react';
-import QRCode from 'qrcode';
 import { useCryptoSession } from '../../context/CryptoSessionContext';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import { performRekey } from '../../services/rekey';
+import TotpCard from '../../components/TotpCard';
+import ProgressBar from '../../components/ProgressBar';
+import Icon from '../../components/Icon';
+import Notice, { ResultNotice } from '../../components/Notice';
 
 export default function SecurityPanel() {
   const session = useCryptoSession();
   const { api } = useAuth();
   const keys = session.patientKeys!;
-
-  const [otpUri, setOtpUri] = useState<string | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [totpCode, setTotpCode] = useState('');
-  const [totpBusy, setTotpBusy] = useState(false);
-  const [totpMsg, setTotpMsg] = useState<string | null>(null);
-  const [totpEnabled, setTotpEnabled] = useState(false);
-
-  const onStartTotpSetup = async () => {
-    setTotpMsg(null);
-    setTotpBusy(true);
-    try {
-      const res = await api.post<{ otpauth_uri: string }>('/api/v1/auth/totp/setup');
-      setOtpUri(res.otpauth_uri);
-      setQrDataUrl(await QRCode.toDataURL(res.otpauth_uri, { margin: 1, width: 220 }));
-    } catch (err) {
-      setTotpMsg(err instanceof ApiError ? err.message : 'Error generando el secreto TOTP');
-    } finally {
-      setTotpBusy(false);
-    }
-  };
-
-  const onConfirmTotp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTotpBusy(true);
-    setTotpMsg(null);
-    try {
-      await api.post('/api/v1/auth/totp/enable', { code: totpCode });
-      setTotpEnabled(true);
-      setTotpMsg('Segundo factor activado.');
-      setOtpUri(null);
-      setQrDataUrl(null);
-      setTotpCode('');
-    } catch (err) {
-      setTotpMsg(err instanceof ApiError ? err.message : 'Código inválido');
-    } finally {
-      setTotpBusy(false);
-    }
-  };
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -110,67 +74,67 @@ export default function SecurityPanel() {
 
   return (
     <div>
-      <div className="panel">
-        <h2>Segundo factor (TOTP)</h2>
-        {totpEnabled ? (
-          <p className="success-note">Segundo factor activado en esta cuenta.</p>
-        ) : !otpUri ? (
-          <>
-            <p className="empty-note">
-              Opcional para pacientes; obligatorio para cuentas de médico/clínica antes de poder consumir una
-              delegación (adenda puntos 4 y 18).
-            </p>
-            <button type="button" disabled={totpBusy} onClick={onStartTotpSetup}>
-              Activar 2FA
-            </button>
-          </>
-        ) : (
-          <form onSubmit={onConfirmTotp}>
-            {qrDataUrl && <img src={qrDataUrl} alt="Código QR para configurar TOTP" style={{ display: 'block', margin: '12px 0' }} />}
-            <p className="empty-note">
-              Escaneá el QR con tu app de autenticación (Google Authenticator, Authy, etc.) o ingresá manualmente:
-            </p>
-            <code style={{ display: 'block', marginBottom: 12, wordBreak: 'break-all' }}>{otpUri}</code>
-            <label>
-              Código de 6 dígitos para confirmar
-              <input inputMode="numeric" maxLength={6} value={totpCode} onChange={(e) => setTotpCode(e.target.value)} />
-            </label>
-            <button type="submit" disabled={totpBusy}>
-              {totpBusy ? 'Verificando…' : 'Confirmar y activar'}
-            </button>
-          </form>
-        )}
-        {totpMsg && <p className={totpMsg.startsWith('Error') || totpMsg.includes('inválido') ? 'error' : 'success-note'}>{totpMsg}</p>}
-      </div>
+      <TotpCard
+        title="Segundo factor (TOTP)"
+        successMessage="Segundo factor activado en esta cuenta."
+        intro={
+          <p className="empty-note">
+            Opcional para pacientes; obligatorio para cuentas de médico/clínica antes de poder consumir una delegación
+            (adenda puntos 4 y 18).
+          </p>
+        }
+      />
 
-      <div className="panel">
-        <h2>Rotación de clave maestra</h2>
-        <p className="warning-note">
-          Usá esto sólo si sospechás que tu contraseña o un dispositivo estuvo comprometido. Genera una identidad
-          criptográfica completamente nueva, revoca TODAS las delegaciones activas y re-envuelve tu historial
-          entero para la clave nueva — puede tardar si tenés muchos documentos, y no se puede interrumpir a mitad
-          de camino sin perder la operación completa (aunque nunca deja documentos a medio migrar: es todo o nada).
-        </p>
+      <div className="panel danger-zone">
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon danger">
+              <Icon name="refresh" size={20} />
+            </span>
+            <div>
+              <h2>Rotación de clave maestra</h2>
+              <p>Genera una identidad criptográfica nueva y re-envuelve tu historial completo para ella.</p>
+            </div>
+          </div>
+        </div>
+        <Notice kind="warning">
+          Usá esto sólo si sospechás que tu contraseña o un dispositivo estuvo comprometido. Revoca TODAS las
+          delegaciones activas y puede tardar si tenés muchos documentos. Es todo o nada: nunca deja documentos a medio
+          migrar.
+        </Notice>
         <form onSubmit={onRekey}>
           <div className="panel-row">
             <label>
-              Contraseña nueva (mínimo 12 caracteres)
-              <input type="password" minLength={12} required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              Contraseña nueva
+              <input
+                type="password"
+                minLength={12}
+                required
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+              <span className="field-hint">Mínimo 12 caracteres.</span>
             </label>
             <label>
               Confirmar contraseña nueva
-              <input type="password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+              <input
+                type="password"
+                required
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
             </label>
           </div>
-          {rekeyProgress && (
-            <p className="progress-note">
-              {rekeyProgress.label} ({Math.round(rekeyProgress.fraction * 100)}%)
-            </p>
-          )}
-          {rekeyMsg && <p className={rekeyMsg.startsWith('Error') ? 'error' : 'success-note'}>{rekeyMsg}</p>}
-          <button type="submit" className="danger" disabled={rekeyBusy}>
-            {rekeyBusy ? 'Rotando…' : 'Rotar clave maestra'}
-          </button>
+          {rekeyProgress && <ProgressBar label={rekeyProgress.label} fraction={rekeyProgress.fraction} />}
+          <ResultNotice msg={rekeyMsg} />
+          <div className="form-actions">
+            <button type="submit" className="danger" disabled={rekeyBusy}>
+              <Icon name="refresh" size={16} />
+              {rekeyBusy ? 'Rotando…' : 'Rotar clave maestra'}
+            </button>
+          </div>
         </form>
       </div>
     </div>

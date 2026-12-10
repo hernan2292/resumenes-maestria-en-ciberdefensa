@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import type { Role } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import AuthLayout from '../components/AuthLayout';
+import ProgressBar from '../components/ProgressBar';
+import CopyButton from '../components/CopyButton';
+import Notice from '../components/Notice';
+import Icon from '../components/Icon';
 
 export default function Register() {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('patient');
@@ -37,32 +43,52 @@ export default function Register() {
 
   if (publicCode) {
     return (
-      <div className="auth-card">
+      <AuthLayout>
+        <div className="success-mark">
+          <Icon name="check" size={26} />
+        </div>
         <h1>Cuenta creada</h1>
-        <p>
-          Guardá tu código público — lo vas a necesitar para que otros usuarios (médicos o pacientes) te
-          encuentren sin exponer tu email:
+        <p className="page-sub">
+          Guardá tu código público: lo vas a necesitar para que otros usuarios (médicos o pacientes) te encuentren sin
+          exponer tu email.
         </p>
-        <p className="public-code">{publicCode}</p>
-        <Link to="/login">Ir a iniciar sesión</Link>
-      </div>
+        <p className="public-code">
+          {publicCode}
+          <CopyButton value={publicCode} label="Copiar código público" />
+        </p>
+        <button type="button" className="block" onClick={() => navigate('/login')}>
+          Ir a iniciar sesión
+        </button>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="auth-card">
+    <AuthLayout>
       <h1>Crear cuenta</h1>
+      <p className="page-sub">Elegí tu rol. Tu par de claves se genera en este navegador.</p>
       <form onSubmit={onSubmit}>
-        <label>
-          Rol
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="patient">Paciente</option>
-            <option value="doctor">Médico</option>
-          </select>
-        </label>
+        <div className="role-picker" role="radiogroup" aria-label="Rol">
+          <label className="role-option">
+            <input type="radio" name="role" checked={role === 'patient'} onChange={() => setRole('patient')} />
+            <Icon name="user" size={22} />
+            <span>
+              Paciente
+              <small>Dueño de su historial</small>
+            </span>
+          </label>
+          <label className="role-option">
+            <input type="radio" name="role" checked={role === 'doctor'} onChange={() => setRole('doctor')} />
+            <Icon name="stethoscope" size={22} />
+            <span>
+              Médico
+              <small>Acceso delegado</small>
+            </span>
+          </label>
+        </div>
         <label>
           Email
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         {role === 'doctor' && (
           <label>
@@ -71,20 +97,26 @@ export default function Register() {
           </label>
         )}
         <label>
-          Contraseña (mínimo 12 caracteres)
-          <input type="password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} />
+          Contraseña
+          <input
+            type="password"
+            required
+            minLength={12}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <span className="field-hint">Mínimo 12 caracteres. Si la perdés, no hay forma de recuperar tus documentos.</span>
         </label>
-        {busy && (
-          <p className="progress-note">Derivando claves criptográficas en tu navegador… {Math.round(progress * 100)}%</p>
-        )}
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Procesando…' : 'Registrarme'}
+        {busy && <ProgressBar label="Derivando claves criptográficas (Argon2id)…" fraction={progress} />}
+        {error && <Notice kind="error">{error}</Notice>}
+        <button type="submit" className="block" disabled={busy}>
+          {busy ? 'Procesando…' : 'Crear cuenta'}
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         ¿Ya tenés cuenta? <Link to="/login">Iniciar sesión</Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }

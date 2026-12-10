@@ -5,8 +5,9 @@ import (
 	"fmt"
 )
 
-// GeneratePublicCode crea un identificador público no adivinable (~60 bits
-// de entropía) con el formato OSA-XXXX-XXXX usando el alfabeto Crockford
+// GeneratePublicCode crea un identificador público no adivinable (40 bits de
+// entropía: 8 caracteres de 5 bits; como 256 es múltiplo de 32, b%32 no
+// introduce sesgo) con el formato OSA-XXXX-XXXX usando el alfabeto Crockford
 // Base32 (sin caracteres ambiguos como 0/O, 1/I/L), pensado para
 // compartirse de palabra o por QR en el consultorio (adenda punto 15).
 func GeneratePublicCode() (string, error) {

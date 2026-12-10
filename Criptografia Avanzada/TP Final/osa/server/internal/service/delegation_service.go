@@ -19,6 +19,19 @@ var (
 	ErrInvalidSignature    = errors.New("firma del paciente inválida")
 	ErrDurationTooLong     = errors.New("la duración de la delegación excede el máximo permitido (120 minutos)")
 	ErrInvalidTimeWindow   = errors.New("ventana de tiempo inválida")
+	ErrInvalidScope        = errors.New("alcance inválido: 'all' sin etiqueta, o 'restricted' con etiqueta de 32 bytes y nombre cifrado")
+	ErrInvalidNonce        = errors.New("ticket_nonce inválido: se esperan 16 bytes")
+	ErrReplayedTicket      = errors.New("este ticket de delegación ya fue registrado")
+)
+
+// DelegationSigningDomain encabeza todo mensaje firmado de delegación
+// (adenda punto 21): separa el dominio de estas firmas de cualquier otro
+// uso de la clave Ed25519 del paciente y versiona el formato.
+const DelegationSigningDomain = "osa-delegation-v1"
+
+const (
+	delegationNonceSize     = 16
+	maxScopeNameEncryptedSz = 512
 )
 
 type DelegationService struct {
@@ -34,8 +47,10 @@ func NewDelegationService(d *postgres.DelegationRepository, u *postgres.UserRepo
 type CreateDelegationInput struct {
 	PatientID              uuid.UUID
 	DoctorID               uuid.UUID
-	Scope                  string
-	ScopeLabel             []byte // nil si Scope == "all"
+	Nonce                  []byte
+	Scope                  string // domain.ScopeAll o domain.ScopeRestricted
+	ScopeLabel             []byte // nil si Scope == domain.ScopeAll
+	ScopeNameEncrypted     []byte // nil si Scope == domain.ScopeAll
 	EncryptedKeysForDoctor []byte
 	ValidFrom              time.Time
 	ValidUntil             time.Time
@@ -47,22 +62,43 @@ type CreateDelegationInput struct {
 // el mensaje firmado (a diferencia del ejemplo de la Sección 6.2, que sólo
 // firmaba patientId|doctorId|fechas|claves) evita que un servidor
 // malicioso o comprometido pueda alterar el alcance de una delegación ya
-// firmada sin invalidar la firma.
+// firmada sin invalidar la firma. El prefijo de dominio y el nonce se
+// agregaron en la v1 (adenda punto 21). Debe coincidir byte a byte con
+// canonicalSigningMessage de client/src/crypto/delegationCrypto.ts.
 func CanonicalSigningMessage(in CreateDelegationInput) []byte {
-	scopeLabelHex := ""
-	if in.ScopeLabel != nil {
-		scopeLabelHex = fmt.Sprintf("%x", in.ScopeLabel)
-	}
-	msg := fmt.Sprintf("%s|%s|%s|%s|%s|%s|%s",
+	msg := fmt.Sprintf("%s|%x|%s|%s|%s|%x|%s|%s|%s|%s",
+		DelegationSigningDomain,
+		in.Nonce,
 		in.PatientID.String(),
 		in.DoctorID.String(),
 		in.Scope,
-		scopeLabelHex,
+		in.ScopeLabel,
+		base64.StdEncoding.EncodeToString(in.ScopeNameEncrypted),
 		in.ValidFrom.UTC().Format(time.RFC3339),
 		in.ValidUntil.UTC().Format(time.RFC3339),
 		base64.StdEncoding.EncodeToString(in.EncryptedKeysForDoctor),
 	)
 	return []byte(msg)
+}
+
+// validateScope exige una forma por cada modo de alcance: 'all' no lleva
+// etiqueta ni nombre; 'restricted' lleva la etiqueta HMAC de 32 bytes y el
+// nombre cifrado. Así el servidor nunca recibe la categoría en claro
+// (adenda punto 22).
+func validateScope(in CreateDelegationInput) error {
+	switch in.Scope {
+	case domain.ScopeAll:
+		if in.ScopeLabel != nil || in.ScopeNameEncrypted != nil {
+			return ErrInvalidScope
+		}
+	case domain.ScopeRestricted:
+		if len(in.ScopeLabel) != 32 || len(in.ScopeNameEncrypted) == 0 || len(in.ScopeNameEncrypted) > maxScopeNameEncryptedSz {
+			return ErrInvalidScope
+		}
+	default:
+		return ErrInvalidScope
+	}
+	return nil
 }
 
 func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput) (*domain.AccessDelegation, error) {
@@ -78,6 +114,12 @@ func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput
 	now := time.Now()
 	if in.ValidFrom.Before(now.Add(-2*time.Minute)) || in.ValidFrom.After(now.Add(2*time.Minute)) {
 		return nil, ErrInvalidTimeWindow
+	}
+	if len(in.Nonce) != delegationNonceSize {
+		return nil, ErrInvalidNonce
+	}
+	if err := validateScope(in); err != nil {
+		return nil, err
 	}
 
 	patient, err := s.users.GetByID(ctx, in.PatientID)
@@ -108,12 +150,17 @@ func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput
 		DoctorID:               in.DoctorID,
 		Scope:                  in.Scope,
 		ScopeLabel:             in.ScopeLabel,
+		ScopeNameEncrypted:     in.ScopeNameEncrypted,
+		Nonce:                  in.Nonce,
 		EncryptedKeysForDoctor: in.EncryptedKeysForDoctor,
 		ValidFrom:              in.ValidFrom,
 		ValidUntil:             in.ValidUntil,
 		PatientSignature:       in.PatientSignature,
 	}
 	if err := s.delegations.Create(ctx, d); err != nil {
+		if errors.Is(err, postgres.ErrDuplicateNonce) {
+			return nil, ErrReplayedTicket
+		}
 		return nil, err
 	}
 	_ = s.audit.LogAccess(ctx, domain.AuditEntry{

@@ -88,12 +88,14 @@ Este script usa el mismo código TypeScript que el navegador (no una
 reimplementación de la criptografía) para: registrar paciente y médico,
 subir y buscar un documento cifrado, verificar que el segundo factor es
 obligatorio para que un médico consuma una delegación, crear una delegación
-con alcance restringido y consumirla, buscar y leer el documento como
+con alcance restringido (verificando que el servidor no reciba la categoría
+en claro, que rechace el mismo ticket firmado dos veces y que el médico
+verifique la firma del paciente) y consumirla, buscar y leer el documento como
 médico delegado, subir un documento sin delegación activa y verificar que
 queda "por indexar" hasta que el paciente lo procesa, revocar la
 delegación, y rotar la clave maestra del paciente verificando que **todo**
 el historial sigue siendo legible después (esto ejercita directamente la
-corrección del punto 19 de la adenda). 26 verificaciones, todas en verde en
+corrección del punto 19 de la adenda). 32 verificaciones, todas en verde en
 la última corrida.
 
 ## Seguridad y privacidad
@@ -101,22 +103,29 @@ la última corrida.
 Empezá por `docs/ADENDA_SEGURIDAD_Y_CORRECCIONES.md`. Resumen de las
 garantías centrales:
 
-- El servidor nunca recibe contraseñas más allá de un hash Argon2id de
-  autenticación (independiente de las claves de cifrado, que se derivan
-  aparte y sólo en el navegador).
+- La contraseña viaja al servidor sólo en login/registro (por TLS) y el
+  servidor guarda únicamente su hash Argon2id de autenticación, con salt
+  propio e independiente de las claves de cifrado, que se derivan aparte y
+  sólo en el navegador.
 - Título, tipo de documento y contenido viajan siempre cifrados; el
   servidor sólo ve tamaños en bloques fijos de 64KiB (padding
   anti-inferencia) y trapdoors HMAC opacos para búsqueda.
 - El acceso de un médico es temporal (máx. 120 min, validado en servidor),
   revocable en un click, restringible por categoría clínica sin que el
   servidor conozca la categoría, y requiere segundo factor (TOTP)
-  obligatorio antes de poder consumirse.
+  obligatorio antes de poder consumirse. El ticket está firmado con Ed25519
+  (con nonce anti-replay) y el médico verifica esa firma antes de usar las
+  claves.
 - Las claves de sesión viven sólo en RAM del navegador (nunca
   `localStorage`), con auto-bloqueo a los 10 minutos de inactividad.
 - La rotación soberana de clave maestra (por sospecha de compromiso) revoca
-  todas las delegaciones activas y re-cifra el historial completo para la
-  identidad nueva, sin dejar ningún documento indescifrable.
+  todas las delegaciones activas y re-envuelve la clave de cada documento
+  para la identidad nueva, sin dejar ningún documento indescifrable.
 
 Fuera de alcance de este MVP (ver el final de la adenda): acceso de
 emergencia ("break-glass"), cifrado transparente de disco en Postgres,
-verificación de matrícula médica contra un colegio real, exportación FHIR.
+verificación de matrícula médica contra un colegio real, exportación FHIR,
+y los límites estructurales documentados como trabajo futuro: búsqueda con
+forward privacy, cliente con integridad verificable, autenticación sin que
+el servidor vea la contraseña (OPAQUE) y revocación criptográfica sin
+rotar.

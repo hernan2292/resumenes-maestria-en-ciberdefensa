@@ -15,21 +15,28 @@ import (
 
 type createDelegationRequest struct {
 	DoctorID                   string `json:"doctor_id"`
-	Scope                      string `json:"scope"`
+	NonceHex                   string `json:"nonce_hex"`
+	Scope                      string `json:"scope"` // "all" o "restricted"
 	ScopeLabelHex              string `json:"scope_label_hex,omitempty"`
+	ScopeNameEncryptedB64      string `json:"scope_name_encrypted_base64,omitempty"`
 	EncryptedKeysForDoctorB64  string `json:"encrypted_keys_for_doctor_base64"`
 	ValidFrom                  string `json:"valid_from"` // RFC3339
 	ValidUntil                 string `json:"valid_until"`
 	PatientSignatureHex        string `json:"patient_signature_hex"`
 }
 
+// delegationResponse incluye todos los campos firmados salvo la firma y el
+// sobre, que sólo recibe el médico (ver handleGetActiveDelegationForDoctor).
 type delegationResponse struct {
-	ID          string `json:"id"`
-	DoctorID    string `json:"doctor_id"`
-	Scope       string `json:"scope"`
-	ValidFrom   string `json:"valid_from"`
-	ValidUntil  string `json:"valid_until"`
-	IsRevoked   bool   `json:"is_revoked"`
+	ID                    string `json:"id"`
+	DoctorID              string `json:"doctor_id"`
+	NonceHex              string `json:"nonce_hex"`
+	Scope                 string `json:"scope"`
+	ScopeLabelHex         string `json:"scope_label_hex,omitempty"`
+	ScopeNameEncryptedB64 string `json:"scope_name_encrypted_base64,omitempty"`
+	ValidFrom             string `json:"valid_from"`
+	ValidUntil            string `json:"valid_until"`
+	IsRevoked             bool   `json:"is_revoked"`
 }
 
 // handleCreateDelegation implementa el paso 2 del protocolo de la Sección
@@ -62,6 +69,11 @@ func (s *Server) handleCreateDelegation(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "patient_signature_hex inválido")
 		return
 	}
+	nonce, err := hex.DecodeString(req.NonceHex)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "nonce_hex inválido")
+		return
+	}
 	var scopeLabel []byte
 	if req.ScopeLabelHex != "" {
 		scopeLabel, err = decodeHexLabel(req.ScopeLabelHex)
@@ -70,8 +82,13 @@ func (s *Server) handleCreateDelegation(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
-	if req.Scope == "" {
-		req.Scope = "all"
+	var scopeNameEncrypted []byte
+	if req.ScopeNameEncryptedB64 != "" {
+		scopeNameEncrypted, err = base64.StdEncoding.DecodeString(req.ScopeNameEncryptedB64)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "scope_name_encrypted_base64 inválido")
+			return
+		}
 	}
 
 	patientID, _ := userIDFrom(r)
@@ -79,29 +96,45 @@ func (s *Server) handleCreateDelegation(w http.ResponseWriter, r *http.Request) 
 	d, err := s.Delegation.Create(r.Context(), service.CreateDelegationInput{
 		PatientID:              patientID,
 		DoctorID:               doctorID,
+		Nonce:                  nonce,
 		Scope:                  req.Scope,
 		ScopeLabel:             scopeLabel,
+		ScopeNameEncrypted:     scopeNameEncrypted,
 		EncryptedKeysForDoctor: encryptedKeys,
 		ValidFrom:              validFrom,
 		ValidUntil:             validUntil,
 		PatientSignature:       signature,
 	})
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		status := http.StatusBadRequest
+		if errors.Is(err, service.ErrReplayedTicket) {
+			status = http.StatusConflict
+		}
+		writeError(w, status, err.Error())
 		return
 	}
 	writeJSON(w, http.StatusCreated, toDelegationResponse(d))
 }
 
+// Las fechas van en UTC con el mismo formato que el mensaje firmado, para
+// que el médico pueda reconstruirlo y verificar la firma (adenda punto 23).
 func toDelegationResponse(d *domain.AccessDelegation) delegationResponse {
-	return delegationResponse{
+	resp := delegationResponse{
 		ID:         d.ID.String(),
 		DoctorID:   d.DoctorID.String(),
+		NonceHex:   hex.EncodeToString(d.Nonce),
 		Scope:      d.Scope,
-		ValidFrom:  d.ValidFrom.Format(time.RFC3339),
-		ValidUntil: d.ValidUntil.Format(time.RFC3339),
+		ValidFrom:  d.ValidFrom.UTC().Format(time.RFC3339),
+		ValidUntil: d.ValidUntil.UTC().Format(time.RFC3339),
 		IsRevoked:  d.IsRevoked,
 	}
+	if d.ScopeLabel != nil {
+		resp.ScopeLabelHex = hex.EncodeToString(d.ScopeLabel)
+	}
+	if d.ScopeNameEncrypted != nil {
+		resp.ScopeNameEncryptedB64 = base64.StdEncoding.EncodeToString(d.ScopeNameEncrypted)
+	}
+	return resp
 }
 
 func (s *Server) handleListMyDelegations(w http.ResponseWriter, r *http.Request) {
@@ -156,9 +189,11 @@ func (s *Server) handleGetActiveDelegationForDoctor(w http.ResponseWriter, r *ht
 	writeJSON(w, http.StatusOK, struct {
 		delegationResponse
 		EncryptedKeysForDoctorBase64 string `json:"encrypted_keys_for_doctor_base64"`
+		PatientSignatureHex          string `json:"patient_signature_hex"`
 	}{
 		delegationResponse:          toDelegationResponse(d),
 		EncryptedKeysForDoctorBase64: base64.StdEncoding.EncodeToString(d.EncryptedKeysForDoctor),
+		PatientSignatureHex:          hex.EncodeToString(d.PatientSignature),
 	})
 }
 

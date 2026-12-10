@@ -1,8 +1,10 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -94,5 +96,73 @@ func TestCreate_RejectsValidFromTooFarInPast(t *testing.T) {
 	})
 	if !errors.Is(err, ErrInvalidTimeWindow) {
 		t.Fatalf("esperaba ErrInvalidTimeWindow por ValidFrom muy en el pasado, got %v", err)
+	}
+}
+
+func TestCanonicalSigningMessage_HasDomainPrefixAndBindsNonce(t *testing.T) {
+	base := CreateDelegationInput{
+		PatientID:              uuid.New(),
+		DoctorID:               uuid.New(),
+		Nonce:                  bytes.Repeat([]byte{0xAA}, 16),
+		Scope:                  "all",
+		EncryptedKeysForDoctor: []byte{1, 2, 3},
+		ValidFrom:              time.Now(),
+		ValidUntil:             time.Now().Add(30 * time.Minute),
+	}
+	msg := string(CanonicalSigningMessage(base))
+	if !strings.HasPrefix(msg, DelegationSigningDomain+"|") {
+		t.Fatalf("el mensaje firmado debe empezar con el dominio %q, got %q", DelegationSigningDomain, msg)
+	}
+	other := base
+	other.Nonce = bytes.Repeat([]byte{0xBB}, 16)
+	if msg == string(CanonicalSigningMessage(other)) {
+		t.Fatal("cambiar el nonce debe cambiar el mensaje firmado (adenda punto 21)")
+	}
+}
+
+// validInput arma una entrada que pasa todas las validaciones previas al
+// acceso a repositorio, para que cada test cambie sólo el campo que prueba.
+func validInput() CreateDelegationInput {
+	from := time.Now()
+	return CreateDelegationInput{
+		PatientID:              uuid.New(),
+		DoctorID:               uuid.New(),
+		Nonce:                  make([]byte, 16),
+		Scope:                  "all",
+		EncryptedKeysForDoctor: []byte{1},
+		ValidFrom:              from,
+		ValidUntil:             from.Add(30 * time.Minute),
+		PatientSignature:       []byte{1},
+	}
+}
+
+func TestCreate_RejectsInvalidNonce(t *testing.T) {
+	in := validInput()
+	in.Nonce = []byte{1, 2, 3}
+	if _, err := (&DelegationService{}).Create(context.Background(), in); !errors.Is(err, ErrInvalidNonce) {
+		t.Fatalf("esperaba ErrInvalidNonce, got %v", err)
+	}
+}
+
+func TestCreate_RejectsInvalidScopeShapes(t *testing.T) {
+	cases := map[string]func(*CreateDelegationInput){
+		"categoría en claro": func(in *CreateDelegationInput) { in.Scope = "cardiologia" },
+		"all con etiqueta":   func(in *CreateDelegationInput) { in.ScopeLabel = make([]byte, 32) },
+		"restricted sin nombre cifrado": func(in *CreateDelegationInput) {
+			in.Scope = "restricted"
+			in.ScopeLabel = make([]byte, 32)
+		},
+		"restricted con etiqueta corta": func(in *CreateDelegationInput) {
+			in.Scope = "restricted"
+			in.ScopeLabel = []byte{1}
+			in.ScopeNameEncrypted = []byte{1}
+		},
+	}
+	for name, mutate := range cases {
+		in := validInput()
+		mutate(&in)
+		if _, err := (&DelegationService{}).Create(context.Background(), in); !errors.Is(err, ErrInvalidScope) {
+			t.Errorf("%s: esperaba ErrInvalidScope, got %v", name, err)
+		}
 	}
 }

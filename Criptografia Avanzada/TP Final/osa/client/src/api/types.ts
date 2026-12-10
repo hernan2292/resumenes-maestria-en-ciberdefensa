@@ -55,7 +55,11 @@ export interface PendingIndexItemResponse {
 export interface DelegationResponse {
   id: string;
   doctor_id: string;
-  scope: string;
+  nonce_hex: string;
+  scope: 'all' | 'restricted';
+  scope_label_hex?: string;
+  /** Nombre de la categoría cifrado con K_enc; sólo si scope = "restricted". */
+  scope_name_encrypted_base64?: string;
   valid_from: string;
   valid_until: string;
   is_revoked: boolean;
@@ -63,6 +67,7 @@ export interface DelegationResponse {
 
 export interface ActiveDelegationForDoctorResponse extends DelegationResponse {
   encrypted_keys_for_doctor_base64: string;
+  patient_signature_hex: string;
 }
 
 export interface LabelResultResponse {

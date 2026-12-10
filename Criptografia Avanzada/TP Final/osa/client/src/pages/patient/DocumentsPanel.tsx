@@ -17,6 +17,10 @@ import {
   type DecryptedDocument,
 } from '../../services/documentCrypto';
 import { processPendingIndexItem } from '../../services/indexing';
+import Icon from '../../components/Icon';
+import Notice, { ResultNotice } from '../../components/Notice';
+import { DOC_TYPES, docTypeInfo } from '../../ui/docTypes';
+import { formatDateTime } from '../../ui/format';
 
 interface ListItem {
   doc: DocumentResponse;
@@ -41,6 +45,7 @@ export default function DocumentsPanel() {
   const [categories, setCategories] = useState('');
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+  const [showUpload, setShowUpload] = useState(false);
 
   const [processingId, setProcessingId] = useState<string | null>(null);
 
@@ -98,6 +103,7 @@ export default function DocumentsPanel() {
       setTitle('');
       setContent('');
       setCategories('');
+      setShowUpload(false);
       setUploadMsg('Documento subido e indexado.');
       await refresh();
     } catch (err) {
@@ -144,59 +150,78 @@ export default function DocumentsPanel() {
     }
   };
 
+  const sortedItems = [...items].sort((a, b) => b.doc.created_at.localeCompare(a.doc.created_at));
+  const uploadedByOthers = items.filter((i) => i.doc.uploaded_by_id !== session.userId).length;
+  const initialLoading = loading && items.length === 0;
+
   return (
     <div>
-      <div className="panel">
-        <h2>Subir un documento</h2>
-        <form onSubmit={onUpload}>
-          <div className="panel-row">
-            <label>
-              Título
-              <input required value={title} onChange={(e) => setTitle(e.target.value)} />
-            </label>
-            <label>
-              Tipo
-              <select value={docType} onChange={(e) => setDocType(e.target.value)}>
-                <option value="nota_general">Nota general</option>
-                <option value="lab_result">Resultado de laboratorio</option>
-                <option value="imaging">Imagen/estudio</option>
-                <option value="prescription">Receta</option>
-                <option value="discharge_summary">Epicrisis</option>
-              </select>
-            </label>
+      <div className="stats">
+        <div className="stat">
+          <span className="panel-icon">
+            <Icon name="note" size={20} />
+          </span>
+          <div>
+            <div className="stat-value">{initialLoading ? '–' : items.length}</div>
+            <div className="stat-label">Documentos en tu historial</div>
           </div>
-          <label>
-            Contenido
-            <textarea required rows={5} value={content} onChange={(e) => setContent(e.target.value)} />
-          </label>
-          <label>
-            Categorías para restringir delegaciones (separadas por coma; vacío = sin restricción)
-            <input
-              placeholder="cardiología, endocrinología"
-              value={categories}
-              onChange={(e) => setCategories(e.target.value)}
-            />
-          </label>
-          {uploadMsg && <p className={uploadMsg.startsWith('Error') ? 'error' : 'success-note'}>{uploadMsg}</p>}
-          <button type="submit" disabled={uploadBusy}>
-            {uploadBusy ? 'Cifrando y subiendo…' : 'Subir documento'}
-          </button>
-        </form>
+        </div>
+        <div className="stat">
+          <span className="panel-icon">
+            <Icon name="stethoscope" size={20} />
+          </span>
+          <div>
+            <div className="stat-value">{initialLoading ? '–' : uploadedByOthers}</div>
+            <div className="stat-label">Subidos por profesionales</div>
+          </div>
+        </div>
+        <div className="stat">
+          <span className={`panel-icon${pending.length > 0 ? ' warning' : ''}`}>
+            <Icon name="inbox" size={20} />
+          </span>
+          <div>
+            <div className="stat-value">{initialLoading ? '–' : pending.length}</div>
+            <div className="stat-label">Pendientes de indexar</div>
+          </div>
+        </div>
       </div>
 
       {pending.length > 0 && (
         <div className="panel">
-          <h2>Por indexar ({pending.length})</h2>
-          <p className="empty-note">
-            Documentos que un médico/clínica subió sin tener acceso vigente a tu índice de búsqueda. Procesalos para
-            poder buscarlos y para que un futuro médico delegado pueda leerlos directamente.
-          </p>
+          <div className="panel-head">
+            <div className="panel-head-main">
+              <span className="panel-icon warning">
+                <Icon name="inbox" size={20} />
+              </span>
+              <div>
+                <h2>Por indexar ({pending.length})</h2>
+                <p>
+                  Un médico o clínica los subió sin tener acceso vigente a tu índice. Procesalos para poder buscarlos y
+                  para que un futuro médico delegado pueda leerlos directamente.
+                </p>
+              </div>
+            </div>
+          </div>
           <div className="entry-list">
             {pending.map((item) => (
               <div className="entry" key={item.document_id}>
                 <div className="entry-header">
-                  <span className="entry-meta">Subido {new Date(item.created_at).toLocaleString()}</span>
-                  <button type="button" disabled={processingId === item.document_id} onClick={() => onProcessPending(item.document_id)}>
+                  <div className="entry-main">
+                    <span className="doc-icon pending">
+                      <Icon name="file" size={20} />
+                    </span>
+                    <div className="entry-text">
+                      <div className="entry-title">Documento recibido</div>
+                      <div className="entry-meta">Subido el {formatDateTime(item.created_at)}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="small"
+                    disabled={processingId === item.document_id}
+                    onClick={() => onProcessPending(item.document_id)}
+                  >
+                    <Icon name="refresh" size={14} />
                     {processingId === item.document_id ? 'Procesando…' : 'Procesar'}
                   </button>
                 </div>
@@ -207,31 +232,141 @@ export default function DocumentsPanel() {
       )}
 
       <div className="panel">
-        <h2>Tu historial</h2>
-        {loading && <p className="empty-note">Cargando…</p>}
-        {error && <p className="error">{error}</p>}
-        {!loading && items.length === 0 && <p className="empty-note">Todavía no subiste ningún documento.</p>}
-        <div className="entry-list">
-          {items.map(({ doc, title, docType }) => (
-            <div className="entry" key={doc.document_id}>
-              <div className="entry-header">
-                <div>
-                  <div className="entry-title">{title}</div>
-                  <div className="entry-meta">
-                    {docType} · {new Date(doc.created_at).toLocaleString()}
-                  </div>
-                </div>
-                <button type="button" className="secondary" onClick={() => onToggleExpand(doc.document_id)}>
-                  {expanded[doc.document_id] ? 'Ocultar' : 'Ver contenido'}
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon">
+              <Icon name="note" size={20} />
+            </span>
+            <div>
+              <h2>Tu historial</h2>
+              <p>Títulos y contenido se descifran en tu navegador al abrirlos.</p>
+            </div>
+          </div>
+          {!showUpload && (
+            <button type="button" onClick={() => setShowUpload(true)}>
+              <Icon name="plus" size={16} />
+              Nuevo documento
+            </button>
+          )}
+        </div>
+
+        {showUpload && (
+          <div className="entry open" style={{ marginBottom: 18 }}>
+            <div className="entry-header" style={{ marginBottom: 14 }}>
+              <h3 style={{ margin: 0 }}>Subir un documento</h3>
+              <button type="button" className="ghost" onClick={() => setShowUpload(false)} aria-label="Cerrar">
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+            <form onSubmit={onUpload}>
+              <div className="panel-row">
+                <label>
+                  Título
+                  <input required placeholder="ej: Hemograma completo" value={title} onChange={(e) => setTitle(e.target.value)} />
+                </label>
+                <label>
+                  Tipo
+                  <select value={docType} onChange={(e) => setDocType(e.target.value)}>
+                    {DOC_TYPES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label>
+                Contenido
+                <textarea required rows={5} value={content} onChange={(e) => setContent(e.target.value)} />
+              </label>
+              <label>
+                Categorías (opcional)
+                <input
+                  placeholder="cardiología, endocrinología"
+                  value={categories}
+                  onChange={(e) => setCategories(e.target.value)}
+                />
+                <span className="field-hint">
+                  Separadas por coma. Te permiten dar a un médico acceso sólo a una categoría; vacío = sin restricción.
+                </span>
+              </label>
+              {uploadMsg?.startsWith('Error') && <ResultNotice msg={uploadMsg} />}
+              <div className="form-actions">
+                <button type="button" className="secondary" onClick={() => setShowUpload(false)}>
+                  Cancelar
+                </button>
+                <button type="submit" disabled={uploadBusy}>
+                  <Icon name="lock" size={16} />
+                  {uploadBusy ? 'Cifrando y subiendo…' : 'Cifrar y subir'}
                 </button>
               </div>
-              {expanded[doc.document_id] === 'loading' && <p className="progress-note">Descifrando…</p>}
-              {expanded[doc.document_id] === 'error' && <p className="error">No se pudo descifrar el documento.</p>}
-              {expanded[doc.document_id] && expanded[doc.document_id] !== 'loading' && expanded[doc.document_id] !== 'error' && (
-                <div className="entry-content">{(expanded[doc.document_id] as DecryptedDocument).content}</div>
-              )}
+            </form>
+          </div>
+        )}
+
+        {!showUpload && uploadMsg && !uploadMsg.startsWith('Error') && <ResultNotice msg={uploadMsg} />}
+        {error && <Notice kind="error">{error}</Notice>}
+
+        {initialLoading && (
+          <div className="entry-list">
+            <div className="skeleton" />
+            <div className="skeleton" />
+            <div className="skeleton" />
+          </div>
+        )}
+
+        {!loading && items.length === 0 && !showUpload && (
+          <div className="empty-state">
+            <div className="empty-state-icon">
+              <Icon name="note" size={24} />
             </div>
-          ))}
+            <strong>Todavía no hay documentos</strong>
+            <p>Subí tu primer documento: se cifra en tu navegador antes de salir hacia el servidor.</p>
+            <button type="button" onClick={() => setShowUpload(true)}>
+              <Icon name="upload" size={16} />
+              Subir mi primer documento
+            </button>
+          </div>
+        )}
+
+        <div className="entry-list">
+          {sortedItems.map(({ doc, title, docType }) => {
+            const type = docTypeInfo(docType);
+            const state = expanded[doc.document_id];
+            const isOpen = state !== undefined && state !== 'error';
+            return (
+              <div className={`entry${isOpen ? ' open' : ''}`} key={doc.document_id}>
+                <div className="entry-header">
+                  <div className="entry-main">
+                    <span className={`doc-icon ${type.value}`}>
+                      <Icon name={type.icon} size={20} />
+                    </span>
+                    <div className="entry-text">
+                      <div className="entry-title">{title}</div>
+                      <div className="entry-meta">
+                        <span>{type.label}</span>
+                        <span className="dot-sep" />
+                        <span>{formatDateTime(doc.created_at)}</span>
+                        {doc.uploaded_by_id !== session.userId && (
+                          <span className="chip neutral">
+                            <Icon name="stethoscope" size={12} />
+                            Profesional
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" className="secondary small" onClick={() => onToggleExpand(doc.document_id)}>
+                    <Icon name={isOpen ? 'chevronUp' : 'eye'} size={14} />
+                    {isOpen ? 'Ocultar' : 'Ver'}
+                  </button>
+                </div>
+                {state === 'loading' && <p className="progress-note">Descifrando…</p>}
+                {state === 'error' && <Notice kind="error">No se pudo descifrar el documento.</Notice>}
+                {isOpen && state !== 'loading' && <div className="entry-content">{(state as DecryptedDocument).content}</div>}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

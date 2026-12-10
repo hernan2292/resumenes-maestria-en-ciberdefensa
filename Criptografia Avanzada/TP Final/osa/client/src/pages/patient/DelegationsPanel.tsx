@@ -8,8 +8,12 @@ import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import type { DelegationResponse, PublicUserResponse } from '../../api/types';
 import { base64ToBytes } from '../../crypto/encoding';
-import { computeScopeLabelHex } from '../../crypto/sseCore';
-import { createDelegationTicket } from '../../crypto/delegationCrypto';
+import { createDelegationTicket, decryptScopeName, delegationRequestBody } from '../../crypto/delegationCrypto';
+import Icon from '../../components/Icon';
+import Notice, { ResultNotice } from '../../components/Notice';
+import { formatMs, shortId } from '../../ui/format';
+
+const DURATION_PRESETS = [15, 30, 60, 120];
 
 function msUntil(iso: string): number {
   return new Date(iso).getTime() - Date.now();
@@ -21,11 +25,14 @@ export default function DelegationsPanel() {
   const keys = session.patientKeys!;
 
   const [delegations, setDelegations] = useState<DelegationResponse[]>([]);
+  // Nombre de la categoría de cada delegación restringida, descifrado con
+  // K_enc: el servidor sólo guarda el nombre cifrado (adenda punto 22).
+  const [scopeNames, setScopeNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [doctorCode, setDoctorCode] = useState('');
-  const [scope, setScope] = useState('all');
+  const [category, setCategory] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(30);
   const [busy, setBusy] = useState(false);
   const [createMsg, setCreateMsg] = useState<string | null>(null);
@@ -43,13 +50,20 @@ export default function DelegationsPanel() {
     setError(null);
     try {
       const list = await api.get<DelegationResponse[]>('/api/v1/delegations/mine');
+      const names: Record<string, string> = {};
+      for (const d of list) {
+        if (d.scope_name_encrypted_base64) {
+          names[d.id] = await decryptScopeName(keys.kEnc, d.scope_name_encrypted_base64).catch(() => 'categoría');
+        }
+      }
+      setScopeNames(names);
       setDelegations(list);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Error cargando delegaciones');
     } finally {
       setLoading(false);
     }
-  }, [api]);
+  }, [api, keys]);
 
   useEffect(() => {
     refresh();
@@ -64,7 +78,6 @@ export default function DelegationsPanel() {
       if (doctor.role !== 'doctor' && doctor.role !== 'clinic_admin') {
         throw new Error('El código no corresponde a una cuenta de médico/clínica');
       }
-      const scopeLabelHex = scope === 'all' ? undefined : computeScopeLabelHex(keys.kIdx, scope);
       const draft = await createDelegationTicket({
         patientId: session.userId!,
         doctorId: doctor.user_id,
@@ -72,19 +85,10 @@ export default function DelegationsPanel() {
         patientSigningSecretKey: keys.signingIdentity.secretKey,
         kIdx: keys.kIdx,
         kEnc: keys.kEnc,
-        scope,
-        scopeLabelHex,
+        category,
         durationMinutes,
       });
-      await api.post('/api/v1/delegations', {
-        doctor_id: draft.doctorId,
-        scope: draft.scope,
-        scope_label_hex: draft.scopeLabelHex,
-        encrypted_keys_for_doctor_base64: draft.encryptedKeysForDoctorB64,
-        valid_from: draft.validFrom,
-        valid_until: draft.validUntil,
-        patient_signature_hex: draft.patientSignatureHex,
-      });
+      await api.post('/api/v1/delegations', delegationRequestBody(draft));
       setCreateMsg(`Acceso otorgado a ${doctorCode.trim()} por ${durationMinutes} minutos.`);
       setDoctorCode('');
       await refresh();
@@ -110,61 +114,133 @@ export default function DelegationsPanel() {
   return (
     <div>
       <div className="panel">
-        <h2>Otorgar acceso temporal</h2>
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon">
+              <Icon name="key" size={20} />
+            </span>
+            <div>
+              <h2>Otorgar acceso temporal</h2>
+              <p>
+                Firmás un ticket con tu clave Ed25519 que le entrega al médico, cifradas para él, las claves para buscar
+                y leer tu historial durante el tiempo que elijas.
+              </p>
+            </div>
+          </div>
+        </div>
         <form onSubmit={onCreate}>
           <div className="panel-row">
             <label>
               Código público del médico
               <input required placeholder="OSA-XXXX-XXXX" value={doctorCode} onChange={(e) => setDoctorCode(e.target.value)} />
+              <span className="field-hint">Pedíselo al médico en la consulta.</span>
             </label>
             <label>
               Alcance
-              <input placeholder='"all" o una categoría, ej: cardiología' value={scope} onChange={(e) => setScope(e.target.value)} />
+              <input placeholder="Todo el historial" value={category} onChange={(e) => setCategory(e.target.value)} />
+              <span className="field-hint">Vacío = todo el historial, o una categoría (ej: cardiología). Viaja cifrada.</span>
             </label>
-            <label>
-              Duración (minutos, máx 120)
+          </div>
+          <div className="field">
+            <span>Duración</span>
+            <div className="preset-row">
+              {DURATION_PRESETS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={durationMinutes === m ? 'active' : ''}
+                  onClick={() => setDurationMinutes(m)}
+                >
+                  {m < 60 ? `${m} min` : `${m / 60} h`}
+                </button>
+              ))}
               <input
                 type="number"
+                aria-label="Duración en minutos"
                 min={1}
                 max={120}
+                style={{ width: 110 }}
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
               />
-            </label>
+            </div>
+            <span className="field-hint">Máximo 120 minutos (también lo valida el servidor).</span>
           </div>
-          {createMsg && <p className={createMsg.startsWith('Error') ? 'error' : 'success-note'}>{createMsg}</p>}
-          <button type="submit" disabled={busy}>
-            {busy ? 'Firmando y enviando…' : 'Otorgar acceso'}
-          </button>
+          <ResultNotice msg={createMsg} />
+          <div className="form-actions">
+            <button type="submit" disabled={busy}>
+              <Icon name="key" size={16} />
+              {busy ? 'Firmando y enviando…' : 'Otorgar acceso'}
+            </button>
+          </div>
         </form>
       </div>
 
       <div className="panel">
-        <h2>Accesos vigentes</h2>
-        {loading && <p className="empty-note">Cargando…</p>}
-        {error && <p className="error">{error}</p>}
-        {!loading && delegations.length === 0 && <p className="empty-note">Ningún médico tiene acceso vigente ahora mismo.</p>}
+        <div className="panel-head">
+          <div className="panel-head-main">
+            <span className="panel-icon">
+              <Icon name="users" size={20} />
+            </span>
+            <div>
+              <h2>Accesos vigentes</h2>
+              <p>Podés revocar cualquiera al instante; el servidor rechaza todo uso posterior del ticket.</p>
+            </div>
+          </div>
+        </div>
+        {error && <Notice kind="error">{error}</Notice>}
+        {loading && delegations.length === 0 && <div className="skeleton" />}
+        {!loading && delegations.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-state-icon">
+              <Icon name="shieldCheck" size={24} />
+            </div>
+            <strong>Nadie tiene acceso a tu historial</strong>
+            <p>Cuando otorgues un acceso temporal a un médico, lo vas a ver acá con su tiempo restante.</p>
+          </div>
+        )}
         <div className="entry-list">
           {delegations.map((d) => {
             const remaining = msUntil(d.valid_until);
             const total = new Date(d.valid_until).getTime() - new Date(d.valid_from).getTime();
             const pct = Math.max(0, Math.min(100, (remaining / total) * 100));
-            const minutesLeft = Math.max(0, Math.round(remaining / 60000));
+            const expired = remaining <= 0;
+            const lowTime = pct < 20;
             return (
               <div className="entry" key={d.id}>
                 <div className="entry-header">
-                  <div>
-                    <div className="entry-title">Médico {d.doctor_id.slice(0, 8)}…</div>
-                    <div className="entry-meta">
-                      Alcance: {d.scope} · vence en {minutesLeft} min
+                  <div className="entry-main">
+                    <span className="doc-icon">
+                      <Icon name="stethoscope" size={20} />
+                    </span>
+                    <div className="entry-text">
+                      <div className="entry-title">Médico {shortId(d.doctor_id)}</div>
+                      <div className="entry-meta">
+                        <span className="chip neutral">{d.scope === 'all' ? 'Todo el historial' : scopeNames[d.id]}</span>
+                        {expired ? (
+                          <span className="chip warning">Vencido</span>
+                        ) : (
+                          <span>
+                            vence en <span className={`countdown${lowTime ? ' warn' : ''}`}>{formatMs(remaining)}</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <button type="button" className="danger" disabled={revokingId === d.id} onClick={() => onRevoke(d.id)}>
-                    {revokingId === d.id ? 'Revocando…' : 'Revocar ahora'}
-                  </button>
+                  {!expired && (
+                    <button
+                      type="button"
+                      className="danger-outline small"
+                      disabled={revokingId === d.id}
+                      onClick={() => onRevoke(d.id)}
+                    >
+                      <Icon name="ban" size={14} />
+                      {revokingId === d.id ? 'Revocando…' : 'Revocar ahora'}
+                    </button>
+                  )}
                 </div>
                 <div className="ttl-bar-track">
-                  <div className="ttl-bar-fill" style={{ width: `${pct}%` }} />
+                  <div className={`ttl-bar-fill${lowTime ? ' warn' : ''}`} style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );

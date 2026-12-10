@@ -4,7 +4,7 @@
 // de la variable local de la función durante el llamado — sólo vive lo que
 // tarda en usarse para Argon2id (cliente) y el POST a /auth/login
 // (servidor, por TLS).
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { ApiClient } from '../api/client';
 import type { LoginResponse, RegisterResponse } from '../api/types';
 import { deriveKeys, generateKDFSalt } from '../crypto/keyDerivation';
@@ -32,7 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useCryptoSession();
   const [token, setToken] = useState<string | null>(null);
 
-  const api = new ApiClient({ getToken: () => token ?? session.token });
+  // Memoizado por el valor del token: CryptoSessionProvider re-renderiza
+  // cada 1s (contador de auto-bloqueo), y si `api` se recreara en cada
+  // render todo useEffect que dependa de él (historial, delegaciones)
+  // volvería a pedir y descifrar los datos cada segundo.
+  const currentToken = token ?? session.token;
+  const api = useMemo(() => new ApiClient({ getToken: () => currentToken }), [currentToken]);
 
   const register: AuthContextValue['register'] = async ({ email, password, role, medicalLicense, onProgress }) => {
     const kdfSalt = generateKDFSalt();

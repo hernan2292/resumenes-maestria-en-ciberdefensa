@@ -12,6 +12,9 @@ import { ApiError } from '../../api/client';
 import type { PublicUserResponse } from '../../api/types';
 import { base64ToBytes } from '../../crypto/encoding';
 import { uploadDocument } from '../../services/documentCrypto';
+import Icon from '../../components/Icon';
+import { ResultNotice } from '../../components/Notice';
+import { DOC_TYPES } from '../../ui/docTypes';
 
 export default function DocumentsPanel() {
   const session = useCryptoSession();
@@ -65,7 +68,20 @@ export default function DocumentsPanel() {
 
   return (
     <div className="panel">
-      <h2>Subir un documento para un paciente</h2>
+      <div className="panel-head">
+        <div className="panel-head-main">
+          <span className="panel-icon">
+            <Icon name="upload" size={20} />
+          </span>
+          <div>
+            <h2>Subir un documento para un paciente</h2>
+            <p>
+              Se cifra en tu navegador con la clave pública del paciente. No necesitás acceso de lectura para subir; si
+              lo tenés, además queda indexado para búsqueda.
+            </p>
+          </div>
+        </div>
+      </div>
       <form onSubmit={onUpload}>
         <label>
           Código público del paciente
@@ -74,31 +90,37 @@ export default function DocumentsPanel() {
         <div className="panel-row">
           <label>
             Título
-            <input required value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input required placeholder="ej: Perfil lipídico" value={title} onChange={(e) => setTitle(e.target.value)} />
           </label>
           <label>
             Tipo
             <select value={docType} onChange={(e) => setDocType(e.target.value)}>
-              <option value="lab_result">Resultado de laboratorio</option>
-              <option value="imaging">Imagen/estudio</option>
-              <option value="prescription">Receta</option>
-              <option value="discharge_summary">Epicrisis</option>
-              <option value="nota_general">Nota general</option>
+              {DOC_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
             </select>
           </label>
         </div>
         <label>
           Contenido
-          <textarea required rows={5} value={content} onChange={(e) => setContent(e.target.value)} />
+          <textarea required rows={6} value={content} onChange={(e) => setContent(e.target.value)} />
         </label>
         <label>
-          Categorías (separadas por coma; deben coincidir con las que el paciente usa para restringir delegaciones)
+          Categorías (opcional)
           <input placeholder="cardiología" value={categories} onChange={(e) => setCategories(e.target.value)} />
+          <span className="field-hint">
+            Separadas por coma. Deben coincidir con las que el paciente usa para restringir delegaciones.
+          </span>
         </label>
-        {msg && <p className={msg.startsWith('Error') ? 'error' : 'success-note'}>{msg}</p>}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Cifrando y subiendo…' : 'Subir documento'}
-        </button>
+        <ResultNotice msg={msg} />
+        <div className="form-actions">
+          <button type="submit" disabled={busy}>
+            <Icon name="lock" size={16} />
+            {busy ? 'Cifrando y subiendo…' : 'Cifrar y subir'}
+          </button>
+        </div>
       </form>
     </div>
   );

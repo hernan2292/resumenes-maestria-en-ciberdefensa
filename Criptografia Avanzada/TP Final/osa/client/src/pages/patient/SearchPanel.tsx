@@ -7,6 +7,9 @@ import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import { searchWords, type SearchWordsResult } from '../../services/indexing';
 import { fetchAndDecryptOwnDocument, type DecryptedDocument } from '../../services/documentCrypto';
+import Icon from '../../components/Icon';
+import Notice from '../../components/Notice';
+import SearchResults from '../../components/SearchResults';
 
 export default function SearchPanel() {
   const session = useCryptoSession();
@@ -63,56 +66,41 @@ export default function SearchPanel() {
     }
   };
 
-  const allDocumentIds = Array.from(new Set(results.flatMap((r) => r.documentIds)));
-
   return (
     <div className="panel">
-      <h2>Buscar en tu historial</h2>
-      <form onSubmit={onSearch} className="inline-form">
-        <label style={{ flex: 1, minWidth: 220 }}>
-          Palabras clave
-          <input placeholder="ej: glucosa, resonancia" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <label style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 'auto' }}>
-          <input type="checkbox" style={{ width: 'auto' }} checked={useDummies} onChange={(e) => setUseDummies(e.target.checked)} />
-          Ocultar cantidad real de términos (señuelos)
-        </label>
-        <button type="submit" disabled={busy}>
-          {busy ? 'Buscando…' : 'Buscar'}
-        </button>
-      </form>
-      {error && <p className="error">{error}</p>}
-
-      {results.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          {results.map((r) => (
-            <p key={r.word} className="entry-meta">
-              <strong>{r.word}</strong>: {r.documentIds.length} documento(s)
-            </p>
-          ))}
-          <div className="entry-list" style={{ marginTop: 10 }}>
-            {allDocumentIds.map((docId) => (
-              <div className="entry" key={docId}>
-                <div className="entry-header">
-                  <span className="entry-meta">{docId}</span>
-                  <button type="button" className="secondary" onClick={() => onOpen(docId)}>
-                    {opened[docId] ? 'Ocultar' : 'Ver'}
-                  </button>
-                </div>
-                {opened[docId] === 'loading' && <p className="progress-note">Descifrando…</p>}
-                {opened[docId] === 'error' && <p className="error">No se pudo descifrar.</p>}
-                {opened[docId] && opened[docId] !== 'loading' && opened[docId] !== 'error' && (
-                  <div className="entry-content">
-                    <strong>{(opened[docId] as DecryptedDocument).title}</strong>
-                    <br />
-                    {(opened[docId] as DecryptedDocument).content}
-                  </div>
-                )}
-              </div>
-            ))}
+      <div className="panel-head">
+        <div className="panel-head-main">
+          <span className="panel-icon">
+            <Icon name="search" size={20} />
+          </span>
+          <div>
+            <h2>Buscar en tu historial</h2>
+            <p>Tu navegador convierte cada palabra en un trapdoor HMAC; el servidor nunca ve qué buscás.</p>
           </div>
         </div>
-      )}
+      </div>
+      <form onSubmit={onSearch}>
+        <div className="inline-form">
+          <div className="search-field">
+            <Icon name="search" size={16} />
+            <input
+              aria-label="Palabras clave"
+              placeholder="ej: glucosa, resonancia"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <button type="submit" disabled={busy || !query.trim()}>
+            {busy ? 'Buscando…' : 'Buscar'}
+          </button>
+        </div>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={useDummies} onChange={(e) => setUseDummies(e.target.checked)} />
+          Agregar búsquedas señuelo para ocultar cuántos términos reales consultás
+        </label>
+      </form>
+      {error && <Notice kind="error">{error}</Notice>}
+      <SearchResults results={results} opened={opened} onOpen={onOpen} openErrorText="No se pudo descifrar." />
     </div>
   );
 }

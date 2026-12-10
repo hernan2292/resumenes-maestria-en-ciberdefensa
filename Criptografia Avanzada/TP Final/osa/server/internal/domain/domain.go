@@ -118,8 +118,10 @@ type AccessDelegation struct {
 	ID                     uuid.UUID
 	PatientID              uuid.UUID
 	DoctorID               uuid.UUID
-	Scope                  string  // etiqueta legible sólo para UI ("all" o nombre libre elegido por el paciente)
-	ScopeLabel             []byte  // nil si Scope == "all"; si no, HMAC opaco (ver DocumentScopeLabel)
+	Scope                  string  // ScopeAll o ScopeRestricted; el nombre de la categoría nunca llega en claro (adenda punto 22)
+	ScopeLabel             []byte  // nil si Scope == ScopeAll; si no, HMAC opaco (ver DocumentScopeLabel)
+	ScopeNameEncrypted     []byte  // AES-GCM_{K_enc}(categoría), sólo para mostrarla en la UI; nil si Scope == ScopeAll
+	Nonce                  []byte  // 16 bytes del paciente, firmados; únicos por ticket (anti-replay, adenda punto 21)
 	EncryptedKeysForDoctor []byte  // Enc_{PK_doc}(K_idx || K_enc)
 	ValidFrom              time.Time
 	ValidUntil             time.Time
@@ -131,6 +133,12 @@ type AccessDelegation struct {
 // MaxDelegationDuration es el tope duro de la Sección 7.1 de la spec,
 // validado en el servidor (adenda punto 12), no sólo sugerido en la UI.
 const MaxDelegationDuration = 120 * time.Minute
+
+// Valores posibles de AccessDelegation.Scope.
+const (
+	ScopeAll        = "all"
+	ScopeRestricted = "restricted"
+)
 
 type AuditAction string
 

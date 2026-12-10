@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import AuthLayout from '../components/AuthLayout';
+import ProgressBar from '../components/ProgressBar';
+import Notice from '../components/Notice';
+import Icon from '../components/Icon';
 
 export default function Login() {
   const { login } = useAuth();
@@ -41,43 +45,50 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-card">
+    <AuthLayout>
       <h1>Iniciar sesión</h1>
+      <p className="page-sub">Tus claves se derivan en este navegador a partir de tu contraseña.</p>
       <form onSubmit={onSubmit}>
         <label>
           Email
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label>
           Contraseña
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </label>
         {needsTotp && (
           <label>
             Código de segundo factor (TOTP)
             <input
+              className="otp-input"
               inputMode="numeric"
               pattern="[0-9]{6}"
               maxLength={6}
               autoFocus
+              autoComplete="one-time-code"
+              placeholder="000000"
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value)}
             />
           </label>
         )}
-        {busy && (
-          <p className="progress-note">
-            Derivando claves criptográficas en tu navegador… {Math.round(progress * 100)}%
-          </p>
-        )}
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
+        {busy && <ProgressBar label="Derivando claves criptográficas (Argon2id)…" fraction={progress} />}
+        {error && <Notice kind="error">{error}</Notice>}
+        <button type="submit" className="block" disabled={busy}>
+          <Icon name="lock" size={16} />
           {busy ? 'Procesando…' : 'Ingresar'}
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         ¿No tenés cuenta? <Link to="/register">Registrate</Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }

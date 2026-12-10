@@ -11,8 +11,14 @@
 import { ApiClient, ApiError } from '../src/api/client';
 import { deriveKeys, generateKDFSalt } from '../src/crypto/keyDerivation';
 import { bytesToBase64, base64ToBytes } from '../src/crypto/encoding';
-import { createDelegationTicket, unwrapDelegationKeys } from '../src/crypto/delegationCrypto';
-import { computeScopeLabelHex } from '../src/crypto/sseCore';
+import {
+  createDelegationTicket,
+  decryptScopeName,
+  delegationRequestBody,
+  ticketFromActiveDelegation,
+  unwrapDelegationKeys,
+  verifyDelegationTicket,
+} from '../src/crypto/delegationCrypto';
 import { uploadDocument, fetchAndDecryptOwnDocument, fetchAndDecryptDocumentAsDoctor } from '../src/services/documentCrypto';
 import { searchWords, processPendingIndexItem } from '../src/services/indexing';
 import { performRekey } from '../src/services/rekey';
@@ -182,7 +188,6 @@ async function main() {
   // --- 4. Sin TOTP, el médico NO puede consumir delegación (adenda #18) ---
   console.log('\n4. Enforcement de MFA obligatorio para médico (adenda punto 18)');
   // Primero necesitamos una delegación creada para poder intentar consumirla.
-  const scopeLabelHex = computeScopeLabelHex(patientKeys.kIdx, 'endocrinologia');
   const draft1 = await createDelegationTicket({
     patientId,
     doctorId,
@@ -190,20 +195,21 @@ async function main() {
     patientSigningSecretKey: patientKeys.signingIdentity.secretKey,
     kIdx: patientKeys.kIdx,
     kEnc: patientKeys.kEnc,
-    scope: 'endocrinologia',
-    scopeLabelHex,
+    category: 'endocrinologia',
     durationMinutes: 15,
   });
-  const delegation1 = await patientApi.post<DelegationResponse>('/api/v1/delegations', {
-    doctor_id: draft1.doctorId,
-    scope: draft1.scope,
-    scope_label_hex: draft1.scopeLabelHex,
-    encrypted_keys_for_doctor_base64: draft1.encryptedKeysForDoctorB64,
-    valid_from: draft1.validFrom,
-    valid_until: draft1.validUntil,
-    patient_signature_hex: draft1.patientSignatureHex,
-  });
+  const delegation1 = await patientApi.post<DelegationResponse>('/api/v1/delegations', delegationRequestBody(draft1));
   ok('delegación con alcance creada', !!delegation1.id);
+  ok(
+    'el servidor sólo guarda "restricted" y el nombre cifrado (adenda punto 22)',
+    delegation1.scope === 'restricted' && !JSON.stringify(delegation1).includes('endocrinologia')
+  );
+  await expectApiError('reenviar el mismo ticket firmado -> 409 (adenda punto 21)', 409, () =>
+    patientApi.post('/api/v1/delegations', delegationRequestBody(draft1))
+  );
+  await expectApiError('una categoría en claro como scope se rechaza -> 400', 400, () =>
+    patientApi.post('/api/v1/delegations', { ...delegationRequestBody(draft1), scope: 'endocrinologia' })
+  );
 
   bearer = doctorLogin.access_token;
   doctorApi = apiAs();
@@ -221,8 +227,19 @@ async function main() {
 
   const active = await doctorApi.get<ActiveDelegationForDoctorResponse>(`/api/v1/delegations/active?patient_id=${patientId}`);
   ok('con TOTP, GET /delegations/active ahora funciona', active.id === delegation1.id);
+  const patientSigningPk = patientKeys.signingIdentity.publicKey;
+  const ticket = ticketFromActiveDelegation(active);
+  ok('médico verifica la firma Ed25519 del paciente (adenda punto 23)', verifyDelegationTicket(ticket, patientId, patientSigningPk));
+  ok(
+    'un vencimiento alterado por el servidor invalida la firma',
+    !verifyDelegationTicket({ ...ticket, validUntil: '2099-01-01T00:00:00Z' }, patientId, patientSigningPk)
+  );
   const unwrapped = await unwrapDelegationKeys(doctorKeys.identity.secretKey, active.encrypted_keys_for_doctor_base64);
   ok('médico descifra K_idx/K_enc de la delegación', unwrapped.kIdx.length === 32 && unwrapped.kEnc.length === 32);
+  ok(
+    'médico descifra el nombre de la categoría con K_enc',
+    (await decryptScopeName(unwrapped.kEnc, active.scope_name_encrypted_base64!)) === 'endocrinologia'
+  );
 
   // --- 6. Médico busca y lee el documento con alcance restringido ---
   console.log('\n6. Médico busca y lee vía delegación con alcance');

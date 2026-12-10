@@ -99,9 +99,9 @@ de forma consistente entre navegadores).
 
 **Corrección:** se usa `@noble/curves` (implementación auditada, constante
 en tiempo, puro TS) para X25519 y Ed25519 tanto en el cifrado de sobres
-(`Enc_PK_pac`, `Enc_PK_med`) como en las firmas de tickets/consentimientos,
-consistente con el servidor Go (`golang.org/x/crypto/curve25519`,
-`crypto/ed25519`). AES-GCM sigue usando WebCrypto nativo (sí soportado de
+(`Enc_PK_pac`, `Enc_PK_med`) como en las firmas de tickets/consentimientos.
+El servidor Go no hace ECDH: sólo verifica las firmas Ed25519 con
+`crypto/ed25519` (todo ECIES ocurre en los navegadores; ver punto 25). AES-GCM sigue usando WebCrypto nativo (sí soportado de
 forma consistente y con mejor rendimiento que una implementación JS).
 
 ## 11. Auditoría cubre las tres acciones de la tabla, no sólo búsqueda
@@ -171,7 +171,8 @@ correo de pacientes y médicos (un problema de privacidad en sí mismo para
 una plataforma de salud).
 
 **Corrección:** cada usuario recibe al registrarse un `public_code`
-aleatorio no adivinable (ej. `OSA-7F3K-9QRT`, 60 bits de entropía), pensado
+aleatorio no adivinable (ej. `OSA-7F3K-9QRT`, 40 bits de entropía — ver
+punto 25), pensado
 para compartirse verbalmente o por QR en el consultorio. Todo lookup
 cruzado (médico busca paciente, paciente busca médico para delegar) se hace
 por `public_code`, nunca por email. `GET /api/v1/users/by-code/{code}` sólo
@@ -343,6 +344,89 @@ depende del contenido ni revela nada que el propio esquema de bloques de
 64KiB no revele ya), así que corregir el cálculo no reintroduce ninguna
 fuga de tamaño.
 
+## 21. El ticket de delegación no tenía separación de dominio ni protección contra replay
+
+**Problema:** el mensaje firmado era `patientId|doctorId|scope|...` sin
+prefijo ni identificador único. La firma Ed25519 del paciente no quedaba
+ligada a un contexto (cualquier otro uso futuro de la misma clave podría
+producir un mensaje con la misma forma), y el mismo ticket firmado podía
+registrarse más de una vez dentro de la ventana de ±2 minutos de
+`valid_from`.
+
+**Corrección (formato v1):** el mensaje es
+`osa-delegation-v1|nonce|patientId|doctorId|scope|scopeLabel|scopeNameEnc|validFrom|validUntil|encKeys`.
+El prefijo separa el dominio y versiona el formato; el nonce son 16 bytes
+aleatorios del paciente, cubiertos por la firma. `ticket_nonce` tiene un
+índice único (`migrations/0002_delegation_ticket_v1.sql`): reenviar el mismo
+ticket responde `409 Conflict`. Las delegaciones previas se revocan en la
+migración porque se firmaron con el formato anterior (duran como máximo 120
+minutos).
+
+## 22. El nombre de la categoría del scope se guardaba en claro
+
+**Problema:** el punto 2 hizo que el servidor filtre por una etiqueta opaca,
+pero `access_delegations.scope` seguía guardando el nombre elegido por el
+paciente ("oncología", "psiquiatría"…) en texto plano, y viajaba así en cada
+respuesta. El servidor no lo necesita para nada: es exactamente la clase de
+metadato clínico que el punto 1 sacó de `doc_type`.
+
+**Corrección:** `scope` sólo admite `all` o `restricted` (CHECK en la base y
+validación en `DelegationService.Create`, que rechaza cualquier otro valor).
+El nombre viaja y se guarda como `scope_name_encrypted =
+AES-256-GCM_{K_enc}(categoría)`: lo descifran el paciente (para su panel de
+accesos) y el médico (que recibe `K_enc` con la delegación). Ambos campos
+están dentro del mensaje firmado. La migración borra los nombres en claro
+existentes.
+
+## 23. El médico confiaba en el servidor para la validez del ticket
+
+**Problema:** el servidor verificaba la firma del paciente al crear la
+delegación, pero el cliente del médico usaba el sobre que le devolvía
+`GET /delegations/active` sin verificar nada. Cualquiera puede cifrar para
+la PK del médico, así que un servidor malicioso podía entregarle un sobre
+fabricado por él (con claves que no son las del paciente) o alterar el
+alcance o el vencimiento que el médico ve.
+
+**Corrección:** `GET /delegations/active` devuelve todos los campos firmados
+y la firma (fechas en UTC con el mismo formato del mensaje). Antes de
+descifrar, `PatientAccessPanel.tsx` reconstruye el mensaje y lo verifica con
+la PK_sig del paciente (`verifyDelegationTicket`); si no verifica, no usa
+las claves. Límite conocido: esa PK_sig también la entrega el servidor
+(confianza en el primer uso); cerrarlo del todo requiere comparar huellas de
+clave fuera de banda.
+
+## 24. ECIES no ligaba la derivación a las claves públicas
+
+**Problema:** la clave del sobre se derivaba como
+`HKDF(S, info = "osa/ecies/<uso>")`, sólo a partir del secreto ECDH. SEC 1
+e ISO/IEC 18033-2 recomiendan incluir la clave efímera `E` (y opcionalmente
+la del destinatario) en la entrada del KDF, para que la clave quede ligada
+al encoding concreto del sobre.
+
+**Corrección (ECIES v2):** `k = HKDF-SHA256(S, salt = E ‖ PK_dest, info =
+"osa/ecies-v2/<uso>")`. Todo sobre nuevo usa v2. Para no perder los sobres
+ya guardados, `eciesDecrypt` prueba v2 y, si el tag GCM no verifica, la
+derivación v1; la próxima rotación de clave maestra re-envuelve todo con
+v2. Probar dos claves no debilita el esquema: el tag GCM rechaza la clave
+equivocada y no hay autenticación de emisor que degradar (cualquiera puede
+cifrar para una PK).
+
+## 25. Correcciones a la documentación (spec y adenda)
+
+- **Código público:** son 40 bits de entropía (8 caracteres Base32 de 5
+  bits), no ~60 como decía el punto 15. Alcanza porque el lookup exige
+  sesión autenticada y nunca devuelve el email.
+- **Auditoría:** la spec (5.1, 7.5) habla de un "registro firmado". El log
+  es append-only a nivel de aplicación; no está firmado ni encadenado por
+  hash. Revocar UPDATE/DELETE al rol de la app sigue siendo una
+  recomendación de despliegue (ver `0001_init.sql`).
+- **X25519 en el servidor:** el servidor no implementa ECDH (ver punto 10).
+- **K_mask:** se deriva (`osa/k-mask`) y se borra al cerrar sesión, pero
+  ningún flujo la usa: queda reservada.
+- **No implementado de la spec:** PBKDF2 como KDF alternativa (sólo
+  Argon2id), frase de recuperación BIP-39 y QR/enlace de delegación rápida
+  (el único QR es el de alta de TOTP).
+
 ## Fuera de alcance de este MVP (recomendado para siguiente iteración)
 
 - Break-glass / acceso de emergencia con doble autorización.
@@ -351,3 +435,22 @@ fuga de tamaño.
 - Rotación automática de `medical_license` / verificación contra colegio
   médico real.
 - Exportación/portabilidad de datos formato FHIR.
+
+### Límites estructurales (trabajo futuro)
+
+No son bugs puntuales sino propiedades del diseño elegido; se mitigan pero
+no se eliminan sin cambiar de esquema:
+
+- **Fuga de SSE y forward privacy:** el servidor ve el patrón de búsqueda y
+  de acceso, y al indexar puede vincular un documento nuevo con búsquedas
+  anteriores. Requiere un esquema SSE dinámico con forward privacy (p. ej.
+  Σοφος, Bost 2016).
+- **Integridad del cliente:** el mismo servidor entrega el JavaScript que
+  maneja las claves. Requiere un cliente con integridad verificable
+  (extensión o app firmada, builds reproducibles).
+- **El servidor ve la contraseña en el login:** un servidor activamente
+  malicioso podría derivar las claves. Requiere un PAKE asimétrico (OPAQUE,
+  RFC 9807) para autenticar sin revelar la contraseña.
+- **Revocación sin rotar:** revocar una delegación es control de acceso;
+  las claves ya entregadas siguen siendo válidas hasta la rotación. Es
+  inherente a compartir claves simétricas.

@@ -3,21 +3,20 @@
 import { Outlet, Link } from 'react-router-dom';
 import { useCryptoSession } from '../context/CryptoSessionContext';
 import { useAuth } from '../context/AuthContext';
-
-function formatMs(ms: number): string {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const m = Math.floor(totalSeconds / 60)
-    .toString()
-    .padStart(2, '0');
-  const s = (totalSeconds % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
-}
+import Brand from './Brand';
+import CopyButton from './CopyButton';
+import Icon from './Icon';
+import { formatMs } from '../ui/format';
 
 const roleLabel: Record<string, string> = {
   patient: 'Paciente',
   doctor: 'Médico',
   clinic_admin: 'Clínica',
 };
+
+// Debajo de este umbral el contador se resalta para avisar que la sesión
+// (y con ella las claves en RAM) está por cerrarse.
+const AUTO_LOCK_WARNING_MS = 60 * 1000;
 
 export default function Layout() {
   const session = useCryptoSession();
@@ -27,20 +26,30 @@ export default function Layout() {
     <div className="app-shell">
       <header className="app-header">
         <Link to={session.role === 'patient' ? '/patient' : '/doctor'} className="brand">
-          OSA
+          <Brand />
         </Link>
         {session.isUnlocked && (
           <div className="header-session">
-            <span className="badge">{session.role ? roleLabel[session.role] : ''}</span>
-            <span className="public-code-chip">{session.publicCode}</span>
+            <span className="badge">
+              <Icon name={session.role === 'patient' ? 'user' : 'stethoscope'} size={14} />
+              {session.role ? roleLabel[session.role] : ''}
+            </span>
+            {session.publicCode && (
+              <span className="public-code-chip" title="Tu código público: compartilo para que te encuentren sin exponer tu email">
+                {session.publicCode}
+                <CopyButton value={session.publicCode} label="Copiar código público" />
+              </span>
+            )}
             <span
-              className="lock-timer"
+              className={`lock-timer${session.msUntilAutoLock < AUTO_LOCK_WARNING_MS ? ' warn' : ''}`}
               title="Tiempo hasta el cierre de sesión automático por inactividad (adenda punto 9)"
             >
-              🔒 {formatMs(session.msUntilAutoLock)}
+              <Icon name="lock" size={14} />
+              {formatMs(session.msUntilAutoLock)}
             </span>
-            <button type="button" className="secondary" onClick={logout}>
-              Cerrar sesión
+            <button type="button" className="ghost" onClick={logout}>
+              <Icon name="logout" size={16} />
+              Salir
             </button>
           </div>
         )}

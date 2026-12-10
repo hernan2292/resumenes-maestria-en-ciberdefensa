@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgconn"
 	"github.com/jackc/pgx/v4"
 	"github.com/jackc/pgx/v4/pgxpool"
 
@@ -19,24 +20,35 @@ func NewDelegationRepository(pool *pgxpool.Pool) *DelegationRepository {
 	return &DelegationRepository{pool: pool}
 }
 
+// ErrDuplicateNonce: ya existe una delegación con ese ticket_nonce, es decir,
+// alguien intentó registrar dos veces el mismo ticket firmado (adenda punto 21).
+var ErrDuplicateNonce = errors.New("ticket_nonce duplicado")
+
 func (r *DelegationRepository) Create(ctx context.Context, d *domain.AccessDelegation) error {
-	return r.pool.QueryRow(ctx, `
+	err := r.pool.QueryRow(ctx, `
 		INSERT INTO access_delegations
-			(patient_id, doctor_id, scope, scope_label, encrypted_keys_for_doctor, valid_from, valid_until, patient_signature)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+			(patient_id, doctor_id, scope, scope_label, scope_name_encrypted, ticket_nonce,
+			 encrypted_keys_for_doctor, valid_from, valid_until, patient_signature)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING id, created_at
-	`, d.PatientID, d.DoctorID, d.Scope, d.ScopeLabel, d.EncryptedKeysForDoctor, d.ValidFrom, d.ValidUntil, d.PatientSignature,
+	`, d.PatientID, d.DoctorID, d.Scope, d.ScopeLabel, d.ScopeNameEncrypted, d.Nonce,
+		d.EncryptedKeysForDoctor, d.ValidFrom, d.ValidUntil, d.PatientSignature,
 	).Scan(&d.ID, &d.CreatedAt)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "idx_delegations_ticket_nonce" {
+		return ErrDuplicateNonce
+	}
+	return err
 }
 
-const delegationColumns = `id, patient_id, doctor_id, scope, scope_label, encrypted_keys_for_doctor,
-	valid_from, valid_until, patient_signature, is_revoked, created_at`
+const delegationColumns = `id, patient_id, doctor_id, scope, scope_label, scope_name_encrypted, ticket_nonce,
+	encrypted_keys_for_doctor, valid_from, valid_until, patient_signature, is_revoked, created_at`
 
 func scanDelegation(row pgx.Row) (*domain.AccessDelegation, error) {
 	var d domain.AccessDelegation
 	err := row.Scan(
-		&d.ID, &d.PatientID, &d.DoctorID, &d.Scope, &d.ScopeLabel, &d.EncryptedKeysForDoctor,
-		&d.ValidFrom, &d.ValidUntil, &d.PatientSignature, &d.IsRevoked, &d.CreatedAt,
+		&d.ID, &d.PatientID, &d.DoctorID, &d.Scope, &d.ScopeLabel, &d.ScopeNameEncrypted, &d.Nonce,
+		&d.EncryptedKeysForDoctor, &d.ValidFrom, &d.ValidUntil, &d.PatientSignature, &d.IsRevoked, &d.CreatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
