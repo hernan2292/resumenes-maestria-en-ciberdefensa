@@ -1,0 +1,29 @@
+﻿================================================================================
+Archivo: mbr_pc.bin
+MBR  firma de disco: F0265720
+  partici�n 1: tipo=0x07  booteable=True  LBA inicio=2048  sectores=204800
+  partici�n 2: tipo=0x07  booteable=False  LBA inicio=206848  sectores=41734144
+================================================================================
+Archivo: boot_pc_p1.bin
+NTFS  bytes/sector=512  sectores/cluster=8  sectores=204799  MFT en cluster 8533
+N�mero de serie de volumen: 4A180A15180A0125  (Windows lo muestra como 180A-0125)
+================================================================================
+Archivo: boot_pc_p2.bin
+NTFS  bytes/sector=512  sectores/cluster=8  sectores=41734143  MFT en cluster 786432
+N�mero de serie de volumen: C8CA0C8DCA0C7A48  (Windows lo muestra como CA0C-7A48)
+================================================================================
+Archivo: mbr_rm1.bin
+MBR  firma de disco: E22103D8
+  partici�n 1: tipo=0x07  booteable=False  LBA inicio=32  sectores=7821280
+================================================================================
+Archivo: boot_rm1.bin
+exFAT  bytes/sector=512  sectores/cluster=64  offset de partici�n=32  sectores=7821280  clusters=122189  dir ra�z cluster=4
+N�mero de serie de volumen: 5C75-4D3E
+================================================================================
+Archivo: mbr_rm2.bin
+MBR  firma de disco: E221034C
+  partici�n 1: tipo=0x0B  booteable=False  LBA inicio=128  sectores=2097152
+================================================================================
+Archivo: boot_rm2.bin
+FAT32  OEM='MSDOS5.0'  bytes/sector=512  sectores/cluster=8  reservados=4110  FATs=2  ocultos=128  sectores=2097152  sectores/FAT=2041  ra�z=2
+N�mero de serie de volumen: B4D8-5399   Etiqueta en el sector de arranque: 'NO NAME'

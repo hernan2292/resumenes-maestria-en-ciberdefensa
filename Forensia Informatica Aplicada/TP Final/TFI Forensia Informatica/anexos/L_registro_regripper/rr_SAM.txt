@@ -1,0 +1,210 @@
+﻿Launching samparse v.20200825
+Error: 
+PLEASE SEE THE PERL2EXE USER MANUAL UNDER "Can't locate somemodule.pm in @INC"
+FOR AN EXPLANATION OF THE FOLLOWING MESSAGE:
+Can't locate shellitems.pl in @INC (@INC contains: PERL2EXE_STORAGE C:\Program Files\Autopsy-4.23.1\autopsy\rr-full C:\Users\LOCAL-~1\AppData\Local\Temp/p2xtmp-48568) at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\shellbags_xp_old.pl line 12.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+Error: syntax error at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45, near ")
+#	::rptMsg("MITRE: ".$config{MITRE}." (".$config{category}.")");
+#	::rptMsg("");
+	
+	my "
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 54.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 86.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+samparse v.20200825
+(SAM) Parse SAM file for user & group mbrshp info
+MITRE: T1136.001 (user activity)
+
+
+User Information
+-------------------------
+Username        : Administrator [500]
+Full Name       : 
+User Comment    : Built-in account for administering the computer/domain
+Account Type    : Default Admin User
+Account Created : 2015-03-25 10:33:22Z
+Name            :  
+Last Login Date : 2010-11-21 03:47:20Z
+Pwd Reset Date  : 2010-11-21 03:57:24Z
+Pwd Fail Date   : Never
+Login Count     : 6
+Embedded RID    : 500
+  --> Password does not expire
+  --> Account Disabled
+  --> Normal user account
+
+
+Username        : Guest [501]
+Full Name       : 
+User Comment    : Built-in account for guest access to the computer/domain
+Account Type    : Default Guest Acct
+Account Created : 2015-03-25 10:33:22Z
+Name            :  
+Last Login Date : Never
+Pwd Reset Date  : Never
+Pwd Fail Date   : Never
+Login Count     : 0
+Embedded RID    : 501
+  --> Password does not expire
+  --> Account Disabled
+  --> Password not required
+  --> Normal user account
+
+
+Username        : informant [1000]
+Full Name       : 
+User Comment    : 
+Account Type    : Default Admin User
+Account Created : 2015-03-22 14:33:54Z
+Name            :  
+Password Hint   : IAMAN
+Last Login Date : 2015-03-25 14:45:59Z
+Pwd Reset Date  : 2015-03-22 14:33:54Z
+Pwd Fail Date   : 2015-03-25 14:45:43Z
+Login Count     : 10
+Embedded RID    : 1000
+  --> Password does not expire
+  --> Password not required
+  --> Normal user account
+
+
+Username        : admin11 [1001]
+Full Name       : admin11
+User Comment    : 
+Account Type    : Default Admin User
+Account Created : 2015-03-22 15:51:54Z
+Name            :  
+Last Login Date : 2015-03-22 15:57:02Z
+Pwd Reset Date  : 2015-03-22 15:52:10Z
+Pwd Fail Date   : 2015-03-22 15:53:02Z
+Login Count     : 2
+Embedded RID    : 1001
+  --> Password does not expire
+  --> Normal user account
+
+
+Username        : ITechTeam [1002]
+Full Name       : ITechTeam
+User Comment    : 
+Account Type    : Default Admin User
+Account Created : 2015-03-22 15:52:30Z
+Name            :  
+Last Login Date : Never
+Pwd Reset Date  : 2015-03-22 15:52:45Z
+Pwd Fail Date   : 2015-03-22 15:53:02Z
+Login Count     : 0
+Embedded RID    : 1002
+  --> Password does not expire
+  --> Normal user account
+
+
+Username        : temporary [1003]
+Full Name       : temporary
+User Comment    : 
+Account Type    : Custom Limited Acct
+Account Created : 2015-03-22 15:53:01Z
+Name            :  
+Last Login Date : 2015-03-22 15:55:57Z
+Pwd Reset Date  : 2015-03-22 15:53:11Z
+Pwd Fail Date   : 2015-03-22 15:56:37Z
+Login Count     : 1
+Embedded RID    : 1003
+  --> Password does not expire
+  --> Normal user account
+
+
+-------------------------
+Group Membership Information
+-------------------------
+Group Name    : Users [5]
+LastWrite     : 2015-03-22 15:53:01Z
+Group Comment : Users are prevented from making accidental or intentional system-wide changes and can run most applications
+Users :
+  S-1-5-4
+  S-1-5-11
+  S-1-5-21-2425377081-3129163575-2985601102-1001
+  S-1-5-21-2425377081-3129163575-2985601102-1003
+  S-1-5-21-2425377081-3129163575-2985601102-1002
+
+Group Name    : Event Log Readers [0]
+LastWrite     : 2009-07-14 04:45:47Z
+Group Comment : Members of this group can read event logs from local machine
+Users         : None
+
+Group Name    : Guests [1]
+LastWrite     : 2015-03-25 10:15:19Z
+Group Comment : Guests have the same access as members of the Users group by default, except for the Guest account which is further restricted
+Users :
+  S-1-5-21-2425377081-3129163575-2985601102-501
+
+Group Name    : Distributed COM Users [0]
+LastWrite     : 2009-07-14 04:45:47Z
+Group Comment : Members are allowed to launch, activate and use Distributed COM objects on this machine.
+Users         : None
+
+Group Name    : Administrators [4]
+LastWrite     : 2015-03-22 15:52:30Z
+Group Comment : Administrators have complete and unrestricted access to the computer/domain
+Users :
+  S-1-5-21-2425377081-3129163575-2985601102-1001
+  S-1-5-21-2425377081-3129163575-2985601102-1000
+  S-1-5-21-2425377081-3129163575-2985601102-500
+  S-1-5-21-2425377081-3129163575-2985601102-1002
+
+Group Name    : Network Configuration Operators [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Members in this group can have some administrative privileges to manage configuration of networking features
+Users         : None
+
+Group Name    : Cryptographic Operators [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Members are authorized to perform cryptographic operations.
+Users         : None
+
+Group Name    : Power Users [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Power Users are included for backwards compatibility and possess limited administrative powers
+Users         : None
+
+Group Name    : Performance Log Users [0]
+LastWrite     : 2009-07-14 04:45:46Z
+Group Comment : Members of this group may schedule logging of performance counters, enable trace providers, and collect event traces both locally and via remote access to this computer
+Users         : None
+
+Group Name    : Replicator [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Supports file replication in a domain
+Users         : None
+
+Group Name    : Performance Monitor Users [0]
+LastWrite     : 2009-07-14 04:45:46Z
+Group Comment : Members of this group can access performance counter data locally and remotely
+Users         : None
+
+Group Name    : Remote Desktop Users [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Members in this group are granted the right to logon remotely
+Users         : None
+
+Group Name    : IIS_IUSRS [1]
+LastWrite     : 2009-07-14 04:45:47Z
+Group Comment : Built-in group used by Internet Information Services.
+Users :
+  S-1-5-17
+
+Group Name    : Backup Operators [0]
+LastWrite     : 2015-03-25 10:15:37Z
+Group Comment : Backup Operators can override security restrictions for the sole purpose of backing up or restoring files
+Users         : None
+
+Analysis Tips:
+ - For well-known SIDs, see http://support.microsoft.com/kb/243330
+     - S-1-5-4  = Interactive
+     - S-1-5-11 = Authenticated Users
+ - Correlate the user SIDs to the output of the ProfileList plugin
+
+----------------------------------------

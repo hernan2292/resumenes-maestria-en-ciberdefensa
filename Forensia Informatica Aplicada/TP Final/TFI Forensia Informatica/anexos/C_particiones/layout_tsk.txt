@@ -1,0 +1,43 @@
+﻿====================================================================================================
+Base: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\Pericia_Informante\extraidos\tskdb\pc.db
+Imagen obj_id=1  sector=512 bytes  tama�o=21474836480 bytes (20.00 GiB / 21.47 GB)  sectores=41943040  zona=
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_pc.E01
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_pc.E02
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_pc.E03
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_pc.E04
+Tabla de particiones: DOS (MBR)  offset=0  tama�o de bloque=512
+  addr  inicio       fin          sectores     descripci�n                  estado         tama�o
+  1     0            2047         2048         Unallocated                  no asignada    0.00 GiB / 0.00 GB
+  2     2048         206847       204800       NTFS / exFAT (0x07)          asignada       0.10 GiB / 0.10 GB
+  3     206848       41940991     41734144     NTFS / exFAT (0x07)          asignada       19.90 GiB / 21.37 GB
+  4     41940992     41943039     2048         Unallocated                  no asignada    0.00 GiB / 0.00 GB
+Sistema de archivos obj_id=5: NTFS  offset=1048576 bytes (sector 2048)  bloque=4096 bytes  bloques=25599  tama�o=0.10 GiB / 0.10 GB  etiqueta=None
+   entradas de archivo/directorio: 189 (asignadas 188, borradas 1)
+Sistema de archivos obj_id=8: NTFS  offset=105906176 bytes (sector 206848)  bloque=4096 bytes  bloques=5216767  tama�o=19.90 GiB / 21.37 GB  etiqueta=None
+   entradas de archivo/directorio: 205974 (asignadas 203308, borradas 2666)
+====================================================================================================
+Base: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\Pericia_Informante\extraidos\tskdb\rm1.db
+Imagen obj_id=1  sector=512 bytes  tama�o=4004511744 bytes (3.73 GiB / 4.00 GB)  sectores=7821312  zona=
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_rm#1.E01
+Tabla de particiones: DOS (MBR)  offset=0  tama�o de bloque=512
+  addr  inicio       fin          sectores     descripci�n                  estado         tama�o
+  1     0            31           32           Unallocated                  no asignada    0.00 GiB / 0.00 GB
+  2     32           7821311      7821280      NTFS / exFAT (0x07)          asignada       3.73 GiB / 4.00 GB
+Sistema de archivos obj_id=5: exFAT  offset=16384 bytes (sector 32)  bloque=512 bytes  bloques=7821280  tama�o=3.73 GiB / 4.00 GB  etiqueta=None
+   entradas de archivo/directorio: 44 (asignadas 34, borradas 10)
+====================================================================================================
+Base: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\Pericia_Informante\extraidos\tskdb\rm2.db
+Imagen obj_id=1  sector=512 bytes  tama�o=4004511744 bytes (3.73 GiB / 4.00 GB)  sectores=7821312  zona=
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_rm#2.E01
+Tabla de particiones: DOS (MBR)  offset=0  tama�o de bloque=512
+  addr  inicio       fin          sectores     descripci�n                  estado         tama�o
+  1     0            127          128          Unallocated                  no asignada    0.00 GiB / 0.00 GB
+  2     128          2097279      2097152      Win95 FAT32 (0x0b)           asignada       1.00 GiB / 1.07 GB
+  3     2097280      7821311      5724032      Unallocated                  no asignada    2.73 GiB / 2.93 GB
+Sistema de archivos obj_id=5: FAT32  offset=65536 bytes (sector 128)  bloque=512 bytes  bloques=2097152  tama�o=1.00 GiB / 1.07 GB  etiqueta=None
+   entradas de archivo/directorio: 95 (asignadas 3, borradas 92)
+====================================================================================================
+Base: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\Pericia_Informante\extraidos\tskdb\rm3.db
+Imagen obj_id=1  sector=2048 bytes  tama�o=107546624 bytes (0.10 GiB / 0.11 GB)  sectores=52513  zona=
+  segmento: C:\Users\Local-Admin\Documents\Forensia Inform�tica Aplicada\cfreds_2015_data_leakage_rm#3_type3.E01
+Sin tabla de particiones (el sistema de archivos empieza en el sector 0 o no fue reconocido)

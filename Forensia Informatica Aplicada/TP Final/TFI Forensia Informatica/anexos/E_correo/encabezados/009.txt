@@ -1,0 +1,60 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Inbox
+Asunto: Last request
+Remitente: spy </O=EXCHANGELABS/OU=EXCHANGE ADMINISTRATIVE GROUP (FYDIBOHF23SPDLT)/CN=RECIPIENTS/CN=16DEB821A6D2423FB723680AE0D2B36A-SPY>
+Destinatarios: Para: iaman </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=25fb3fee58f74a5497f8807234114f65-iaman>; 
+Enviado (UTC): 2015-03-24 13:25:57   Entregado (UTC): 2015-03-24 13:25:59
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+Received: from BN1PR09MB106.namprd09.prod.outlook.com (10.255.199.152) by
+ BL2PR09MB099.namprd09.prod.outlook.com (10.255.230.152) with Microsoft SMTP
+ Server (TLS) id 15.1.106.15 via Mailbox Transport; Tue, 24 Mar 2015 13:25:58
+ +0000
+Received: from BN1PR09MB0156.namprd09.prod.outlook.com (10.255.192.146) by
+ BN1PR09MB106.namprd09.prod.outlook.com (10.255.199.152) with Microsoft SMTP
+ Server (TLS) id 15.1.99.14; Tue, 24 Mar 2015 13:25:57 +0000
+Received: from BN1PR09MB0156.namprd09.prod.outlook.com ([10.255.192.146]) by
+ BN1PR09MB0156.namprd09.prod.outlook.com ([10.255.192.146]) with mapi id
+ 15.01.0112.000; Tue, 24 Mar 2015 13:25:57 +0000
+Content-Type: application/ms-tnef; name="winmail.dat"
+Content-Transfer-Encoding: binary
+From: spy <spy.conspirator@nist.gov>
+To: iaman <iaman.informant@nist.gov>
+Subject: Last request
+Thread-Topic: Last request
+Thread-Index: AdBmNaUAL63InyERQSOgUc/cZMfWGA==
+Date: Tue, 24 Mar 2015 13:25:57 +0000
+Message-ID: <BN1PR09MB015610AA8DCFB833D29557538C0A0@BN1PR09MB0156.namprd09.prod.outlook.com>
+Accept-Language: en-US
+Content-Language: en-US
+X-MS-Has-Attach:
+X-MS-Exchange-Organization-SCL: -1
+X-MS-TNEF-Correlator: <BN1PR09MB015610AA8DCFB833D29557538C0A0@BN1PR09MB0156.namprd09.prod.outlook.com>
+MIME-Version: 1.0
+X-MS-Exchange-Organization-MessageDirectionality: Originating
+X-MS-Exchange-Organization-AuthSource: BN1PR09MB0156.namprd09.prod.outlook.com
+X-MS-Exchange-Organization-AuthAs: Internal
+X-MS-Exchange-Organization-AuthMechanism: 03
+X-Originating-IP: [129.6.58.42]
+X-MS-Exchange-Organization-Network-Message-Id: ff7fb56f-c194-4262-b74b-08d2344d3271
+Return-Path: spy.conspirator@nist.gov
+Authentication-Results: nist.gov; dkim=none (message not signed)
+ header.d=none;
+X-Microsoft-Antispam: UriScan:;BCL:0;PCL:0;RULEID:;SRVR:BN1PR09MB106;
+X-MS-Exchange-Organization-AVStamp-Service: 1.0
+X-Exchange-Antispam-Report-Test: UriScan:;
+X-Exchange-Antispam-Report-CFA-Test: BCL:0;PCL:0;RULEID:(601004);SRVR:BN1PR09MB106;BCL:0;PCL:0;RULEID:;SRVR:BN1PR09MB106;
+X-Forefront-Antispam-Report: SFV:SKI;SFS:;DIR:INB;SFP:;SCL:-1;SRVR:BN1PR09MB106;H:BN1PR09MB0156.namprd09.prod.outlook.com;FPR:;SPF:None;LANG:en;
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 24 Mar 2015 13:25:57.5006
+ (UTC)
+X-MS-Exchange-CrossTenant-FromEntityHeader: Hosted
+X-MS-Exchange-CrossTenant-Id: 2ab5d82f-d8fa-4797-a93e-054655c61dec
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: BN1PR09MB106
+X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.3559991
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+[cuerpo tomado del formato HTML]
+
+This is the last request.
+I want to get the remaining data.
+

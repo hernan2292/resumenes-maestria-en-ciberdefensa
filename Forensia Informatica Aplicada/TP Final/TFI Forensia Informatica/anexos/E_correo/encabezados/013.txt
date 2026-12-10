@@ -1,0 +1,21 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Sync Issues
+Asunto: Synchronization Log: 
+Remitente: iaman <>
+Destinatarios: Para: iaman <>; 
+Enviado (UTC): 2015-03-25 15:01:49   Entregado (UTC): 2015-03-25 15:01:49
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+[cuerpo tomado del formato RTF]
+Arial;Arial;;;;11:01:47 Synchronizer Version 15.0.4420
+11:01:47 Synchronizing Mailbox 'iaman'
+11:01:47 Synchronizing local changes in folder 'Deleted Items'
+11:01:47 Uploading to server '1b788828-c8a2-4681-bf6f-b1df9935415b@nist.gov'
+11:01:47 Synchronization of some deletions failed.
+11:01:47  [0-130]
+11:01:49    2 item(s) added to online folder
+11:01:49    1 item(s) deleted in online folder
+11:01:49 Done
+

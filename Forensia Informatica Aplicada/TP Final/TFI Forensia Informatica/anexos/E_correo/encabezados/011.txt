@@ -1,0 +1,21 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Sent Items
+Asunto: RE: Important request
+Remitente: iaman </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=25fb3fee58f74a5497f8807234114f65-iaman>
+Destinatarios: Para: spy </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=16deb821a6d2423fb723680ae0d2b36a-spy>; 
+Enviado (UTC): 2015-03-23 19:27:05   Entregado (UTC): 2015-03-23 19:27:00
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+[cuerpo tomado del formato HTML]
+
+Umm&#8230;.. I need time to think.
+From: spy 
+Sent: Monday, March 23, 2015 3:26 PM
+To: iaman
+Subject: Important request
+I confirmed it. 
+But, I need a more data. 
+Do your best.
+

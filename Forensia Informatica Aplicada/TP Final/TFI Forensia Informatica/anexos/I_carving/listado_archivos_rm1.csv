@@ -1,0 +1,49 @@
+﻿obj_id,ruta,nombre,entrada_meta,tipo,estado,meta_flags,bytes,creado,modificado,accedido,cambio_meta,tipo_tsk
+6,/,,2,directorio,asignado,5,32768,,,,,0
+14,/,$ALLOC_BITMAP,2052,archivo,asignado,5,15274,,,,,0
+15,/,$ALLOC_BITMAP-slack,2052,archivo,asignado,5,17494,,,,,7
+51,/,$FAT1,125122052,virtual,asignado,5,491520,,,,,0
+50,/,$MBR,125122051,virtual,asignado,5,512,,,,,0
+52,/,$OrphanFiles,125122053,virtual dir,asignado,5,0,,,,,0
+16,/,$UPCASE_TABLE,2053,archivo,asignado,5,5836,,,,,0
+17,/,$UPCASE_TABLE-slack,2053,archivo,asignado,5,26932,,,,,7
+7,/,$Unalloc,,directorio,asignado,5,0,,,,,6
+13,/,Authorized USB (Volume Label Entry),2051,archivo,asignado,5,0,,,,,0
+34,/,RM#1,2058,directorio,asignado,5,32768,2015-02-15 16:52:08,2015-02-15 16:51:38,2015-02-15 16:52:08,,0
+18,/,Secret Project Data,2054,directorio,BORRADO,2,32768,2015-03-23 14:32:21,2015-02-27 17:20:18,2015-03-23 14:32:20,,0
+12,/,Unalloc_3_0_16384,,archivo,BORRADO,2,16384,,,,,4
+53,/$OrphanFiles/,OrphanFile-5138,5138,archivo,BORRADO,5,0,2015-03-23 14:38:21,2015-03-23 14:38:46,2015-03-23 14:38:46,,0
+9,/$Unalloc/,Unalloc_7_1149091840_2222833664,,archivo,BORRADO,2,1073741824,,,,,4
+10,/$Unalloc/,Unalloc_7_2222833664_3296575488,,archivo,BORRADO,2,1073741824,,,,,4
+11,/$Unalloc/,Unalloc_7_3296575488_4004511744,,archivo,BORRADO,2,707936256,,,,,4
+8,/$Unalloc/,Unalloc_7_75350016_1149091840,,archivo,BORRADO,2,1073741824,,,,,4
+35,/RM#1/,Secret Project Data,3075,directorio,asignado,5,32768,2015-02-15 16:52:08,2015-02-15 16:51:38,2015-02-15 16:52:08,,0
+36,/RM#1/Secret Project Data/,design,4099,directorio,asignado,5,32768,2015-02-15 16:52:08,2015-02-15 16:51:38,2015-02-15 16:52:08,,0
+43,/RM#1/Secret Project Data/,proposal,4102,directorio,asignado,5,32768,2015-02-15 16:52:12,2015-02-15 16:51:38,2015-02-15 16:52:12,,0
+37,/RM#1/Secret Project Data/design/,[secret_project]_design_concept.ppt,5123,archivo,asignado,5,1810432,2015-02-15 16:52:08,2014-12-04 11:24:50,2015-02-15 16:52:08,,0
+38,/RM#1/Secret Project Data/design/,[secret_project]_design_concept.ppt-slack,5123,archivo,asignado,5,24576,2015-02-15 16:52:08,2014-12-04 11:24:50,2015-02-15 16:52:08,,7
+39,/RM#1/Secret Project Data/design/,[secret_project]_detailed_design.pptx,5128,archivo,asignado,5,16381123,2015-02-15 16:52:09,2014-12-16 11:10:26,2015-02-15 16:52:08,,0
+40,/RM#1/Secret Project Data/design/,[secret_project]_detailed_design.pptx-slack,5128,archivo,asignado,5,2877,2015-02-15 16:52:09,2014-12-16 11:10:26,2015-02-15 16:52:08,,7
+41,/RM#1/Secret Project Data/design/,[secret_project]_revised_points.ppt,5133,archivo,asignado,5,14547968,2015-02-15 16:52:10,2015-01-23 15:47:10,2015-02-15 16:52:10,,0
+42,/RM#1/Secret Project Data/design/,[secret_project]_revised_points.ppt-slack,5133,archivo,asignado,5,1024,2015-02-15 16:52:10,2015-01-23 15:47:10,2015-02-15 16:52:10,,7
+44,/RM#1/Secret Project Data/proposal/,[secret_project]_detailed_proposal.docx,1030147,archivo,asignado,5,35226880,2015-02-15 16:52:12,2014-12-18 16:50:58,2015-02-15 16:52:12,,0
+45,/RM#1/Secret Project Data/proposal/,[secret_project]_detailed_proposal.docx-slack,1030147,archivo,asignado,5,31488,2015-02-15 16:52:12,2014-12-18 16:50:58,2015-02-15 16:52:12,,7
+46,/RM#1/Secret Project Data/proposal/,[secret_project]_proposal.docx,1030152,archivo,asignado,5,6484502,2015-02-15 16:52:20,2014-12-19 14:53:46,2015-02-15 16:52:20,,0
+47,/RM#1/Secret Project Data/proposal/,[secret_project]_proposal.docx-slack,1030152,archivo,asignado,5,3562,2015-02-15 16:52:20,2014-12-19 14:53:46,2015-02-15 16:52:20,,7
+48,/RM#1/Secret Project Data/proposal/,~$ecret_project]_proposal.docx,1030156,archivo,BORRADO,2,162,2015-03-23 14:37:52,2015-03-23 14:37:54,2015-03-23 14:37:54,,0
+49,/RM#1/Secret Project Data/proposal/,~$ecret_project]_proposal.docx-slack,1030156,archivo,BORRADO,2,32606,2015-03-23 14:37:52,2015-03-23 14:37:54,2015-03-23 14:37:54,,7
+19,/Secret Project Data/,Secret Project Data,3075,directorio,asignado,5,32768,2015-02-15 16:52:08,2015-02-15 16:51:38,2015-02-15 16:52:08,,0
+20,/Secret Project Data/Secret Project Data/,design,4099,directorio,asignado,5,32768,2015-02-15 16:52:08,2015-02-15 16:51:38,2015-02-15 16:52:08,,0
+27,/Secret Project Data/Secret Project Data/,proposal,4102,directorio,asignado,5,32768,2015-02-15 16:52:12,2015-02-15 16:51:38,2015-02-15 16:52:12,,0
+21,/Secret Project Data/Secret Project Data/design/,[secret_project]_design_concept.ppt,5123,archivo,asignado,5,1810432,2015-02-15 16:52:08,2014-12-04 11:24:50,2015-02-15 16:52:08,,0
+22,/Secret Project Data/Secret Project Data/design/,[secret_project]_design_concept.ppt-slack,5123,archivo,asignado,5,24576,2015-02-15 16:52:08,2014-12-04 11:24:50,2015-02-15 16:52:08,,7
+23,/Secret Project Data/Secret Project Data/design/,[secret_project]_detailed_design.pptx,5128,archivo,asignado,5,16381123,2015-02-15 16:52:09,2014-12-16 11:10:26,2015-02-15 16:52:08,,0
+24,/Secret Project Data/Secret Project Data/design/,[secret_project]_detailed_design.pptx-slack,5128,archivo,asignado,5,2877,2015-02-15 16:52:09,2014-12-16 11:10:26,2015-02-15 16:52:08,,7
+25,/Secret Project Data/Secret Project Data/design/,[secret_project]_revised_points.ppt,5133,archivo,asignado,5,14547968,2015-02-15 16:52:10,2015-01-23 15:47:10,2015-02-15 16:52:10,,0
+26,/Secret Project Data/Secret Project Data/design/,[secret_project]_revised_points.ppt-slack,5133,archivo,asignado,5,1024,2015-02-15 16:52:10,2015-01-23 15:47:10,2015-02-15 16:52:10,,7
+28,/Secret Project Data/Secret Project Data/proposal/,[secret_project]_detailed_proposal.docx,1030147,archivo,asignado,5,35226880,2015-02-15 16:52:12,2014-12-18 16:50:58,2015-02-15 16:52:12,,0
+29,/Secret Project Data/Secret Project Data/proposal/,[secret_project]_detailed_proposal.docx-slack,1030147,archivo,asignado,5,31488,2015-02-15 16:52:12,2014-12-18 16:50:58,2015-02-15 16:52:12,,7
+30,/Secret Project Data/Secret Project Data/proposal/,[secret_project]_proposal.docx,1030152,archivo,asignado,5,6484502,2015-02-15 16:52:20,2014-12-19 14:53:46,2015-02-15 16:52:20,,0
+31,/Secret Project Data/Secret Project Data/proposal/,[secret_project]_proposal.docx-slack,1030152,archivo,asignado,5,3562,2015-02-15 16:52:20,2014-12-19 14:53:46,2015-02-15 16:52:20,,7
+32,/Secret Project Data/Secret Project Data/proposal/,~$ecret_project]_proposal.docx,1030156,archivo,BORRADO,2,162,2015-03-23 14:37:52,2015-03-23 14:37:54,2015-03-23 14:37:54,,0
+33,/Secret Project Data/Secret Project Data/proposal/,~$ecret_project]_proposal.docx-slack,1030156,archivo,BORRADO,2,32606,2015-03-23 14:37:52,2015-03-23 14:37:54,2015-03-23 14:37:54,,7

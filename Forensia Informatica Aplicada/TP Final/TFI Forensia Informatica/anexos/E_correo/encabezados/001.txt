@@ -1,0 +1,22 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Deleted Items
+Asunto: RE: Watch out!
+Remitente: iaman </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=25fb3fee58f74a5497f8807234114f65-iaman>
+Destinatarios: Para: spy </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=16deb821a6d2423fb723680ae0d2b36a-spy>; 
+Enviado (UTC): 2015-03-24 19:34:02   Entregado (UTC): 2015-03-24 19:34:00
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+I am trying.
+
+-----Original Message-----
+From: spy 
+Sent: Tuesday, March 24, 2015 3:33 PM
+To: iaman
+Subject: Watch out!
+
+USB device may be easily detected. 
+
+So, try another method.
+

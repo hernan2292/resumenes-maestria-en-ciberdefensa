@@ -1,0 +1,64 @@
+﻿fecha_utc,fecha_local_equipo,evidencia,fuente,hecho,punto_pericia,anexo
+2015-03-22 14:33:54,2015-03-22 10:33:54 EDT,PC,SAM; Security.evtx 4720,Se crea la cuenta 'informant' durante la instalación de Windows 7,3,D_usuarios
+2015-03-22 14:34:26,2015-03-22 10:34:26 EDT,PC,SOFTWARE\...\CurrentVersion (InstallDate),Fecha de instalación de Windows 7 Ultimate SP1; propietario registrado 'informant',"1, 3",L_registro_regripper\rr_SOFTWARE.txt
+2015-03-22 15:04:18,2015-03-22 11:04:18 EDT,PC,Application.evtx (MsiInstaller 11707),Finaliza la instalación de Microsoft Office Professional Plus 2013,6,D_usuarios\eventos (Application)
+2015-03-22 15:48:21,2015-03-22 11:48:21 EDT,PC,Sistema de archivos (creación del OST),Se crea el buzón local de Outlook iaman.informant@nist.gov.ost,4,E_correo
+2015-03-22 15:51:54,2015-03-22 11:51:54 EDT,PC,SAM; Security.evtx 4720,El usuario informant crea la cuenta admin11 (administrador),3,D_usuarios\eventos_security.csv
+2015-03-22 15:52:30,2015-03-22 11:52:30 EDT,PC,SAM; Security.evtx 4720,El usuario informant crea la cuenta ITechTeam (administrador; nunca inició sesión),3,D_usuarios\eventos_security.csv
+2015-03-22 15:53:01,2015-03-22 11:53:01 EDT,PC,SAM; Security.evtx 4720,El usuario informant crea la cuenta temporary (limitada),3,D_usuarios\eventos_security.csv
+2015-03-23 17:24:41,2015-03-23 13:24:41 EDT,PC,Security.evtx 4624 tipo 2,Inicio de sesión de informant,3,D_usuarios\eventos_security.csv
+2015-03-23 17:29:27,2015-03-23 13:29:27 EDT,PC,OST: mensaje 005,"spy.conspirator@nist.gov escribe 'Hello, Iaman' (IP de origen 129.6.58.42)",4,E_correo\encabezados\005.txt
+2015-03-23 18:02:09,2015-03-23 14:02:09 EDT,PC,Chrome History (keyword_search_terms),"Inicio de búsquedas: 'data leakage methods', 'leaking confidential information', 'how to leak a secret', 'anti-forensics', 'how to delete data', 'system cleaner'",7,H_navegacion\chrome_busquedas.csv
+2015-03-23 18:07:58,2015-03-23 14:07:58 EDT,PC,IE11 WebCacheV01.dat (History),"Búsquedas en Bing: 'file sharing and tethering', 'DLP DRM', 'e-mail investigation', 'windows event logs', 'cd burning method', 'external device and forensics'",7,H_navegacion\ie11_webcache_informant.csv
+2015-03-23 18:31:10,2015-03-23 14:31:10 EDT,PC / RM#1,setupapi.dev.log; System.evtx 20001; USBSTOR,"Primera conexión de RM#1 (SanDisk Cruzer Fit, serie 4C530012450531101593)",6,G_recientes_usb; L_registro_regripper\rr_SYSTEM.txt
+2015-03-23 18:37:54,2015-03-23 14:37:54 EDT,PC / RM#1,Word File MRU; LNK; Jump List; IE History (file:///),Se abre E:\RM#1\Secret Project Data\proposal\[secret_project]_proposal.docx desde el volumen 'Authorized USB' (5C75-4D3E),6,"G_recientes_usb\lnk_recientes.csv, jumplists.csv"
+2015-03-23 18:38:21,2015-03-23 14:38:21 EDT,PC / RM#1,PowerPoint File MRU; LNK; Jump List,Se abre E:\RM#1\Secret Project Data\design\[secret_project]_design_concept.ppt,6,G_recientes_usb\jumplists.csv
+2015-03-23 18:40:17,2015-03-23 14:40:17 EDT,PC,NTUSER WordWheelQuery,Búsqueda 'secret' en el Explorador de Windows,6,L_registro_regripper\rr_NTUSER_informant.txt
+2015-03-23 18:44:31,2015-03-23 14:44:31 EDT,PC,OST: mensaje 010 (Enviados),iaman responde a spy: 'Successfully secured.',4,E_correo\encabezados\010.txt
+2015-03-23 19:14:58,2015-03-23 15:14:58 EDT,PC,OST: mensaje 006,"spy: 'Good, job. I need a more detailed data about this business.'",4,E_correo\encabezados\006.txt
+2015-03-23 19:19:00,2015-03-23 15:19:00 EDT,PC,OST: mensaje 007 (texto citado),"iaman envía 'This is a sample.' (el mensaje original no se conserva; hora tomada del texto citado, 3:19 PM EDT)",4,E_correo\encabezados\007.txt
+2015-03-23 19:26:22,2015-03-23 15:26:22 EDT,PC,OST: mensajes 008 y 011,spy pide más datos ('Important request'); iaman responde a las 19:27:05 'I need time to think.',4,"E_correo\encabezados\008.txt, 011.txt"
+2015-03-23 19:55:47,2015-03-23 15:55:47 EDT,PC,Chrome History (downloads),Descarga de icloudsetup.exe; a las 19:56:30 descarga de googledrivesync.exe,7,H_navegacion\chrome_descargas.csv
+2015-03-23 20:02:46,2015-03-23 16:02:46 EDT,PC,Application.evtx (MsiInstaller),Instalación de Google Drive 1.20 (iCloud 4.0.6.28 instalado a las 20:02:02),7,D_usuarios
+2015-03-23 20:05:32,2015-03-23 16:05:32 EDT,PC,Google Drive sync_log.log,Google Drive se configura con la cuenta iaman.informant.personal@gmail.com,7,sync_log.log
+2015-03-23 20:26:04,2015-03-23 16:26:04 EDT,PC,NTUSER Map Network Drive MRU; MountPoints2; RunMRU,Se mapea el recurso de red \\10.11.11.128\secured_drive (unidad V:),6,L_registro_regripper\rr_NTUSER_informant.txt
+2015-03-23 20:26:53,2015-03-23 16:26:53 EDT,PC,Excel File MRU; LNK; Jump List,Se abre \\10.11.11.128\secured_drive\Secret Project Data\pricing decision\(secret_project)_pricing_decision.xlsx,6,G_recientes_usb\jumplists.csv
+2015-03-23 20:27:33,2015-03-23 16:27:33 EDT,PC,PowerPoint File MRU; LNK; IE History,Se abre V:\Secret Project Data\final\[secret_project]_final_meeting.pptx,6,G_recientes_usb\jumplists.csv
+2015-03-23 20:32:35,2015-03-23 16:32:35 EDT,PC,Google Drive sync_log.log,"Se suben a Google Drive happy_holiday.jpg (440.517 bytes, MD5 0c77d6a2704155dbfdf29817769b7478) y do_u_wanna_build_a_snow_man.mp3 (6.844.294 bytes, MD5 2c4553f99533d85adb104b3a5c38521a)",7,sync_log.log
+2015-03-23 20:34:07,2015-03-23 16:34:07 EDT,PC,Google Drive sync_log.log,El usuario comparte ambos archivos desde el menú contextual de Google Drive,7,sync_log.log
+2015-03-23 20:39:00,2015-03-23 16:39:00 EDT,PC,OST: mensaje 003 (texto citado),iaman envía a spy 'It's me' con dos enlaces drive.google.com cuyos identificadores coinciden con los archivos compartidos (hora citada 4:39 PM EDT); spy responde 'I got it.' a las 20:41:19,"4, 7",E_correo\encabezados\003.txt
+2015-03-23 21:02:53,2015-03-23 17:02:53 EDT,PC,Security.evtx 4647,informant cierra sesión; apagado a las 21:02:59,3,D_usuarios\eventos_security.csv
+2015-03-24 13:21:44,2015-03-24 09:21:44 EDT,PC,Security.evtx 4624,Inicio de sesión de informant,3,D_usuarios\eventos_security.csv
+2015-03-24 13:25:57,2015-03-24 09:25:57 EDT,PC,OST: mensajes 009 y 002,spy: 'Last request'; iaman: 'It is very hard to transfer all data over the internet!'; spy: 'U can directly deliver storage devices'; iaman 13:35:10 'This is the last time..',4,"E_correo\encabezados\002.txt, 009.txt"
+2015-03-24 13:40:10,2015-03-24 09:40:10 EDT,PC,ShellBags (UsrClass.dat),"Se crea en la PC la carpeta 'S data\Secret Project Data' con subcarpetas design, final, pricing decision, progress, proposal y technical review (hasta 13:48). Hoy no existe: sus entradas MFT fueron reutilizadas","6, 8",L_registro_regripper\rr_UsrClass_informant.txt
+2015-03-24 13:58:31,2015-03-24 09:58:31 EDT,PC / RM#2,setupapi.dev.log; System.evtx 20001; USBSTOR,"Primera conexión de RM#2 (SanDisk Cruzer Fit, serie 4C530012550531106501), montado como E:",6,G_recientes_usb
+2015-03-24 13:59:26,2015-03-24 09:59:26 EDT,RM#2,FAT32 (entradas borradas),"Se crean en RM#2 las carpetas design, pricing decision, progress, proposal y technical review con documentos renombrados (MD5 idénticos a los de RM#1)","6, 8",I_carving\coincidencias_entre_medios.csv
+2015-03-24 14:01:23,2015-03-24 10:01:23 EDT,PC / RM#2,Jump List; IE History; ShellBags,"Se abre E:\Secret Project Data\design\winter_whether_advisory.zip (volumen 'IAMAN $_@', serie 9E6A-5B82)",6,G_recientes_usb\jumplists.csv
+2015-03-24 18:48:40,2015-03-24 14:48:40 EDT,PC,Sistema de archivos; Word Reading Locations,Se crea Resignation_Letter_(Iaman_Informant).docx en el Escritorio,6,G_recientes_usb\pc_archivos_relacionados.csv
+2015-03-24 19:33:00,2015-03-24 15:33:00 EDT,PC,OST: mensaje 001 (texto citado),"spy advierte 'USB device may be easily detected. So, try another method.'; iaman responde 19:34:02 'I am trying.'",4,E_correo\encabezados\001.txt
+2015-03-24 19:51:47,2015-03-24 15:51:47 EDT,PC,Papelera ($I),"Se envían a la papelera las carpetas pd, prog, prop y tr de la carpeta de grabación de CD (Burn\Burn)",5,F_papeleras\papelera_registros_I.csv
+2015-03-24 20:11:42,2015-03-24 16:11:42 EDT,PC,Papelera ($I),"Se envían a la papelera imágenes de muestra, desktop.ini y el instalador de IE11 de la carpeta Burn\Burn",5,F_papeleras\papelera_registros_I.csv
+2015-03-24 20:44:13,2015-03-24 16:44:13 EDT,PC,Jump List; LNK; IE History,Se abre D:\de\winter_whether_advisory.zip en un CD 'IAMAN CD' (serie E297-F1A5),6,G_recientes_usb\jumplists.csv
+2015-03-24 20:53:17,2015-03-24 16:53:17 EDT,RM#3,UDF (PVD y VAT 1),Se formatea el CD RM#3 como 'IAMAN CD' (sistema de archivos activo UDF),"6, 8",I_carving\rm3_udf_estados.csv
+2015-03-24 20:55:47,2015-03-24 16:55:47 EDT,RM#3,UDF (VAT 2),"Se graban en el CD las carpetas design, pricing decision, progress, proposal y technical review con 17 documentos renombrados","6, 8",I_carving\rm3_udf_archivos_por_estado.csv
+2015-03-24 20:56:14,2015-03-24 16:56:14 EDT,RM#3,UDF (VAT 3 a 7),"Las carpetas se renombran como de, pd, prog, prop y tr (hasta 20:56:39)",8,I_carving\rm3_udf_archivos_por_estado.csv
+2015-03-24 20:57:03,2015-03-24 16:57:03 EDT,RM#3,UDF (VAT 8),"Se agregan Koala.jpg, Penguins.jpg y Tulips.jpg en la raíz del CD",8,I_carving\rm3_udf_archivos_por_estado.csv
+2015-03-24 20:58:15,2015-03-24 16:58:15 EDT,RM#3,"UDF (VAT 9, estado final)",Se borran del CD todas las carpetas con documentos; quedan visibles solo las tres imágenes,8,I_carving\rm3_udf_archivos_por_estado.csv
+2015-03-24 21:01:10,2015-03-24 17:01:10 EDT,PC / RM#3,IE History; LNK (serie AE88-F176),"Se abren D:\Penguins.jpg, Koala.jpg y Tulips.jpg desde el CD",6,G_recientes_usb\lnk_recientes.csv
+2015-03-24 21:02:34,2015-03-24 17:02:34 EDT,PC / RM#2,EMDMgmt; MountPoints2; etiqueta de volumen de RM#2,"RM#2 queda con un sistema FAT32 nuevo (serie B4D8-5399, etiqueta 'IAMAN $_@' creada 17:02:36 EDT): compatible con un formateo rápido que dejó borrados los documentos","6, 8",L_registro_regripper\rr_SOFTWARE.txt; I_carving\listado_archivos_rm2.csv
+2015-03-24 21:05:09,2015-03-24 17:05:09 EDT,PC,OST: mensaje 004,iaman a spy: 'It's done. See you tomorrow.',4,E_correo\encabezados\004.txt
+2015-03-24 21:06:50,2015-03-24 17:06:50 EDT,PC,Chrome History,Búsqueda 'security checkpoint cd-r',7,H_navegacion\chrome_busquedas.csv
+2015-03-25 13:06:08,2015-03-25 09:06:08 EDT,PC,Security.evtx 4624,"Inicio de sesión de informant (desbloqueo a las 14:45:59, último inicio según SAM)",3,D_usuarios\eventos_security.csv
+2015-03-25 14:46:44,2015-03-25 10:46:44 EDT,PC,IE11 WebCacheV01.dat,"Búsquedas 'anti-forensic tools', 'eraser' y 'ccleaner'; descarga de 'Eraser 6.2.0.2962.exe' (14:47:34) y 'ccsetup504.exe' de CCleaner (14:48:28)",7,H_navegacion\ie11_webcache_informant.csv
+2015-03-25 14:57:24,2015-03-25 10:57:24 EDT,PC,volsnap (SYSTEM); System Volume Information,Se crea un punto de restauración e instantánea de volumen (VSS) de 335 MB,"5, 8",C_particiones; L_registro_regripper\rr_SYSTEM.txt
+2015-03-25 14:57:49,2015-03-25 10:57:49 EDT,PC,Application.evtx; Uninstall,Se instala Eraser 6.2.0.2962,"7, 8",L_registro_regripper\rr_SOFTWARE.txt
+2015-03-25 15:01:47,2015-03-25 11:01:47 EDT,PC,OST: registros de sincronización 013 y 014,Outlook sincroniza borrados de mensajes en Elementos eliminados y Enviados,4,"E_correo\encabezados\013.txt, 014.txt"
+2015-03-25 15:12:28,2015-03-25 11:12:28 EDT,PC,UserAssist; Prefetch,Se ejecuta Eraser (última ejecución 15:13:30),"5, 8",G_recientes_usb\prefetch.csv
+2015-03-25 15:13:39,2015-03-25 11:13:39 EDT,PC,MFT ($R borrados); carpeta $Recycle.Bin,Se vacía la papelera de informant (hasta 15:14:45),5,F_papeleras
+2015-03-25 15:15:50,2015-03-25 11:15:50 EDT,PC,UserAssist; Prefetch,Se ejecuta CCleaner64.exe,"5, 8",G_recientes_usb\prefetch.csv
+2015-03-25 15:22:47,2015-03-25 11:22:47 EDT,PC,Google Drive sync_log.log,El usuario cierra la sesión de Google Drive; se eliminan las bases locales de sincronización,7,sync_log.log
+2015-03-25 15:28:33,2015-03-25 11:28:33 EDT,PC,Sistema de archivos; Jump List; IE History,Se genera y se abre Resignation_Letter_(Iaman_Informant).xps,6,G_recientes_usb\jumplists.csv
+2015-03-25 15:30:57,2015-03-25 11:30:57 EDT,PC,Security.evtx 4647; ShutdownTime,informant cierra sesión; último apagado del equipo a las 15:31:05,3,D_usuarios\eventos_security.csv
+2015-03-26 15:30:10,2015-03-26 11:30:10 EDT,RM#3,Cabecera EWF (header2),"Adquisición forense del CD RM#3 (software de adquisición versión 7.09, formato EnCase; lectora HL-DT-ST DVD+-RW GT80N)","1, 2",B_integridad\ewf_info_rm3_type3.json
+2015-03-27 19:21:33,2015-03-27 15:21:33 EDT,RM#2,Cabecera EWF (header2),"Adquisición forense de RM#2 (software versión 7.09, formato EnCase; la cabecera indica uso de bloqueador de escritura Tableau)","1, 2",B_integridad\ewf_info_rm2.json
+2015-04-23 14:58:22,2015-04-23 10:58:22 EDT,PC,Cabecera EWF (header2),"Adquisición forense del disco de la PC (software versión 7.10, formato EnCase)","1, 2",B_integridad\ewf_info_pc.json

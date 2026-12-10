@@ -1,0 +1,14 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Deleted Items
+Asunto: Done
+Remitente: iaman </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=25fb3fee58f74a5497f8807234114f65-iaman>
+Destinatarios: Para: spy </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=16deb821a6d2423fb723680ae0d2b36a-spy>; 
+Enviado (UTC): 2015-03-24 21:05:09   Entregado (UTC): 2015-03-24 21:05:00
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+[cuerpo tomado del formato HTML]
+
+It&#8217;s done.  See you tomorrow.
+

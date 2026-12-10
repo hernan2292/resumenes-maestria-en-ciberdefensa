@@ -1,0 +1,87 @@
+﻿Launching auditpol v.20200813
+Error: 
+PLEASE SEE THE PERL2EXE USER MANUAL UNDER "Can't locate somemodule.pm in @INC"
+FOR AN EXPLANATION OF THE FOLLOWING MESSAGE:
+Can't locate shellitems.pl in @INC (@INC contains: PERL2EXE_STORAGE C:\Program Files\Autopsy-4.23.1\autopsy\rr-full C:\Users\LOCAL-~1\AppData\Local\Temp/p2xtmp-37680) at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\shellbags_xp_old.pl line 12.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+Error: syntax error at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45, near ")
+#	::rptMsg("MITRE: ".$config{MITRE}." (".$config{category}.")");
+#	::rptMsg("");
+	
+	my "
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 54.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 86.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+auditpol v.20200813
+(Security) Get audit policy from the Security hive file
+
+auditpol
+Policy\PolAdtEv
+LastWrite Time 2009-07-14 04:45:41Z
+
+Possible Win7/Win2008
+System:Security State Change                       S    
+System:Security System Extension                   N    
+System:System Integrity                            S/F  
+System:IPsec Driver                                N    
+System:Other System Events                         S/F  
+Logon/Logoff:Logon                                 S    
+Logon/Logoff:Logoff                                S    
+Logon/Logoff:Account Lockout                       S    
+Logon/Logoff:IPsec Main Mode                       N    
+Logon/Logoff:IPsec Quick Mode                      S    
+Logon/Logoff:IPsec Extended Mode                   N    
+Logon/Logoff:Special Logon                         N    
+Logon/Logoff:Other Logon/Logoff Events             N    
+Logon/Logoff:Network Policy Server                 S/F  
+Object Access:File System                          N    
+Object Access:Registry                             N    
+Object Access:Kernel Object                        N    
+Object Access:SAM                                  N    
+Object Access:Other Object Access Events           N    
+Object Access:Certification Services               N    
+Object Access:Application Generated                N    
+Object Access:Handle Manipulation                  N    
+Object Access:File Share                           N    
+Object Access:Filtering Platform Packet Drop       N    
+Object Access:Filtering Platform Connection        N    
+Object Access:Detailed File Share                  N    
+Privilege Use:Sensitive Privilege Use              N    
+Privilege Use:Non Sensitive Privilege Use          N    
+Privilege Use:Other Privilege Use Events           N    
+Detailed Tracking:Process Creation                 N    
+Detailed Tracking:Process Termination              N    
+Detailed Tracking:DPAPI Activity                   N    
+Detailed Tracking:RPC Events                       N    
+Policy Change:Audit Policy Change                  S    
+Policy Change:Authentication Policy Change         S    
+Policy Change:Authorization Policy Change          N    
+Policy Change:MPSSVC Rule-Level Policy Change      N    
+Policy Change:Filtering Platform Policy Change     N    
+Policy Change:Other Policy Change Events           N    
+Account Management:User Account Management         S    
+Account Management:Computer Account Management     N    
+Account Management:Security Group Management       S    
+Account Management:Distribution Group Management   N    
+Account Management:Application Group Management    N    
+Account Management:Other Account Management Events N    
+DS Access:Directory Service Access                 N    
+Launching secrets v.20201005
+DS Access:Directory Service Changes                N    
+DS Access:Directory Service Replication            N    
+DS Access:Detailed Directory Service Replication   N    
+Account Logon:Credential Validation                N    
+Account Logon:Kerberos Service Ticket Operations   N    
+Account Logon:Other Account Logon Events           N    
+Account Logon:Kerberos Authentication Service      N    
+----------------------------------------
+secrets v.20201005
+(Security) Get the last write time for the Policy\Secrets key
+
+Policy\Secrets
+LastWrite Time 2009-07-14 05:08:35Z
+
+----------------------------------------

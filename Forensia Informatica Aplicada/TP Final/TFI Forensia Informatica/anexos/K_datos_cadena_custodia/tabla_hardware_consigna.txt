@@ -1,0 +1,36 @@
+﻿ANEXO K - TABLA DE HARDWARE DE LA CONSIGNA
+Pericia "El Informante Iaman" - Expte. CFP 9999/2026
+
+Fuente: tabla "Target Systems and Devices" incluida en la consigna del caso. Se acompaña su copia
+en consigna_tabla_hardware.png.
+
+Computadora personal (PC)
+  Tipo ......................: sistema virtual
+  CPU .......................: 1 procesador, 2 núcleos
+  RAM .......................: 2.048 MB
+  Disco .....................: 20 GB
+  Sistema de archivos .......: NTFS
+  Dirección IP ..............: 10.11.11.129
+  Sistema operativo .........: Microsoft Windows 7 Ultimate SP1
+
+Medio removible 1 (RM#1)
+  Tipo ......................: dispositivo de almacenamiento USB
+  Número de serie ...........: 4C530012450531101593
+  Capacidad .................: 4 GB
+  Sistema de archivos .......: exFAT
+  Nota ......................: pendrive autorizado por la empresa para manejar archivos
+                               electrónicos confidenciales
+
+Medio removible 2 (RM#2)
+  Tipo ......................: dispositivo de almacenamiento USB
+  Número de serie ...........: 4C530012550531106501
+  Capacidad .................: 4 GB
+  Sistema de archivos .......: FAT32
+
+Medio removible 3 (RM#3)
+  Tipo ......................: CD-R
+  Capacidad .................: 700 MB
+  Sistema de archivos .......: UDF
+
+Son los valores declarados por la consigna. Los valores medidos sobre las imágenes constan en los
+Anexos B y C.

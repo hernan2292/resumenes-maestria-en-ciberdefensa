@@ -1,0 +1,109 @@
+﻿ANEXO K - DATOS PARA LA CADENA DE CUSTODIA
+Pericia "El Informante Iaman" - Expte. CFP 9999/2026
+
+Datos técnicos de cada evidencia, tomados de la cabecera de las imágenes EWF y de la
+verificación realizada por los peritos. Son los volcados en el Formulario de Cadena de
+Custodia que acompaña al dictamen.
+
+
+1. IDENTIFICACIÓN DE LAS EVIDENCIAS
+
+PC
+  Descripción según la consigna ...: Computadora personal, sistema virtual, Windows 7 Ultimate SP1,
+                                     disco de 20 GB NTFS, IP 10.11.11.129
+  Caso / evidencia (cabecera EWF) .: 0x11 / 0x01
+  Descripción (cabecera EWF) ......: cfreds_2015_data_leakage_pc
+  Examinador que adquirió .........: dForensics_Team
+  Fecha de adquisición ............: 23/04/2015 14:58:22 UTC
+  Software de adquisición .........: versión 7.10, formato EnCase
+  Modelo y serie (cabecera) .......: sin datos
+  Tamaño del medio ................: 21.474.836.480 bytes (41.943.040 sectores de 512)
+  MD5 del medio ...................: a49d1254c873808c58e6f1bcd60b5bde
+  SHA-1 del medio .................: afe5c9ab487bd47a8a9856b1371c2384d44fd785
+  Archivos de imagen ..............: cfreds_2015_data_leakage_pc.E01 a .E04
+  Observaciones de adquisición ....: sin errores de lectura registrados
+
+RM#1
+  Descripción según la consigna ...: Pendrive USB autorizado por la empresa, 4 GB, exFAT,
+                                     serie 4C530012450531101593
+  Caso / evidencia (cabecera EWF) .: 0x11 / 0x02-1
+  Descripción (cabecera EWF) ......: Company's USB
+  Examinador que adquirió .........: dForensics_Team
+  Fecha de adquisición ............: 27/03/2015 19:50:07, hora del equipo adquirente, sin zona registrada
+  Software de adquisición .........: ADI3.3.0.5, FTK Imager 3.3.0.5
+  Modelo y serie (cabecera) .......: sin datos
+  Tamaño del medio ................: 4.004.511.744 bytes (7.821.312 sectores de 512)
+  MD5 del medio ...................: 8bfa4230bf4e35db966b8c1a9321a0b1
+  SHA-1 del medio .................: f6bb840e98dd7c325af45539313fc3978fff812c
+  Archivos de imagen ..............: cfreds_2015_data_leakage_rm#1.E01
+  Observaciones de adquisición ....: sin errores de lectura registrados
+
+RM#2
+  Descripción según la consigna ...: Pendrive USB, 4 GB, FAT32, serie 4C530012550531106501
+  Caso / evidencia (cabecera EWF) .: 0x11 / 0x02
+  Descripción (cabecera EWF) ......: cfreds_2015_data_leakage_rm#2
+  Examinador que adquirió .........: dForensics_Team
+  Fecha de adquisición ............: 27/03/2015 19:21:33 UTC
+  Software de adquisición .........: versión 7.09, formato EnCase; bloqueador de escritura Tableau
+  Modelo y serie (cabecera) .......: SanDisk Cruzer Fit, 4C530012550531106501
+  Tamaño del medio ................: 4.004.511.744 bytes (7.821.312 sectores de 512)
+  MD5 del medio ...................: b4644902acab4583a1d0f9f1a08faa77
+  SHA-1 del medio .................: 048961a85ca3eced8cc73f1517442d31d4dca0a3
+  Archivos de imagen ..............: cfreds_2015_data_leakage_rm#2.E01
+  Observaciones de adquisición ....: sin errores de lectura registrados
+
+RM#3
+  Descripción según la consigna ...: CD-R de 700 MB, UDF
+  Caso / evidencia (cabecera EWF) .: 0x11 / 0x03
+  Descripción (cabecera EWF) ......: cfreds_2015_data_leakage_rm#3
+  Examinador que adquirió .........: dForensics_Team
+  Fecha de adquisición ............: 26/03/2015 15:30:10 UTC
+  Software de adquisición .........: versión 7.09, formato EnCase; lectora HL-DT-ST DVD+-RW GT80N
+  Modelo y serie (cabecera) .......: lectora HL-DT-ST
+  Tamaño del medio ................: 107.546.624 bytes (52.513 sectores de 2.048)
+  MD5 del medio ...................: df914108fb3d86744eb688eba482fbdf
+  SHA-1 del medio .................: 7f3c2eb1f1e2db97be6e963625402a0e362a532c
+  Archivos de imagen ..............: cfreds_2015_data_leakage_rm#3_type3.E01
+  Observaciones de adquisición ....: 16 sectores ilegibles de 1 sector cada uno: 321, 51213, 51233,
+                                     51244, 51265, 51276, 51297, 51308, 51329, 51340, 51361, 51372,
+                                     51393, 52472, 52481 y 52500
+
+El SHA-256 de cada archivo de imagen consta en el Anexo B (hash_segmentos_ANTES.csv,
+hash_segmentos_DESPUES.csv y hash_segmentos_POST_CAPTURAS.csv).
+
+
+2. RECEPCIÓN
+
+  Medio de recepción ..............: descarga de la carpeta "Examen FIE" indicada en la consigna,
+                                     en cuatro archivos ZIP
+  Fecha y hora ....................: 07/12/2026, entre las 12:30 y las 12:35 (hora de Argentina)
+  Ubicación de almacenamiento .....: C:\Users\Local-Admin\Documents\Forensia Informática Aplicada\,
+                                     en el equipo de análisis descripto en el Anexo A
+  Entregó .........................: Subinspector Martín Gómez, Legajo 55.001, Departamento de
+                                     Policía - División Delitos Tecnológicos
+  Recibieron ......................: Franco Guarnieri (Mat. 7101), Lucas Nogueron (Mat. 7102),
+                                     Jonathan Aguilera (Mat. 7103) y Hernán Herrera (Mat. 7104)
+  Precinto o rótulo ...............: no aplica; se recibieron imágenes forenses en formato digital
+
+
+3. ACTUACIONES SOBRE LAS COPIAS (07/12/2026, hora de Argentina, UTC-3)
+
+  12:30 a 12:35      Recepción y copia de las imágenes a la carpeta de trabajo.
+                     Resultado: cuatro archivos ZIP descargados.
+  12:56 a 12:58      SHA-256 de línea de base de los 7 archivos de imagen (PowerShell Get-FileHash).
+                     Resultado: registrado (Anexo B).
+  12:58 a 13:01      Verificación MD5 y SHA-1 del medio completo de las 4 imágenes (script propio
+                     ewf_tool.py; repetida con FTK Imager 8.3). Resultado: coinciden las 4.
+  13:00 a 13:03      Ingesta de prueba de RM#1 en Autopsy 4.23.1.
+                     Resultado: descartada por un problema de ruta con acento.
+  13:02 a 13:05      Carga de las 4 imágenes en bases de The Sleuth Kit 4.15.
+                     Resultado: correcta; RM#3 sin sistema de archivos reconocido.
+  13:04 en adelante  Ingesta de las 4 imágenes en un caso de Autopsy 4.23.1, extracción de artefactos
+                     a copias de trabajo y análisis (Sleuth Kit, RegRipper, java-libpst, Python,
+                     esentutl). Resultado: ver dictamen, apartados 5.3 a 5.8.
+  14:06              SHA-256 de cierre de los 7 archivos de imagen (PowerShell Get-FileHash).
+                     Resultado: sin cambios.
+  15:02              SHA-256 posterior a las capturas de pantalla (PowerShell Get-FileHash).
+                     Resultado: sin cambios.
+
+Ninguna herramienta escribió sobre los archivos de imagen; todas los abren en modo de solo lectura.

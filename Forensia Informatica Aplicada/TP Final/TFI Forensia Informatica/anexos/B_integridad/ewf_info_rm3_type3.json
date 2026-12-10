@@ -1,0 +1,148 @@
+{
+  "segmentos": [
+    {
+      "archivo": "cfreds_2015_data_leakage_rm#3_type3.E01",
+      "numero": 1,
+      "bytes": 94594894,
+      "secciones": [
+        "header2",
+        "header2",
+        "header",
+        "volume",
+        "sectors",
+        "table",
+        "table2",
+        "data",
+        "session",
+        "error2",
+        "digest",
+        "hash",
+        "done"
+      ]
+    }
+  ],
+  "header": {
+    "numero_de_caso": "0x11",
+    "numero_de_evidencia": "0x03",
+    "descripcion": "cfreds_2015_data_leakage_rm#3",
+    "examinador": "dForensics_Team",
+    "notas": "data_leakage_case",
+    "version_software_adquisicion": "7.09",
+    "sistema_operativo_adquisicion": "Windows 7",
+    "fecha_adquisicion": "2015 3 26 11 30 10",
+    "fecha_sistema": "2015 3 26 11 30 3",
+    "password": "0",
+    "_texto_crudo": "1\r\nmain\r\nc\tn\ta\te\tt\tav\tov\tm\tu\tp\r\n0x11\t0x03\tcfreds_2015_data_leakage_rm#3\tdForensics_Team\tdata_leakage_case\t7.09\tWindows 7\t2015 3 26 11 30 10\t2015 3 26 11 30 3\t0\r\n\r\n"
+  },
+  "header2": {
+    "descripcion": "cfreds_2015_data_leakage_rm#3",
+    "numero_de_caso": "0x11",
+    "numero_de_evidencia": "0x03",
+    "examinador": "dForensics_Team",
+    "notas": "data_leakage_case",
+    "modelo": "DVD+-RW GT80N",
+    "numero_de_serie": "12/06/27 7U01   ",
+    "etiqueta_dispositivo": "HL-DT-ST",
+    "version_software_adquisicion": "7.09",
+    "sistema_operativo_adquisicion": "Windows 7",
+    "fecha_adquisicion": "1427383810",
+    "fecha_sistema": "1427383803",
+    "password": "",
+    "process_id": "",
+    "unknown_dc": "",
+    "extents": "0",
+    "fecha_adquisicion_utc": "2015-03-26 15:30:10 UTC",
+    "fecha_sistema_utc": "2015-03-26 15:30:03 UTC",
+    "_texto_crudo": "3\nmain\na\tc\tn\te\tt\tmd\tsn\tl\tav\tov\tm\tu\tp\tpid\tdc\text\ncfreds_2015_data_leakage_rm#3\t0x11\t0x03\tdForensics_Team\tdata_leakage_case\tDVD+-RW GT80N\t12/06/27 7U01   \tHL-DT-ST\t7.09\tWindows 7\t1427383810\t1427383803\t\t\t\t0\n\nsrce\n0\t1\np\tn\tid\tev\tdo\tloc\tse\tmfr\tmo\ttb\tlo\tpo\tah\tsh\tgu\tpgu\taq\tip\tsi\tma\tdt\n0\t0\n\t\t\t\t\t\t\t\t\t\t-1\t-1\t00000000000000000000000000000000\t0000000000000000000000000000000000000000\t00000000000000000000000000000000\t00000000000000000000000000000000\t\t\t\t000000000000\tf\n\nsub\n0\t1\np\tn\tid\tnu\tco\tgu\n0\t0\n\t\t\t\t1 \t00000000000000000000000000000000\n\n"
+  },
+  "volume": {
+    "tipo_medio_codigo": 3,
+    "tipo_medio": "optico",
+    "media_flags": 1,
+    "es_fisico": false,
+    "cantidad_chunks": 821,
+    "sectores_por_chunk": 64,
+    "bytes_por_sector": 2048,
+    "cantidad_sectores": 52513,
+    "bytes_medio": 107546624
+  },
+  "hash": {
+    "md5_guardado": "df914108fb3d86744eb688eba482fbdf",
+    "sha1_guardado": "7f3c2eb1f1e2db97be6e963625402a0e362a532c"
+  },
+  "error2": [
+    {
+      "sector_inicio": 321,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51213,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51233,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51244,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51265,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51276,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51297,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51308,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51329,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51340,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51361,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51372,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 51393,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 52472,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 52481,
+      "cantidad_sectores": 1
+    },
+    {
+      "sector_inicio": 52500,
+      "cantidad_sectores": 1
+    }
+  ],
+  "session": {
+    "cantidad_sesiones": 1,
+    "entradas": [
+      {
+        "flags": 4194306,
+        "sector_inicio": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "segmentos": [
+    {
+      "archivo": "cfreds_2015_data_leakage_rm#2.E01",
+      "numero": 1,
+      "bytes": 255051328,
+      "secciones": [
+        "header2",
+        "header2",
+        "header",
+        "volume",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "data",
+        "digest",
+        "hash",
+        "done"
+      ]
+    }
+  ],
+  "header": {
+    "numero_de_caso": "0x11",
+    "numero_de_evidencia": "0x02",
+    "descripcion": "cfreds_2015_data_leakage_rm#2",
+    "examinador": "dForensics_Team",
+    "notas": "data_leakage_case",
+    "version_software_adquisicion": "7.09",
+    "sistema_operativo_adquisicion": "Windows 7",
+    "fecha_adquisicion": "2015 3 27 15 21 33",
+    "fecha_sistema": "2015 3 27 15 21 30",
+    "password": "0",
+    "_texto_crudo": "1\r\nmain\r\nc\tn\ta\te\tt\tav\tov\tm\tu\tp\r\n0x11\t0x02\tcfreds_2015_data_leakage_rm#2\tdForensics_Team\tdata_leakage_case\t7.09\tWindows 7\t2015 3 27 15 21 33\t2015 3 27 15 21 30\t0\r\n\r\n"
+  },
+  "header2": {
+    "descripcion": "cfreds_2015_data_leakage_rm#2",
+    "numero_de_caso": "0x11",
+    "numero_de_evidencia": "0x02",
+    "examinador": "dForensics_Team",
+    "notas": "data_leakage_case",
+    "modelo": "Cruzer Fit",
+    "numero_de_serie": "4C530012550531106501",
+    "etiqueta_dispositivo": "SanDisk",
+    "version_software_adquisicion": "7.09",
+    "sistema_operativo_adquisicion": "Windows 7",
+    "fecha_adquisicion": "1427484093",
+    "fecha_sistema": "1427484090",
+    "password": "",
+    "process_id": "",
+    "unknown_dc": "",
+    "extents": "0",
+    "fecha_adquisicion_utc": "2015-03-27 19:21:33 UTC",
+    "fecha_sistema_utc": "2015-03-27 19:21:30 UTC",
+    "_texto_crudo": "3\nmain\na\tc\tn\te\tt\tmd\tsn\tl\tav\tov\tm\tu\tp\tpid\tdc\text\ncfreds_2015_data_leakage_rm#2\t0x11\t0x02\tdForensics_Team\tdata_leakage_case\tCruzer Fit\t4C530012550531106501\tSanDisk\t7.09\tWindows 7\t1427484093\t1427484090\t\t\t\t0\n\nsrce\n0\t1\np\tn\tid\tev\tdo\tloc\tse\tmfr\tmo\ttb\tlo\tpo\tah\tsh\tgu\tpgu\taq\tip\tsi\tma\tdt\n0\t0\n\t\t\t\t\t\t\t\t\t\t-1\t-1\t00000000000000000000000000000000\t0000000000000000000000000000000000000000\t00000000000000000000000000000000\t00000000000000000000000000000000\t\t\t\t000000000000\tf\n\nsub\n0\t1\np\tn\tid\tnu\tco\tgu\n0\t0\n\t\t\t\t1 \t00000000000000000000000000000000\n\n"
+  },
+  "volume": {
+    "tipo_medio_codigo": 17,
+    "tipo_medio": "desconocido",
+    "media_flags": 11,
+    "es_fisico": true,
+    "cantidad_chunks": 122208,
+    "sectores_por_chunk": 64,
+    "bytes_por_sector": 512,
+    "cantidad_sectores": 7821312,
+    "bytes_medio": 4004511744
+  },
+  "hash": {
+    "md5_guardado": "b4644902acab4583a1d0f9f1a08faa77",
+    "sha1_guardado": "048961a85ca3eced8cc73f1517442d31d4dca0a3"
+  },
+  "error2": [],
+  "session": null
+}

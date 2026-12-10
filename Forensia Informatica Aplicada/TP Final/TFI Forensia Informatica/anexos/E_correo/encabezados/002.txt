@@ -1,0 +1,32 @@
+Carpeta: //Root - Mailbox/IPM_SUBTREE/Deleted Items
+Asunto: RE: Last request
+Remitente: iaman </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=25fb3fee58f74a5497f8807234114f65-iaman>
+Destinatarios: Para: spy </o=ExchangeLabs/ou=Exchange Administrative Group (FYDIBOHF23SPDLT)/cn=Recipients/cn=16deb821a6d2423fb723680ae0d2b36a-spy>; 
+Enviado (UTC): 2015-03-24 13:35:10   Entregado (UTC): 2015-03-24 13:35:00
+Adjuntos: 
+==================== ENCABEZADOS DE TRANSPORTE ====================
+
+Declara adjuntos (PR_MESSAGE_FLAGS): false   Adjuntos leídos: 0
+==================== CUERPO ====================
+[cuerpo tomado del formato HTML]
+
+This is the last time..
+From: spy 
+Sent: Tuesday, March 24, 2015 9:34 AM
+To: iaman
+Subject: RE: Last request
+No problem.
+U can directly deliver storage devices that stored it.
+From: iaman 
+Sent: Tuesday, March 24, 2015 9:30 AM
+To: spy
+Subject: RE: Last request
+Stop it! 
+It is very hard to transfer all data over the internet!
+From: spy 
+Sent: Tuesday, March 24, 2015 9:26 AM
+To: iaman
+Subject: Last request
+This is the last request.
+I want to get the remaining data.
+

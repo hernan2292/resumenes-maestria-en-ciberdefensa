@@ -1,0 +1,95 @@
+﻿Launching appx v.20200904
+Launching clsid v.20200904
+Launching muicache v.20221121
+Launching photos v.20200922
+Launching recyclepersist v.20230123
+Launching scriptleturl v.20201005
+Launching shellbags v.20200831
+Error: 
+PLEASE SEE THE PERL2EXE USER MANUAL UNDER "Can't locate somemodule.pm in @INC"
+FOR AN EXPLANATION OF THE FOLLOWING MESSAGE:
+Can't locate shellitems.pl in @INC (@INC contains: PERL2EXE_STORAGE C:\Program Files\Autopsy-4.23.1\autopsy\rr-full C:\Users\LOCAL-~1\AppData\Local\Temp/p2xtmp-40236) at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\shellbags_xp_old.pl line 12.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+Error: syntax error at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45, near ")
+#	::rptMsg("MITRE: ".$config{MITRE}." (".$config{category}.")");
+#	::rptMsg("");
+	
+	my "
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 45.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 54.
+Global symbol "$key_path" requires explicit package name at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\plugins\sourcelist.pl line 86.
+Compilation failed in require at C:\Program Files\Autopsy-4.23.1\autopsy\rr-full\rip.exe line 280.
+
+appx v.20200904
+(NTUSER.DAT, USRCLASS.DAT) Checks for persistence via Universal Windows Platform Apps
+MITRE: T1546 (persistence)
+
+----------------------------------------
+clsid v.20200904
+(Software, USRCLASS.DAT) Get list of CLSID/registered classes
+MITRE: T1546.015 (persistence)
+
+CLSID not found.
+----------------------------------------
+muicache v.20221121
+(NTUSER.DAT,USRCLASS.DAT) Gets EXEs from user's MUICache key
+MITRE: T1059 (program execution)
+
+Local Settings\Software\Microsoft\Windows\Shell\MUICache
+LastWrite Time 2015-03-22 15:57:29Z
+
+C:\Windows\system32\WFS.exe                                                      Microsoft  Windows Fax and Scan
+
+Analysis Tip: MUICache holds information from apps run by the user, incorporating metadata from the file's
+.rsrc section, or file version information. This artifact does NOT include time stamps.
+
+Ref: https://www.magnetforensics.com/blog/forensic-analysis-of-muicache-files-in-windows/
+Ref: https://www.youtube.com/watch?v=ea2nvxN878s&t=2s
+----------------------------------------
+photos v.20200922
+(USRCLASS.DAT) Images opened via Win8 Photos App
+
+Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\microsoft.windowsphotos_8wekyb3d8bbwe\PersistedStorageItemTable\ManagedByApp key not found.
+----------------------------------------
+recyclepersist v.20230123
+(Software, USRCLASS.DAT) Check for persistence via Recycle Bin
+Category: persistence (MITRE T1546)
+
+CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell\open\command not found.
+
+Analysis Tip: Adding a \shell\open\command value to the Recycle Bin will allow the program to be launched
+when the Recycle Bin is opened. This key path does not exist by default; however, the \shell\empty\command
+key path does.
+
+Ref: https://github.com/D1rkMtr/RecyclePersist
+----------------------------------------
+scriptleturl v.20201005
+(Software, USRCLASS.DAT) Check CLSIDs for ScriptletURL subkeys
+MITRE: T1218.010 (persistence)
+
+----------------------------------------
+shellbags v.20200831
+(USRCLASS.DAT, NTUSER.DAT) Shell/BagMRU traversal in Win7+ USRCLASS.DAT hives
+
+MRU Time             |Modified             | Accessed             | Created              | Zip_Subfolder        | MFT File Ref |Resource
+------------         |------------         | ------------         | ------------         | ------------         | ------------ |------------
+                     |                     |                      |                      |                      |              |Libraries [Desktop\0\]
+2015-03-22 15:57:18  |                     |                      |                      |                      |              |My Computer [Desktop\1\]
+Launching shellbags_xp v.20200831
+Launching uacbypass v.20200924
+2015-03-22 15:57:11  |                     |                      |                      |                      |              |My Computer\C:\ [Desktop\1\0\]
+2015-03-22 15:57:12  |2015-03-22 15:12:34  | 2015-03-22 15:12:34  | 2009-07-14 03:20:10  |                      | 650/1        |My Computer\C:\Windows [Desktop\1\0\0\]
+2015-03-22 15:57:14  |2015-03-22 15:47:52  | 2015-03-22 15:47:52  | 2009-07-14 03:20:12  |                      | 1886/1       |My Computer\C:\Windows\inf [Desktop\1\0\0\0\]
+2015-03-22 15:57:18  |2010-11-21 07:06:52  | 2010-11-21 07:06:52  | 2009-07-14 05:32:40  |                      | 1929/1       |My Computer\C:\Windows\inf\ServiceModelEndpoint 3.0.0.0 [Desktop\1\0\0\0\0\]
+----------------------------------------
+shellbags_xp v.20200831
+(USRCLASS.DAT, NTUSER.DAT) Shell/BagMRU traversal in XP USRCLASS.DAT hives
+
+Software\Microsoft\Windows\ShellNoRoam\BagMRU not found.
+----------------------------------------
+uacbypass v.20200924
+(USRCLASS.DAT, Software) Get possible UAC bypass settings
+MITRE: T1548.002 (defense evasion)
+
+----------------------------------------

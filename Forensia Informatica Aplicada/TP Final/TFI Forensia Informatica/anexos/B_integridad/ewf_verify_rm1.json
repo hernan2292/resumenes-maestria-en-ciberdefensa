@@ -1,0 +1,84 @@
+{
+  "segmentos": [
+    {
+      "archivo": "cfreds_2015_data_leakage_rm#1.E01",
+      "numero": 1,
+      "bytes": 78186742,
+      "secciones": [
+        "header",
+        "header",
+        "disk",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "sectors",
+        "table",
+        "table2",
+        "digest",
+        "hash",
+        "data",
+        "done"
+      ]
+    }
+  ],
+  "header": {
+    "numero_de_caso": "0x11",
+    "numero_de_evidencia": "0x02-1",
+    "descripcion": "Company's USB",
+    "examinador": "dForensics_Team",
+    "notas": "data_leakage_case",
+    "version_software_adquisicion": "ADI3.3.0.5",
+    "sistema_operativo_adquisicion": "Windows 7",
+    "fecha_adquisicion": "2015 3 27 19 50 7",
+    "fecha_sistema": "2015 3 27 19 50 7",
+    "password": "0",
+    "compresion": "f",
+    "_texto_crudo": "1\nmain\nc\tn\ta\te\tt\tav\tov\tm\tu\tp\tr\n0x11\t0x02-1\tCompany's USB\tdForensics_Team\tdata_leakage_case\tADI3.3.0.5\tWindows 7\t2015 3 27 19 50 7\t2015 3 27 19 50 7\t0\tf\n"
+  },
+  "header2": {},
+  "volume": {
+    "tipo_medio_codigo": 1,
+    "tipo_medio": "fijo",
+    "media_flags": 3,
+    "es_fisico": true,
+    "cantidad_chunks": 122208,
+    "sectores_por_chunk": 64,
+    "bytes_por_sector": 512,
+    "cantidad_sectores": 7821312,
+    "bytes_medio": 4004511744
+  },
+  "hash": {
+    "md5_guardado": "8bfa4230bf4e35db966b8c1a9321a0b1",
+    "sha1_guardado": "f6bb840e98dd7c325af45539313fc3978fff812c"
+  },
+  "error2": [],
+  "session": null,
+  "verificacion": {
+    "md5_calculado": "8bfa4230bf4e35db966b8c1a9321a0b1",
+    "sha1_calculado": "f6bb840e98dd7c325af45539313fc3978fff812c",
+    "chunks_leidos": 122208,
+    "bytes_faltantes": 0,
+    "md5_coincide": true,
+    "sha1_coincide": true,
+    "inicio": "2026-12-07 12:58:38",
+    "fin": "2026-12-07 12:58:55"
+  }
+}
