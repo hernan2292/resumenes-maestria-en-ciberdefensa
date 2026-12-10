@@ -1,0 +1,50 @@
+Los temas a distribuír por :grupos son:
+
+#  	Descripción
+1 	  	 
+Firewall de Borde: 	 
+  	Se debe configurar un FW stateful inspection de borde que permita pasar hacia adentro sólo los servicios prestados (por ej. DNS, HTTP, HTTPS, VPN, etc)
+  	Sólo se debe administrar via SSH desde la red interna.
+  	 
+Split DNS: 	 
+  	Se debe configurar un DNS que permita resolver un mismo nombre de dos formas distintas según de donde provenga la consulta, esto es resolver con IP interna si la consulta es iterna o con IP externa si la consulta viene desde una red externa
+  	El DNS interno debe resolver nombres de internet en general (para permitir la navegación).
+Firewall local de cada equipo interno: 	 
+  	Solo se deben adminir los servicios prestados en ese equipo (por ejemplo DNS, Radius, Proxy, etc) y SSH para la gestión.
+ ---------- 	 ------------------- 	 ----------------------------------------------------------------------------------------------------------------------------
+2 	Server www 	 
+  	Se debe instalar y configurar un server WWW
+  	Se debe levantar una segunda instancia con SSL
+SQL Server 	 
+  	Instalar un DB Server donde guardar los datos de la Aplicación web y los usuarios Radius. Recomendados MySQL, Posgress, etc
+  	Aplicación Web Vulnerable a SQL Injection
+  	Programar una página web (con PHP por ejemplo) para tomar user y pass, consultarlo a la DB y permitir o denegar el acceso. Dicha Aplicación debe ser vulnerable a SQL injection
+(WAF): 	 
+  	Proteger la Aplicación con mod_security, NGinX o similar para ver el resultado de atacar a un web server con y sin WAF.
+ ---------- 	 ------------------- 	 ----------------------------------------------------------------------------------------------------------
+3 	Server Radius 	 
+  	Instalar un server radius que permita almacenar los usuarios/pass en la DB desplegada por el equipo de aplicación web.
+  	(LinOTP / FreeOTP)
+  	Integrar autenticación de doble factor y/o password OTP es siempre recomendable
+Implementar autenticación Radius en el acceso SSH a todos los equipos.
+
+Desplegar un server de logs/reportes del serivico Radius
+ ---------- 	 ------------------- 	 ----------------------------------------------------------------------------------------------------------
+4 	Proxy 	 
+  	Instalar un proxy que autentique usuarios via radius y controle el acceso a contenidos en base al perfil de dichoa usuarios. Implementar autenticación RADIUS para los usuarios
+(VPN) 	 
+  	Para el acceso de usuarios móviles SIEMPRE es requerido una VPN o ZTNA. Implementar autenticación RADIUS para los usuarios
+ ---------- 	 ------------------- 	 -----------------------------------------------------------------------------------------------------------
+5 	IDS 	 
+  	Desplegar un IDS que sea capaz de detectar al menos ataques de Inyección de SQL
+  	Seria importante que dicho IDS Pueda bloquear el ataque o notificar al FW para que ese host atacante NO continúe atacando.
+Ataque SQL Injection 	 
+  	Atacar al webserver y explicar la metodología del ataque
+---------- 	-------------------- 	------------------------------------------------------------------------------------------------------------
+
+
+Subir entregables en esta tarea:
+
+    Documento que justifique la elección del/los paquetes utilizados para cumplir el objetivo.
+    Documento con las configuraciónes realizadas y su explicación.
+    Conjunto de Preguntas y respuestas. 

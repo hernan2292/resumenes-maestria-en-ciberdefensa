@@ -1,0 +1,6 @@
+# Bash en Ubuntu falla con finales de linea CRLF de Windows
+*.sh text eol=lf
+*.conf text eol=lf
+# Los documentos son binarios: nunca convertir finales de linea
+*.docx binary
+*.pdf binary
