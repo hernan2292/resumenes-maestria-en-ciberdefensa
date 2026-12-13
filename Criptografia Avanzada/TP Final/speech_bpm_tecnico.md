@@ -1,5 +1,7 @@
-# Speech técnico — OSA (18 filminas)
-## Basado en: `osa_presentacion_tecnica.pptx`, TP final de Criptografía Avanzada
+# Speech técnico — BPM (19 filminas)
+## Basado en: `bpm_presentacion_tecnica.pptx`, TP final de Criptografía Avanzada
+
+> **Nombre:** el proyecto se llamaba OSA y ahora es **BPM, Bitácora Personal Médica**. En el código vas a seguir viendo `osa` en las etiquetas criptográficas (`osa/k-enc`, `osa-delegation-v2`…) y en la carpeta del proyecto: es a propósito, ver la pregunta 24 y el punto 27 de la adenda.
 
 > [!TIP]
 > Para cada filmina tenés:
@@ -10,7 +12,7 @@
 >
 > Al final hay una hoja de datos duros, las diferencias entre la documentación y el código, y preguntas probables del jurado.
 >
-> **Duración:** unos 27 minutos a 1,5 min por filmina. Si tenés 15 minutos, mencioná al pasar la 4 (tabla de primitivas), la 13 (defensa en profundidad) y la 16 (capturas), y resumí la 14 y la 15 en una frase cada una.
+> **Duración:** unos 28 minutos a 1,5 min por filmina. Si tenés 15 minutos, mencioná al pasar la 4 (tabla de primitivas), la 14 (defensa en profundidad) y la 17 (capturas), y resumí la 15 y la 16 en una frase cada una. La 13 (poscuántica) no la saltees: es lo más actual de la charla.
 
 ---
 
@@ -22,30 +24,31 @@
 | 2 | Qué tiene que garantizar el sistema | Cuatro requisitos y un adversario: el propio servidor |
 | 3 | La criptografía de datos vive en el navegador | Arquitectura: cliente criptográfico, servidor ciego |
 | 4 | Cada primitiva tiene un rol acotado | Mapa primitiva → problema que resuelve |
-| 5 | Una contraseña, cinco claves independientes | Argon2id + HKDF con separación de dominios |
+| 5 | Una contraseña, siete claves independientes | Argon2id + HKDF con separación de dominios |
 | 6 | K_doc efímera y doble sobre | Cifrado híbrido por documento |
-| 7 | ECIES sobre X25519 | El KEM/DEM concreto, byte a byte |
+| 7 | ECIES híbrido: X25519 + ML-KEM-768 | El KEM/DEM concreto, clásico + poscuántico, byte a byte |
 | 8 | Índice invertido cifrado, estilo SSE-2 | Búsqueda con trapdoors HMAC, en dos pasos |
 | 9 | Qué ve el servidor y cómo se acota | Análisis de fuga (leakage) y mitigaciones |
-| 10 | El ticket firmado con Ed25519 | Delegación: ECIES para las claves, Ed25519 para el no repudio |
+| 10 | El ticket con firma híbrida | Delegación: ECIES para las claves, Ed25519 + ML-DSA-65 para el no repudio |
 | 11 | Qué garantiza la política y qué la criptografía | Revocar ≠ invalidar claves; scope opaco |
 | 12 | Rotación atómica y sin pérdida de datos | La única revocación criptográfica real |
-| 13 | Defensa en profundidad | Controles alrededor de la criptografía |
-| 14 | Lo que sólo apareció al implementarlo | Seis fallas de diseño y su corrección |
-| 15 | Endurecimiento posterior a la primera versión | Cuatro arreglos más finos: replay, categoría, firma, ECIES |
-| 16 | La aplicación funcionando | Evidencia: capturas + test 32/32 |
-| 17 | Límites estructurales y trabajo futuro | Lo que no se arregla con un parche, y cómo se resolvería |
-| 18 | Qué demuestra OSA | Cuatro conclusiones y referencias |
+| 13 | Qué rompe una computadora cuántica | Shor rompe lo asimétrico, Grover no alcanza para lo simétrico: híbrido |
+| 14 | Defensa en profundidad | Controles alrededor de la criptografía |
+| 15 | Lo que sólo apareció al implementarlo | Seis fallas de diseño y su corrección |
+| 16 | Endurecimiento posterior a la primera versión | Replay, categoría, firma, ECIES y resistencia cuántica |
+| 17 | La aplicación funcionando | Evidencia: capturas + test 38/38 |
+| 18 | Límites estructurales y trabajo futuro | Lo que no se arregla con un parche, y cómo se resolvería |
+| 19 | Qué demuestra BPM | Cuatro conclusiones y referencias |
 
 ---
 
 ## Filmina 1 — Portada
 
 ### 🧠 Idea
-OSA es una historia clínica *zero-knowledge*: el servidor guarda todo, pero no puede leer nada.
+BPM es una historia clínica *zero-knowledge*: el servidor guarda todo, pero no puede leer nada.
 
 ### 🗣️ Discurso sugerido
-> "Buenas. Les voy a presentar OSA, el trabajo final de Criptografía Avanzada. Es una historia clínica digital donde el servidor guarda los documentos, el índice de búsqueda y los permisos de los médicos, pero no puede leer nada de eso. La idea de la charla no es mostrar la aplicación, sino justificar criptográficamente cada decisión: qué problema resuelve Argon2id, por qué HKDF, por qué cifrado híbrido con ECIES, cómo se busca sobre datos cifrados con SSE-2, y para qué hace falta Ed25519."
+> "Buenas. Les voy a presentar BPM, el trabajo final de Criptografía Avanzada. Es una historia clínica digital donde el servidor guarda los documentos, el índice de búsqueda y los permisos de los médicos, pero no puede leer nada de eso. La idea de la charla no es mostrar la aplicación, sino justificar criptográficamente cada decisión: qué problema resuelve Argon2id, por qué HKDF, por qué cifrado híbrido con ECIES, cómo se busca sobre datos cifrados con SSE-2, para qué hace falta Ed25519, y por qué toda la parte asimétrica va duplicada con algoritmos poscuánticos, ML-KEM y ML-DSA."
 
 ### 📚 Lo que tenés que saber
 - *Zero-knowledge* acá **no** es una prueba de conocimiento cero (ZKP), sino el sentido de "arquitectura de conocimiento cero": el proveedor no conoce los datos. Si te lo marcan, aclaralo así.
@@ -70,7 +73,7 @@ Cada requisito exige una familia criptográfica distinta; ninguna primitiva resu
 > El adversario principal es el propio servidor, en el modelo honesto-pero-curioso: ejecuta el protocolo, pero lee todo lo que tiene. También consideramos un volcado completo de la base y el robo de la contraseña de un médico. Fuera de alcance: un navegador comprometido y el análisis de tráfico."
 
 ### 📚 Lo que tenés que saber
-- **Honesto-pero-curioso (semi-honest):** sigue el protocolo y trata de aprender de lo que ve. Contra un servidor **malicioso** (que desvía el protocolo), OSA mantiene la confidencialidad del contenido, pero el servidor podría negar servicio, servir otro JavaScript o no aplicar una revocación (ver filminas 11 y 17). Desde la segunda revisión, tampoco puede alterar un ticket de delegación sin que el médico lo detecte (filmina 10).
+- **Honesto-pero-curioso (semi-honest):** sigue el protocolo y trata de aprender de lo que ve. Contra un servidor **malicioso** (que desvía el protocolo), BPM mantiene la confidencialidad del contenido, pero el servidor podría negar servicio, servir otro JavaScript o no aplicar una revocación (ver filminas 11 y 18). Desde la segunda revisión, tampoco puede alterar un ticket de delegación sin que el médico lo detecte (filmina 10).
 - **Por qué el navegador comprometido queda fuera:** las claves viven en la memoria del navegador; con malware o XSS ahí, cualquier cifrado de extremo a extremo cae. Es el límite estándar del modelo.
 
 ---
@@ -80,7 +83,7 @@ Cada requisito exige una familia criptográfica distinta; ninguna primitiva resu
 ### 📋 Qué muestra
 Tres bloques:
 - **Navegador:** React 18 + TypeScript.
-- **API:** Go 1.22 con `net/http` estándar.
+- **API:** Go 1.27 con `net/http` estándar.
 - **Base de datos:** PostgreSQL 16, todo en Docker Compose.
 
 ### 🧠 Idea
@@ -90,15 +93,17 @@ El cliente hace toda la criptografía de datos clínicos. La criptografía del s
 > "La arquitectura tiene tres piezas. En el navegador corre toda la criptografía de datos:
 > - Argon2id, HKDF y HMAC con la librería `@noble/hashes`;
 > - X25519 y Ed25519 con `@noble/curves`;
+> - ML-KEM-768 y ML-DSA-65, los poscuánticos, con `@noble/post-quantum`;
 > - AES-256-GCM con WebCrypto, la API nativa del navegador.
 >
 > La tokenización de los documentos corre en un Web Worker para no congelar la interfaz.
 >
-> El servidor, en Go, no descifra nada: persiste blobs cifrados, verifica firmas Ed25519 y vencimientos, y aplica control de acceso. Su propia criptografía es de autenticación: Argon2id para el hash de la contraseña, JWT y TOTP. PostgreSQL guarda todo ya cifrado."
+> El servidor, en Go, no descifra nada: persiste blobs cifrados, verifica las firmas (Ed25519 y ML-DSA-65) y los vencimientos, y aplica control de acceso. Su propia criptografía es de autenticación: Argon2id para el hash de la contraseña, JWT y TOTP. PostgreSQL guarda todo ya cifrado."
 
 ### 📚 Lo que tenés que saber
 - **El servidor no implementa X25519.** Solo usa `crypto/ed25519` de la librería estándar para **verificar** la firma del ticket (`delegation_service.go`). Todo ECIES ocurre en los navegadores (paciente y médico).
-- **Por qué `net/http` estándar:** menos dependencias, menos superficie de ataque. El ruteo por método usa el `ServeMux` de Go 1.22 (`"POST /api/v1/…"`).
+- **Poscuántico en el servidor:** Go 1.27 trae `crypto/mlkem` y `crypto/mldsa` en la librería estándar. El servidor usa `crypto/mlkem` sólo para **validar** las claves públicas ML-KEM que recibe y `crypto/mldsa` para **verificar** la firma ML-DSA-65 del ticket; nunca encapsula ni descifra. Por eso hubo que subir el proyecto de Go 1.22 a 1.27.
+- **Por qué `net/http` estándar:** menos dependencias, menos superficie de ataque. El ruteo por método usa el `ServeMux` que existe desde Go 1.22 (`"POST /api/v1/…"`).
 - **Dependencias del servidor:**
   - `golang.org/x/crypto`, por Argon2;
   - `golang-jwt/jwt/v5`;
@@ -132,10 +137,15 @@ Simétrico para el volumen, asimétrico sólo para transportar claves y firmar, 
 - **Argon2id del servidor:** los mismos `t`, `m` y `p`, salt de 16 bytes y formato PHC (`$argon2id$v=19$m=65536,t=3,p=4$salt$hash`). La comparación es en tiempo constante (`subtle.ConstantTimeCompare`).
 - **AES-GCM:** IV de 96 bits **aleatorio** en cada cifrado y tag de 128 bits.
 - **JWT:** HS256 con una clave del servidor de al menos 32 caracteres y TTL de 15 minutos. El verificador **fija** el algoritmo (`WithValidMethods(["HS256"])`), lo que evita el clásico ataque de `alg: none` o de confusión de algoritmo.
+- **ML-KEM-768 y ML-DSA-65 (FIPS 203 y 204, agosto de 2024):**
+  - **Nivel:** los dos son de la categoría de seguridad 3 de NIST, comparable a romper AES-192.
+  - **Tamaños de ML-KEM-768:** clave pública de 1184 bytes y texto cifrado de 1088.
+  - **Tamaños de ML-DSA-65:** clave pública de 1952 bytes y firma de 3309.
+  - **Por qué no el nivel 5 (ML-KEM-1024, ML-DSA-87):** el 3 es el más recomendado para uso general, y es el que usan los navegadores en TLS.
 
 ---
 
-## Filmina 5 — Una contraseña, cinco claves independientes
+## Filmina 5 — Una contraseña, siete claves independientes
 
 ### 📋 Qué muestra
 Contraseña + `kdf_salt` → Argon2id → semilla maestra → HKDF → identidad X25519, firma Ed25519, `K_enc`, `K_idx`, `K_mask`.
@@ -146,15 +156,15 @@ Argon2id hace cara la fuerza bruta, HKDF separa dominios, y nada privado se guar
 ### 🗣️ Discurso sugerido
 > "Todo nace de la contraseña. Argon2id, con 64 MiB de memoria, la convierte en una semilla de 32 bytes. Al ser *memory-hard*, cada intento de adivinar cuesta memoria, lo que encarece los ataques con GPU o ASIC.
 >
-> De esa semilla, HKDF-SHA256 deriva cinco subclaves, cada una con una etiqueta `info` distinta: la identidad X25519 para recibir sobres, la identidad Ed25519 para firmar, `K_enc` para cifrar, `K_idx` para el índice y `K_mask`, que está reservada.
+> De esa semilla, HKDF-SHA256 deriva siete subclaves, cada una con una etiqueta `info` distinta: las identidades X25519 y ML-KEM-768 para recibir sobres, las identidades Ed25519 y ML-DSA-65 para firmar, `K_enc` para cifrar, `K_idx` para el índice y `K_mask`, que está reservada.
 >
 > Las claves privadas se derivan de forma determinística, así que en el servidor sólo quedan las públicas y el salt: en cada login se vuelve a derivar todo.
 >
 > Un detalle importante: la misma contraseña también sirve para autenticarse ante el servidor, pero ahí el servidor la hashea con su propio Argon2id y su propio salt. Son dos derivaciones independientes: robar el hash de autenticación no ayuda a atacar las claves de cifrado."
 
 ### 📚 Lo que tenés que saber
-- **Etiquetas `info` exactas:** `osa/identity-x25519`, `osa/identity-ed25519`, `osa/k-enc`, `osa/k-idx`, `osa/k-mask` (`client/src/crypto/keyDerivation.ts`). El salt de HKDF no se pasa (`undefined`), así que por RFC 5869 se usa un salt de ceros. Es correcto porque la entrada (la semilla de Argon2id) ya es uniforme.
-- **Pares de claves desde la semilla:** `x25519.keygen(seed)` y `ed25519.keygen(seed)`. En X25519 la seed se "clampea" como escalar; en Ed25519 la seed se hashea con SHA-512 para obtener el escalar y el prefijo de nonce.
+- **Etiquetas `info` exactas:** `osa/identity-x25519`, `osa/identity-ed25519`, `osa/identity-mlkem768` (64 bytes), `osa/identity-mldsa65` (32 bytes), `osa/k-enc`, `osa/k-idx`, `osa/k-mask` (`client/src/crypto/keyDerivation.ts`). El salt de HKDF no se pasa (`undefined`), así que por RFC 5869 se usa un salt de ceros. Es correcto porque la entrada (la semilla de Argon2id) ya es uniforme.
+- **Pares de claves desde la semilla:** `x25519.keygen(seed)` y `ed25519.keygen(seed)`. En X25519 la seed se "clampea" como escalar; en Ed25519 la seed se hashea con SHA-512 para obtener el escalar y el prefijo de nonce. Para lo poscuántico, FIPS 203 y FIPS 204 definen la generación de claves como una función determinística de una semilla: `ml_kem768.keygen(seed64)` usa los 64 bytes como `d ‖ z`, y `ml_dsa65.keygen(seed32)` usa los 32 bytes como `ξ`. Por eso tampoco hay que guardar las claves privadas poscuánticas.
 - **`kdf_salt`:**
   - lo genera el cliente al registrarse;
   - es metadato público;
@@ -199,40 +209,42 @@ El contenido nunca se cifra con una clave de largo plazo: una clave por document
 
 ---
 
-## Filmina 7 — ECIES sobre X25519: el KEM/DEM de OSA
+## Filmina 7 — ECIES híbrido: X25519 + ML-KEM-768
 
 ### 📋 Qué muestra
-Cuatro pasos: par efímero, ECDH, HKDF y AES-GCM. Debajo, el formato `E(32) ‖ IV(12) ‖ ciphertext ‖ tag(16)` y los dos usos (`document-key`, `delegation-keys`).
+- **Cuatro pasos:** ECDH X25519, encapsulado ML-KEM-768, combinación con HKDF y AES-GCM.
+- **Formato del sobre v3:** `03 ‖ E(32) ‖ ct ML-KEM(1088) ‖ IV(12) ‖ ciphertext ‖ tag(16)`.
+- **Usos:** `document-key` y `delegation-keys`.
 
 ### 🧠 Idea
-La clave pública sólo encapsula una clave simétrica; el dato lo cifra AES-GCM.
+La clave del sobre sale de dos secretos independientes, uno clásico y uno poscuántico: hay que romper los dos para abrirlo. El dato lo sigue cifrando AES-GCM.
 
 ### 🗣️ Discurso sugerido
-> "ECIES es el patrón KEM/DEM aplicado a curvas elípticas, en cuatro pasos:
-> 1. Para cada sobre se genera un par efímero.
-> 2. Con la clave privada efímera y la clave pública del destinatario se hace un acuerdo Diffie-Hellman sobre Curve25519, que da un secreto compartido `S`.
-> 3. HKDF convierte `S` en una clave AES. Como salt usa las dos claves públicas, la efímera y la del destinatario, así que la clave queda ligada a este sobre concreto; el `info` separa los sobres de documento de los de delegación.
-> 4. AES-GCM cifra el dato.
+> "ECIES es el patrón KEM/DEM: una parte asimétrica encapsula una clave simétrica, y la clave simétrica cifra el dato. En BPM la parte asimétrica es doble:
+> 1. Un acuerdo Diffie-Hellman con X25519, usando un par efímero nuevo en cada sobre, que da un primer secreto, S1.
+> 2. Un encapsulado con ML-KEM-768, el estándar poscuántico de NIST, para la clave pública ML-KEM del destinatario: produce un texto cifrado de 1088 bytes y un segundo secreto, S2.
+> 3. HKDF combina los dos secretos, concatenados, y usa como salt la clave efímera, la clave pública del destinatario y el texto cifrado de ML-KEM. Así la clave queda ligada a este sobre concreto.
+> 4. AES-GCM cifra el dato con esa clave.
 >
-> La clave pública efímera viaja delante del sobre, así que el destinatario, con su clave privada, recalcula `S` y abre el sobre sin necesitar más contexto. Como el par efímero es nuevo cada vez, dos sobres para la misma persona nunca comparten clave.
->
-> Usamos `@noble/curves` porque WebCrypto no tiene soporte parejo de X25519 entre navegadores. AES-GCM sí va por WebCrypto nativo."
+> El resultado es que el sobre es seguro mientras resista cualquiera de los dos: si mañana aparece una computadora cuántica, protege ML-KEM; si a ML-KEM, que es un estándar nuevo, se le encuentra una falla, protege X25519. Es el mismo combinador que usan hoy los navegadores en TLS."
 
 ### 📚 Lo que tenés que saber
 - **Código:** `eciesEncrypt` y `eciesDecrypt` en `client/src/crypto/keyExchange.ts`.
-  - **Derivación v2:** `k = HKDF-SHA256(S, salt = E ‖ PK_dest, info = "osa/ecies-v2/<uso>")`, con `<uso>` igual a `document-key` o `delegation-keys`.
-- **ECIES = KEM + DEM:** es la composición de un KEM (los pasos 1 a 3) con un DEM (el paso 4). La seguridad IND-CCA2 del conjunto sale de la hipótesis Gap-DH sobre la curva + KDF modelado como oráculo aleatorio + DEM seguro (AES-GCM es AEAD).
-- **Por qué `E ‖ PK_dest` en el KDF (adenda 24):** lo recomiendan SEC 1 e ISO/IEC 18033-2. La versión anterior derivaba sólo de `S` y del `info`.
-  - **Qué gana:** la clave queda ligada al encoding concreto del sobre, lo que da robustez frente a la maleabilidad de `E`.
-  - **Por qué antes no era grave:** con X25519, `S` ya depende de `E`, y GCM autentica el ciphertext. Era endurecimiento, no un agujero.
-- **Compatibilidad hacia atrás:** `eciesDecrypt` prueba primero v2 y, si el tag GCM no verifica, la derivación v1. Así se siguen abriendo los documentos subidos antes del cambio; la próxima rotación los re-envuelve con v2.
-  - **Por qué no debilita nada:** el tag rechaza la clave equivocada, y no hay autenticación de emisor que "degradar" (cualquiera puede cifrar para una PK).
-  - **Verificado:** se abrieron documentos de antes del cambio con el código nuevo.
-- **Puntos de orden bajo:** si alguien manda una `E` de orden bajo, el secreto sería todo ceros. La librería noble rechaza ese caso y lanza un error. No lo afirmes como propiedad de OSA si no estás seguro; decí que el cálculo lo hace una librería auditada.
-- **Tiempo constante:** @noble/curves está escrita para no filtrar el escalar por tiempos (ladder de Montgomery para X25519). En JavaScript la garantía es "lo mejor posible", no absoluta.
+  - **Derivación v3:** `k = HKDF-SHA256(S1 ‖ S2, salt = E ‖ PK_x25519 ‖ ct_mlkem, info = "osa/ecies-v3/<uso>")`.
+- **Combinador:**
+  - **Por qué es seguro:** concatenar los secretos y pasarlos por un KDF es el combinador clásico de KEM híbridos (por ejemplo X-Wing, o `X25519MLKEM768` en TLS 1.3). Si cualquiera de los dos secretos es indistinguible de aleatorio para el atacante, la clave derivada también lo es.
+  - **Por qué entra `ct_mlkem` en el salt:** liga la clave a ese texto cifrado concreto. ML-KEM ya liga su secreto al texto cifrado y a la clave pública (transformación de Fujisaki-Okamoto), así que es una precaución extra.
+- **ML-KEM en dos líneas:** es un KEM basado en el problema *Module Learning With Errors* (MLWE), sobre retículos. No se conoce un algoritmo cuántico eficiente para MLWE; por eso NIST lo eligió (era CRYSTALS-Kyber).
+- **Rechazo implícito:** si alguien manda un texto cifrado de ML-KEM inválido, `decapsulate` no falla, sino que devuelve un secreto pseudoaleatorio (*implicit rejection*, parte de FIPS 203). En BPM eso termina en que el tag de AES-GCM no verifica y el sobre no se abre.
+- **Compatibilidad:**
+  - **Si el destinatario no tiene clave ML-KEM:** son cuentas anteriores a la migración que todavía no volvieron a iniciar sesión. Para ellas el sobre se arma como v2 (solo X25519).
+  - **Al descifrar:** si el sobre empieza con `0x03` y el usuario tiene clave ML-KEM, se prueba v3; si no, v2 y después v1. Por eso los documentos viejos se siguen abriendo (verificado con documentos reales de la base).
+  - **Cuentas viejas:** en el próximo login el cliente registra sus claves poscuánticas, y la rotación de clave pasa todos los sobres a v3.
 - **Tamaños:**
-  - sobre de `K_doc`: 32 + 12 + 32 + 16 = **92 bytes**;
-  - sobre de delegación: 32 + 12 + 64 + 16 = **124 bytes**.
+  - sobre de `K_doc`: 1 + 32 + 1088 + 12 + 32 + 16 = **1181 bytes** (antes 92);
+  - sobre de delegación: **1213 bytes** (antes 124).
+  - Para una historia clínica, que tiene pocas claves por documento, es irrelevante.
+- **Por qué `@noble/post-quantum` (0.7.1):** es del mismo autor que `@noble/curves` y `@noble/hashes`, que ya usaba BPM, sin dependencias nuevas. WebCrypto todavía no expone ML-KEM en todos los navegadores. Se eligió una versión con más de dos semanas de publicada, por precaución de cadena de suministro.
 
 ---
 
@@ -263,7 +275,7 @@ La búsqueda es simétrica: el servidor sólo compara etiquetas opacas y devuelv
 ### 📚 Lo que tenés que saber
 - **"Estilo SSE-2", con precisión:**
   - **El SSE-2 original:** el de Curtmola, Garay, Kamara y Ostrovsky (2006) guarda una entrada por cada par (palabra, i-ésima ocurrencia), con etiqueta `F(K, w‖i)`, y rellena el índice para ocultar cuántos documentos tiene cada palabra. Es la construcción con seguridad **adaptativa** (IND-CKA2).
-  - **Lo que hace OSA:** una etiqueta PRF por palabra (el `‖ 0x01` evoca ese contador, pero acá se usa como separador de dominio) y **una** posting list cifrada por etiqueta, **sin** padding del índice.
+  - **Lo que hace BPM:** una etiqueta PRF por palabra (el `‖ 0x01` evoca ese contador, pero acá se usa como separador de dominio) y **una** posting list cifrada por etiqueta, **sin** padding del índice.
   - **Cómo decirlo:** "inspirado en SSE-2", no "SSE-2 exacto". Si te lo marcan, es la respuesta correcta.
 - **Consecuencia de no rellenar:** el largo del ciphertext de cada posting list revela aproximadamente cuántos documentos tiene esa palabra (un JSON de UUIDs: unos 39 bytes por ID). Es fuga de frecuencia, y es una buena respuesta si te preguntan qué filtra un volcado de la base.
 - **Normalización:** NFD, sin diacríticos, minúsculas, sólo `[a-z0-9]+` y tokens de 2 o más caracteres (`tokenize` en `sseCore.ts`). Coincidencia exacta: no hay búsqueda por prefijo ni difusa.
@@ -300,17 +312,17 @@ Todo esquema SSE práctico filtra algo; lo profesional es acotarlo y documentarl
 
 ### 📚 Lo que tenés que saber
 - **Terminología de leakage (Curtmola et al.):** *search pattern* (qué consultas se repiten) y *access pattern* (qué resultados devuelve cada consulta).
-- **Forward privacy:** que una actualización no revele si toca palabras buscadas antes. La definió formalmente Stefanov et al. en 2014; la construcción práctica conocida es **Σοφος** (Sophos, Bost, CCS 2016). **Backward privacy:** que una búsqueda no revele documentos ya borrados. OSA no tiene ninguna de las dos.
+- **Forward privacy:** que una actualización no revele si toca palabras buscadas antes. La definió formalmente Stefanov et al. en 2014; la construcción práctica conocida es **Σοφος** (Sophos, Bost, CCS 2016). **Backward privacy:** que una búsqueda no revele documentos ya borrados. BPM no tiene ninguna de las dos.
 - **Ataques de abuso de fuga:**
   - Islam, Kuzu y Kantarcioglu (NDSS 2012) recuperan consultas a partir del patrón de acceso + conocimiento auxiliar;
   - Cash, Grubbs, Perry y Ristenpart (CCS 2015) hacen ataques prácticos con fuga de conteo;
   - Zhang, Katz y Papamanthou (2016) hacen inyección de archivos.
-- **Inyección de archivos en OSA:** un médico puede subir documentos al paciente (es una funcionalidad). Con una delegación activa los indexa, y podría plantar palabras para correlacionarlas después. Es un riesgo conocido de SSE dinámico.
+- **Inyección de archivos en BPM:** un médico puede subir documentos al paciente (es una funcionalidad). Con una delegación activa los indexa, y podría plantar palabras para correlacionarlas después. Es un riesgo conocido de SSE dinámico.
 - **IP truncada:** IPv4 con el último octeto en cero; IPv6 conserva sólo el prefijo /48. Configurable con `AUDIT_IP_TRUNCATE`, que por defecto está activo.
 
 ---
 
-## Filmina 10 — El ticket firmado con Ed25519
+## Filmina 10 — El ticket con firma híbrida
 
 ### 📋 Qué muestra
 Tres columnas: lo que hace el paciente (fórmulas), lo que valida el servidor y lo que hace el médico.
@@ -319,21 +331,21 @@ Tres columnas: lo que hace el paciente (fórmulas), lo que valida el servidor y 
 ECIES garantiza que sólo el médico abra las claves; Ed25519 garantiza quién autorizó qué, con qué alcance y hasta cuándo.
 
 ### 🗣️ Discurso sugerido
-> "Para delegar, el paciente concatena `K_idx` y `K_enc`, 64 bytes, y los cifra con ECIES para la clave pública del médico. Después arma un mensaje canónico que empieza con un prefijo de dominio, `osa-delegation-v1`, y un nonce aleatorio de 16 bytes, y sigue con todo lo demás: paciente, médico, alcance, etiqueta de alcance, el nombre de la categoría cifrado, desde, hasta y el sobre. Lo firma con Ed25519.
+> "Para delegar, el paciente concatena `K_idx` y `K_enc`, 64 bytes, y los cifra con ECIES para la clave pública del médico. Después arma un mensaje canónico que empieza con un prefijo de dominio, `osa-delegation-v2`, y un nonce aleatorio de 16 bytes, y sigue con todo lo demás: paciente, médico, alcance, etiqueta de alcance, el nombre de la categoría cifrado, desde, hasta y el sobre. Lo firma dos veces, sobre el mismo mensaje: con Ed25519 y con ML-DSA-65, la firma poscuántica de NIST.
 >
 > El servidor:
-> - verifica la firma con la clave pública de firma del paciente;
+> - verifica las dos firmas con las claves públicas del paciente; si falla cualquiera, rechaza el ticket;
 > - controla que la ventana sea de 120 minutos como máximo (lo valida el servicio y además un CHECK en la base);
 > - controla que el inicio esté a menos de dos minutos de su reloj;
 > - rechaza con un 409 cualquier nonce que ya haya visto, así que el mismo ticket no se puede registrar dos veces;
 > - guarda el sobre, que no puede abrir.
 >
-> El médico sólo puede obtener ese sobre si tiene el segundo factor activo; si no, recibe un 428. Antes de usar nada, **verifica él mismo la firma del paciente**: no le alcanza con que el servidor diga que la validó. Recién después abre el sobre con su clave privada, en memoria. Cada búsqueda y cada descarga vuelven a validar vencimiento, revocación y titularidad: nada se cachea.
+> El médico sólo puede obtener ese sobre si tiene el segundo factor activo; si no, recibe un 428. Antes de usar nada, **verifica él mismo las dos firmas del paciente**: no le alcanza con que el servidor diga que las validó. Recién después abre el sobre con sus claves privadas X25519 y ML-KEM, en memoria. Cada búsqueda y cada descarga vuelven a validar vencimiento, revocación y titularidad: nada se cachea.
 >
-> Como todo va firmado y el médico lo re-verifica, un servidor comprometido no puede alterar el alcance, el plazo ni el sobre sin que se note."
+> Como todo va firmado dos veces y el médico lo re-verifica, un servidor comprometido no puede alterar el alcance, el plazo ni el sobre sin que se note, ni siquiera con una computadora cuántica: para falsificar el ticket tendría que romper Ed25519 y también ML-DSA."
 
 ### 📚 Lo que tenés que saber
-- **Mensaje canónico exacto (formato v1, adenda 21):** `osa-delegation-v1|nonceHex|patientId|doctorId|scope|scopeLabelHex|base64(scopeNameEnc)|validFrom|validUntil|base64(c)`.
+- **Mensaje canónico exacto (formato v2, adenda 21 y 26):** `osa-delegation-v2|nonceHex|patientId|doctorId|scope|scopeLabelHex|base64(scopeNameEnc)|validFrom|validUntil|base64(c)`.
   - Las fechas van en RFC 3339, en UTC y sin milisegundos.
   - `scope` vale `all` o `restricted`. Con `all`, la etiqueta y el nombre cifrado van vacíos.
   - **Detalle de interoperabilidad:** debe coincidir byte a byte entre TypeScript (`canonicalSigningMessage`) y Go (`CanonicalSigningMessage`). Por eso las fechas se formatean sin milisegundos: Go usa `time.RFC3339`.
@@ -342,7 +354,12 @@ ECIES garantiza que sólo el médico abra las claves; Ed25519 garantiza quién a
   - firmas de 64 bytes y verificación rápida.
 - **Por qué dos pares (X25519 y Ed25519) y no uno:** usar el mismo material para cifrar y firmar es mala práctica (separación de usos). Además, la conversión entre las formas Montgomery y Edwards existe, pero mezclar roles complica el análisis de seguridad. Acá salen de semillas HKDF distintas.
 - **Ventana de ±2 minutos + nonce:** la ventana impide reutilizar un ticket firmado viejo. El nonce único (índice `UNIQUE` sobre `ticket_nonce`) impide registrar el mismo ticket dos veces **dentro** de la ventana: el reenvío recibe `409 Conflict`.
-- **Prefijo de dominio:** `osa-delegation-v1` separa estas firmas de cualquier otro uso futuro de la clave Ed25519 del paciente, porque un mensaje firmado acá no puede reinterpretarse como otro tipo de mensaje. Además versiona el formato.
+- **Prefijo de dominio:** `osa-delegation-v2` (era `v1` antes de la firma híbrida) separa estas firmas de cualquier otro uso futuro de la clave Ed25519 del paciente, porque un mensaje firmado acá no puede reinterpretarse como otro tipo de mensaje. Además versiona el formato.
+- **Firma híbrida (adenda 26):** las dos firmas van sobre exactamente el mismo mensaje y se exigen las dos.
+  - **Tamaño:** ML-DSA-65 se basa en retículos (MLWE y MSIS; era CRYSTALS-Dilithium), con firma de 3309 bytes.
+  - **Cómo se firma:** en el navegador, con `ml_dsa65.sign`, en modo *hedged* (aleatorizado), que es el predeterminado.
+  - **Cómo verifica el servidor:** con `crypto/mldsa` de la librería estándar de Go. Se comprobó la interoperabilidad: una firma hecha en el navegador verifica en Go, y una alterada no.
+  - **Detalle técnico:** se usa ML-DSA "puro" con contexto vacío (FIPS 204 admite un *context string*). La separación de dominio ya la da el prefijo del mensaje.
 - **Verificación por el médico (adenda 23):** `GET /delegations/active` devuelve todos los campos firmados y la firma. `verifyDelegationTicket` reconstruye el mensaje y lo verifica con la PK_sig del paciente (que llega con `GET /users/by-code`). Si no verifica, no se usan las claves.
   - **Qué evita:** cualquiera puede cifrar para la PK del médico, así que sin esta verificación un servidor malicioso podía entregarle un sobre fabricado por él (con un historial falso) o mostrarle otro alcance u otro plazo. El test cubre ese caso: un vencimiento alterado no verifica.
   - **Límite que conviene admitir:** la PK_sig del paciente también la entrega el servidor (*trust on first use*). Cerrarlo del todo requiere comparar huellas de clave fuera de banda, por ejemplo con un QR en el consultorio.
@@ -410,7 +427,52 @@ Rotar es re-envolver claves, no re-cifrar datos, y es todo o nada.
 
 ---
 
-## Filmina 13 — Defensa en profundidad
+## Filmina 13 — Qué rompe una computadora cuántica
+
+### 📋 Qué muestra
+- **Tabla:** qué componentes de BPM resisten un ataque cuántico (todo lo simétrico) y cuáles no (lo asimétrico), con qué se reforzó cada uno.
+- **Recuadro "Guardar hoy, descifrar mañana".**
+- **Recuadro "Por qué híbrido".**
+- **El costo en bytes.**
+
+### 🧠 Idea
+Lo simétrico ya resistía; lo asimétrico no. Y lo urgente son los sobres, porque el servidor los guarda para siempre.
+
+### 🗣️ Discurso sugerido
+> "Una pregunta obligada hoy: ¿qué pasa con todo esto frente a una computadora cuántica?
+>
+> Hay dos algoritmos cuánticos que importan:
+> - **Grover** acelera la búsqueda por fuerza bruta, pero sólo cuadráticamente. A AES-256, a HMAC-SHA256 o a Argon2id les baja la seguridad efectiva de 256 a unos 128 bits, que sigue siendo inalcanzable. Por eso toda la parte simétrica de BPM, incluido el índice de búsqueda cifrada, ya resistía.
+> - **Shor** es otra cosa: resuelve en tiempo polinomial la factorización y el logaritmo discreto. Rompe RSA y también las curvas elípticas, o sea X25519 y Ed25519. Eso era lo vulnerable.
+>
+> Y no es un problema del futuro. El servidor guarda los sobres de clave para siempre: alguien que robe hoy la base puede guardarla y descifrarla el día que exista la computadora cuántica. Se llama 'guardar hoy, descifrar mañana', y es la razón por la que los sobres son lo urgente. Las firmas son menos urgentes: falsificar un permiso exige tener la computadora cuántica en ese momento, y los permisos duran dos horas como máximo.
+>
+> La solución no fue reemplazar, sino combinar. X25519 más ML-KEM-768 en los sobres, Ed25519 más ML-DSA-65 en las firmas: los dos algoritmos poscuánticos que NIST estandarizó en 2024. Seguimos protegidos mientras resista cualquiera de los dos, que es lo que recomiendan NIST y las agencias europeas durante la transición, y lo mismo que ya hacen los navegadores en TLS. El costo son unos kilobytes más por sobre y por firma."
+
+### 📚 Lo que tenés que saber
+- **Por qué Grover no preocupa:**
+  - **Qué hace:** da una aceleración cuadrática, de 2^n a 2^(n/2) operaciones. Con claves de 256 bits quedan ~2^128.
+  - **Por qué en la práctica es todavía más débil:** Grover no se paraleliza bien y cada paso es una operación cuántica cara. NIST considera AES-128 aceptable, y AES-256 holgado.
+- **Por qué Shor sí:**
+  - **Qué hace:** resuelve el problema del subgrupo oculto en grupos abelianos, que incluye factorizar y el logaritmo discreto, también en curvas elípticas.
+  - **Curvas vs RSA:** las curvas no son "más seguras" contra Shor que RSA; de hecho, con las estimaciones actuales hacen falta menos qubits para romper ECC-256 que RSA-2048.
+- **Por qué híbrido y no solo poscuántico:**
+  - **Madurez:** ML-KEM y ML-DSA tienen mucho menos tiempo de análisis público que las curvas elípticas.
+  - **Antecedente:** SIKE, otro candidato poscuántico, se rompió en 2022 con una computadora común.
+  - **Lo que gana el híbrido:** que una falla en un algoritmo nuevo no deje expuesto el sistema.
+  - **Quién lo recomienda:** BSI (Alemania) lo recomienda y ANSSI (Francia) lo exige durante la transición; NIST lo admite.
+- **Por qué nivel 3 (768/65):** es el equilibrio recomendado entre seguridad y tamaño, y el mismo nivel que `X25519MLKEM768` en los navegadores (Chrome y Firefox ya lo negocian por defecto).
+- **Qué no cambió:**
+  - **Transporte:** la confidencialidad en tránsito depende de TLS, y eso lo resuelven el navegador y el servidor web.
+  - **Lo simétrico:** JWT HS256, TOTP y el hash de autenticación son simétricos y no se tocaron.
+- **Migración (adenda 26):**
+  - **Base de datos:** columnas nuevas `users.kem_public_key`, `users.pq_signing_public_key` y `access_delegations.patient_pq_signature`.
+  - **Cuentas viejas:** registran sus claves poscuánticas en el próximo login (`POST /api/v1/users/me/pq-keys`, que solo se acepta una vez).
+  - **Delegaciones vigentes:** se revocan, porque tenían una sola firma.
+
+---
+
+## Filmina 14 — Defensa en profundidad
 
 ### 📋 Qué muestra
 Ocho controles: bloqueo por intentos, 428, JWT de 15 min, auto-bloqueo de 10 min, tope de 120 min, código público de 40 bits, auditoría append-only y cabeceras HTTP.
@@ -434,7 +496,7 @@ La criptografía de datos no protege contra el robo de credenciales ni contra el
   - **asimetría:** es el único secreto que el **servidor** sí puede descifrar, porque lo necesita para validar el código.
 - **Auto-bloqueo:** 10 minutos sin `mousemove`, `keydown` ni `visibilitychange`. Al dispararse, se hace zero-fill de todos los `Uint8Array` de claves (`CryptoSessionContext.tsx`).
 - **Código público:**
-  - formato `OSA-XXXX-XXXX` en Base32 Crockford (sin I, L, O ni U);
+  - formato `BPM-XXXX-XXXX` en Base32 Crockford (sin I, L, O ni U); las cuentas anteriores al cambio de nombre conservan su `OSA-XXXX-XXXX`, que sigue siendo válido;
   - **entropía:** 8 caracteres × 5 bits = **40 bits**; como 256 es múltiplo de 32, el `byte % 32` no tiene sesgo de módulo;
   - **la adenda dice "~60 bits" y está mal** (ver la sección de diferencias);
   - **protección contra fuerza bruta:** el endpoint `GET /users/by-code/{code}` exige estar autenticado, devuelve sólo ID, rol y claves públicas (nunca el email), y 2^40 combinaciones no se recorren sin que se note.
@@ -451,7 +513,7 @@ La criptografía de datos no protege contra el robo de credenciales ni contra el
 
 ---
 
-## Filmina 14 — Lo que sólo apareció al implementarlo
+## Filmina 15 — Lo que sólo apareció al implementarlo
 
 ### 📋 Qué muestra
 Tabla con seis hallazgos de la adenda (#10, #14, #16, #18, #19 y #20), su impacto y su corrección.
@@ -484,7 +546,7 @@ Un diseño criptográfico correcto en papel puede romperse en la integración; h
 
 ---
 
-## Filmina 15 — Endurecimiento posterior a la primera versión
+## Filmina 16 — Endurecimiento posterior a la primera versión
 
 ### 📋 Qué muestra
 Tabla con los puntos #21 a #24 de la adenda: hallazgo, riesgo y corrección. Abajo, que están cubiertos por el test (32/32).
@@ -493,17 +555,19 @@ Tabla con los puntos #21 a #24 de la adenda: hallazgo, riesgo y corrección. Aba
 Una segunda revisión criptográfica sobre la versión que ya funcionaba encontró debilidades más finas. Ninguna exponía contenido, pero cada una ampliaba lo que podía hacer un servidor comprometido.
 
 ### 🗣️ Discurso sugerido
-> "Con la aplicación funcionando hicimos una segunda revisión criptográfica y aparecieron cuatro puntos más:
-> - **#21:** el ticket firmado no tenía prefijo de dominio ni identificador único, así que dentro de la ventana de dos minutos se podía registrar dos veces. Ahora lleva `osa-delegation-v1` y un nonce firmado; un reenvío recibe 409.
+> "Con la aplicación funcionando hicimos una segunda revisión criptográfica: aparecieron cuatro puntos más, y además sumamos la resistencia cuántica:
+> - **#21:** el ticket firmado no tenía prefijo de dominio ni identificador único, así que dentro de la ventana de dos minutos se podía registrar dos veces. Ahora lleva un prefijo de dominio y un nonce firmado; un reenvío recibe 409.
 > - **#22:** el nombre de la categoría del alcance quedaba en claro en la base, justo el tipo de metadato clínico que habíamos sacado del tipo de documento. Ahora el servidor sólo ve 'restricted' y el nombre cifrado.
 > - **#23:** el médico confiaba en que el servidor había verificado la firma. Ahora la verifica él, antes de usar las claves.
 > - **#24:** ECIES derivaba la clave sólo del secreto compartido; ahora también de las dos claves públicas, como recomiendan los estándares, sin dejar de abrir los sobres viejos.
 >
-> Los cuatro están cubiertos por verificaciones nuevas del test de integración."
+> - **#26:** toda la parte asimétrica era vulnerable a una computadora cuántica. Ahora es híbrida: X25519 con ML-KEM-768 en los sobres, y Ed25519 con ML-DSA-65 en la firma.
+>
+> Todos están cubiertos por verificaciones nuevas del test de integración."
 
 ### 📚 Lo que tenés que saber
 - **Por qué esta filmina suma:** muestra un proceso de revisión iterativo. El jurado suele valorar que se encontraron y corrigieron debilidades propias, con evidencia (test) y documentación (adenda 21 a 25).
-- **Verificaciones nuevas del test (de 26 a 32):**
+- **Verificaciones nuevas del test.** De 26 a 32 por los puntos 21 a 24, y de 32 a 38 por el 26: registro sin claves poscuánticas rechazado, sobre híbrido de 1181 bytes, firma ML-DSA alterada rechazada, verificación de las dos firmas por el médico, ticket inválido con solo la Ed25519 correcta, y claves poscuánticas expuestas por `by-code`. Las de los puntos 21 a 24 son:
   1. El servidor guarda sólo `restricted` y nunca el nombre en claro.
   2. Reenviar el mismo ticket → 409.
   3. Mandar una categoría en claro como `scope` → 400.
@@ -524,13 +588,13 @@ Una segunda revisión criptográfica sobre la versión que ya funcionaba encontr
 
 ---
 
-## Filmina 16 — La aplicación funcionando
+## Filmina 17 — La aplicación funcionando
 
 ### 📋 Qué muestra
 Dos capturas: la búsqueda del paciente con señuelos y el portal del médico después de consumir una delegación, con la firma verificada. Debajo, la verificación (test 32/32 y recorrido automatizado).
 
 ### 🗣️ Discurso sugerido
-> "A la izquierda, el paciente busca 'glucosa': el navegador manda sólo trapdoors, con señuelos, y el resultado se descifra localmente. A la derecha, el médico, después de activar el segundo factor, consume la delegación: verifica la firma del paciente, ve cuánto le queda, y las claves viven en memoria hasta el vencimiento. Todo el flujo está cubierto por un test de integración de 32 pasos contra la API y la base reales, y por un recorrido automatizado de ambos roles en Chrome."
+> "A la izquierda, el paciente busca 'glucosa': el navegador manda sólo trapdoors, con señuelos, y el resultado se descifra localmente. A la derecha, el médico, después de activar el segundo factor, consume la delegación: verifica las dos firmas del paciente, la clásica y la poscuántica, ve cuánto le queda, y las claves viven en memoria hasta el vencimiento. Todo el flujo está cubierto por un test de integración de 38 pasos contra la API y la base reales, y por un recorrido automatizado de ambos roles en Chrome."
 
 ### 📚 Lo que tenés que saber
 - **El test:** `client/integration-test/run.ts` se corre con `npx tsx integration-test/run.ts` sobre los servicios levantados. Usa **el mismo código criptográfico** del cliente, no una versión simplificada.
@@ -541,7 +605,7 @@ Dos capturas: la búsqueda del paciente con señuelos y el portal del médico de
 
 ---
 
-## Filmina 17 — Límites estructurales y trabajo futuro
+## Filmina 18 — Límites estructurales y trabajo futuro
 
 ### 📋 Qué muestra
 - **Izquierda:** los cuatro límites estructurales, cada uno con el cambio de esquema que lo resolvería.
@@ -572,18 +636,18 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
     - builds reproducibles con hash publicado.
 - **OPAQUE (RFC 9807):** PAKE asimétrico ("aumentado").
   - **Qué guarda el servidor:** un registro derivado con una OPRF, nunca la contraseña ni un hash que permita atacarla offline.
-  - **Qué gana OSA:** la OPRF da además una clave de exportación que podría reemplazar la derivación actual con Argon2id. El servidor no vería la contraseña ni siquiera en el login.
+  - **Qué gana BPM:** la OPRF da además una clave de exportación que podría reemplazar la derivación actual con Argon2id. El servidor no vería la contraseña ni siquiera en el login.
 - **Proxy re-encryption:** permite que el servidor transforme ciphertexts cifrados para el paciente en ciphertexts para el médico sin poder leerlos. Revocar sería dejar de transformar, sin haber entregado nunca `K_enc`. Es más pesado que el modelo actual.
 - **Break-glass:** acceso de emergencia (paciente inconsciente). Sin clave del paciente no hay forma de descifrar; requeriría *escrow* con secreto compartido (Shamir) entre instituciones, con doble autorización y auditoría.
 
 ---
 
-## Filmina 18 — Qué demuestra OSA
+## Filmina 19 — Qué demuestra BPM
 
 ### 🗣️ Discurso sugerido
 > "Cierro con cuatro ideas:
 > 1. Zero-knowledge de verdad exige que toda la criptografía de datos ocurra en el cliente: el servidor sólo hace búsquedas ciegas y control de acceso.
-> 2. El modelo híbrido es lo que resuelve los requisitos difíciles: lo asimétrico, X25519 y Ed25519, sólo transporta claves y firma; lo simétrico, AES-GCM y HMAC, hace el volumen y la búsqueda.
+> 2. El modelo híbrido es lo que resuelve los requisitos difíciles, incluida la amenaza cuántica: lo asimétrico, X25519 con ML-KEM y Ed25519 con ML-DSA, sólo transporta claves y firma; lo simétrico, AES-GCM y HMAC, hace el volumen y la búsqueda.
 > 3. Cada primitiva tiene un rol acotado, con dominios separados: el `info` de HKDF, los prefijos `0x01` y `0x02`, las etiquetas de ECIES y el prefijo del ticket.
 > 4. La seguridad se valida ejecutando y revisando: diez fallas aparecieron al implementar, probar de punta a punta y revisar la versión funcionando.
 >
@@ -595,6 +659,8 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 - Bernstein, Duif, Lange, Schwabe, Yang — *High-speed high-security signatures* (Ed25519), CHES 2011 / RFC 8032.
 - RFC 7748 (X25519) · RFC 9106 (Argon2) · RFC 5869 (HKDF) · RFC 2104 (HMAC) · NIST SP 800-38D (GCM) · RFC 6238 (TOTP) · RFC 9807 (OPAQUE).
 - SEC 1 v2 (SECG) e ISO/IEC 18033-2 — ECIES.
+- NIST FIPS 203 — *Module-Lattice-Based Key-Encapsulation Mechanism Standard* (ML-KEM), 2024 · NIST FIPS 204 — *Module-Lattice-Based Digital Signature Standard* (ML-DSA), 2024.
+- Shor — *Algorithms for quantum computation: discrete logarithms and factoring*, FOCS 1994 · Grover — *A fast quantum mechanical algorithm for database search*, STOC 1996.
 - Bost — *Σοφος: Forward Secure Searchable Encryption*, CCS 2016.
 - Islam, Kuzu, Kantarcioglu — *Access Pattern disclosure on Searchable Encryption*, NDSS 2012 · Cash, Grubbs, Perry, Ristenpart — *Leakage-Abuse Attacks Against Searchable Encryption*, CCS 2015.
 
@@ -607,7 +673,9 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 | Argon2id cliente | t=3, m=64 MiB, p=4, salida 32 B, salt 32 B | `client/src/crypto/keyDerivation.ts` |
 | Argon2id servidor | t=3, m=64 MiB, p=4, salt 16 B, formato PHC | `server/internal/crypto/password.go` |
 | HKDF info | `osa/identity-x25519`, `osa/identity-ed25519`, `osa/k-enc`, `osa/k-idx`, `osa/k-mask` | `keyDerivation.ts` |
-| ECIES v2 | `k = HKDF(S, salt = E ‖ PK_dest, info = osa/ecies-v2/<uso>)`; abre también sobres v1 | `keyExchange.ts`; adenda 24 |
+| ECIES v3 (híbrido) | `03 ‖ E ‖ ct_mlkem(1088) ‖ AES-GCM`; `k = HKDF(S1‖S2, salt = E‖PK‖ct, info = osa/ecies-v3/<uso>)`; abre también v2 y v1 | `keyExchange.ts`; adenda 24 y 26 |
+| ML-KEM-768 | FIPS 203; PK 1184 B, ct 1088 B; semilla HKDF de 64 B | `keyDerivation.ts`, `@noble/post-quantum` 0.7.1 |
+| ML-DSA-65 | FIPS 204; PK 1952 B, firma 3309 B; semilla HKDF de 32 B; el servidor verifica con `crypto/mldsa` (Go 1.27) | `keyDerivation.ts`, `postquantum.go` |
 | Formato ECIES | `E(32) ‖ IV(12) ‖ ct ‖ tag(16)` | `keyExchange.ts` |
 | Trapdoor | `HMAC-SHA256(K_idx, w ‖ 0x01)` | `sseCore.ts` |
 | Scope label | `HMAC-SHA256(K_idx, "SCOPE#"cat ‖ 0x02)` | `sseCore.ts` |
@@ -616,7 +684,7 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 | Señuelos | 3 por búsqueda | `pages/*/SearchPanel.tsx` |
 | Lote de búsqueda | ≤ 32 etiquetas (cliente usa 28 al indexar) | `indexing.ts` |
 | Delegación | ≤ 120 min; `validFrom` ±2 min; CHECK en SQL | `delegation_service.go`, `0001_init.sql` |
-| Mensaje firmado | `osa-delegation-v1\|nonce\|pac\|méd\|scope\|label\|b64(nombreCif)\|desde\|hasta\|b64(c)` | `delegationCrypto.ts` ↔ `delegation_service.go` |
+| Mensaje firmado (Ed25519 y ML-DSA-65) | `osa-delegation-v2\|nonce\|pac\|méd\|scope\|label\|b64(nombreCif)\|desde\|hasta\|b64(c)` | `delegationCrypto.ts` ↔ `delegation_service.go` |
 | Anti-replay | nonce de 16 B firmado, índice único → 409 | `0002_delegation_ticket_v1.sql` |
 | Scope | `all` o `restricted`; nombre = `AES-GCM(K_enc, cat)` | `delegationCrypto.ts`; adenda 22 |
 | JWT | HS256, 15 min, Bearer | `jwt.go`, `config.go` |
@@ -624,8 +692,8 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 | TOTP | RFC 6238 (SHA-1, 6 dígitos, 30 s), secreto AES-GCM en reposo | `totp.go` |
 | MFA médico | 428 en `GET /delegations/active` | `middleware.go`, `router.go` |
 | Sesión cliente | auto-bloqueo 10 min; chequeo de vencimiento cada 15 s | `CryptoSessionContext.tsx` |
-| Código público | `OSA-XXXX-XXXX`, Base32 Crockford, **40 bits** | `publiccode.go` |
-| Test E2E | 32 pasos | `client/integration-test/run.ts` |
+| Código público | `BPM-XXXX-XXXX` (cuentas viejas: `OSA-…`), Base32 Crockford, **40 bits** | `publiccode.go` |
+| Test E2E | 38 pasos | `client/integration-test/run.ts` |
 
 ---
 
@@ -647,7 +715,7 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 ## 🔥 Preguntas probables del jurado
 
 ### 1. "¿Por qué no usaron PEKS si hay varios escritores?"
-> "Porque PEKS resuelve 'cualquiera cifra palabras con la clave pública', y ese es justamente el origen del ataque de adivinación de palabras (Byun et al., 2006): con un trapdoor filtrado, se prueban candidatas contra la clave pública. En OSA los trapdoors son HMAC con `K_idx`, una clave simétrica que nunca sale del navegador, así que no hay contra qué probar candidatas sin el secreto. El problema multi-escritor lo resolvemos de otra forma: el médico cifra el **documento** con la clave pública del paciente (ECIES), y sólo indexa si el paciente le delegó `K_idx`."
+> "Porque PEKS resuelve 'cualquiera cifra palabras con la clave pública', y ese es justamente el origen del ataque de adivinación de palabras (Byun et al., 2006): con un trapdoor filtrado, se prueban candidatas contra la clave pública. En BPM los trapdoors son HMAC con `K_idx`, una clave simétrica que nunca sale del navegador, así que no hay contra qué probar candidatas sin el secreto. El problema multi-escritor lo resolvemos de otra forma: el médico cifra el **documento** con la clave pública del paciente (ECIES), y sólo indexa si el paciente le delegó `K_idx`."
 
 ### 2. "¿Qué aprende el servidor de un volcado completo de la base?"
 > "Contenido, títulos, tipos, palabras y claves, nada. Aprende:
@@ -679,7 +747,7 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 > "Están dentro del mensaje firmado con Ed25519: prefijo, nonce, paciente, médico, alcance, etiqueta, nombre cifrado, desde, hasta y el sobre cifrado. El servidor verifica la firma al crearla y **el médico la vuelve a verificar** antes de usar las claves, así que no depende del servidor. Cambiar cualquier campo invalida la firma; el test lo comprueba alterando el vencimiento. El único supuesto que queda es que la clave pública de firma del paciente que recibe el médico sea la auténtica; eso se cierra comparando huellas fuera de banda."
 
 ### 9. "¿Y si alguien reenvía un ticket firmado (replay)?"
-> "Hay dos capas. Primero, el servidor exige que `validFrom` esté a menos de dos minutos de su reloj, así que un ticket viejo no se puede reusar. Segundo, cada ticket lleva un nonce aleatorio de 16 bytes dentro de lo firmado, y la base tiene un índice único sobre ese nonce: reenviar el mismo ticket, incluso dentro de la ventana, devuelve 409. Además el prefijo `osa-delegation-v1` evita que esa firma se reinterprete en otro contexto."
+> "Hay dos capas. Primero, el servidor exige que `validFrom` esté a menos de dos minutos de su reloj, así que un ticket viejo no se puede reusar. Segundo, cada ticket lleva un nonce aleatorio de 16 bytes dentro de lo firmado, y la base tiene un índice único sobre ese nonce: reenviar el mismo ticket, incluso dentro de la ventana, devuelve 409. Además el prefijo `osa-delegation-v2` evita que esa firma se reinterprete en otro contexto."
 
 ### 10. "¿Qué protege el padding de 64 KiB y qué no?"
 > "Oculta el tamaño exacto del documento: una nota corta y un informe mediano caen en el mismo bloque. No oculta documentos muy grandes (ocupan más bloques) ni la cantidad de documentos. Se calcula sobre el blob final, incluyendo IV y tag, para que el servidor pueda validar que todo blob sea múltiplo de 64 KiB."
@@ -709,3 +777,24 @@ Hay límites que no se arreglan con un parche: exigen cambiar de esquema. Saber 
 
 ### 17. "¿Por qué @noble y no libsodium compilado a WASM?"
 > "Las dos son opciones válidas. @noble es TypeScript puro, sin WASM, auditada, de tiempo constante en lo posible y con una API mínima, lo que simplifica el build y la revisión. Para AES-GCM usamos WebCrypto nativo, que es más rápido y está en todos los navegadores."
+
+### 18. "¿Por qué no usan RSA?" o "Escuché que RSA ya no es seguro."
+> "BPM no usa RSA: usa curvas elípticas, que para el mismo nivel de seguridad tienen claves mucho más chicas y son más rápidas. Pero frente a una computadora cuántica, RSA y las curvas elípticas caen por igual con el algoritmo de Shor. Por eso no alcanza con 'cambiar RSA por curvas': hace falta criptografía poscuántica, y en BPM la agregamos en forma híbrida, con ML-KEM-768 y ML-DSA-65."
+
+### 19. "¿Por qué híbrido y no directamente poscuántico?"
+> "Porque ML-KEM y ML-DSA son estándares de 2024: tienen mucho menos años de análisis que las curvas elípticas, y ya hubo un candidato poscuántico, SIKE, que se rompió en 2022 con una computadora común. Con el esquema híbrido, para abrir un sobre o falsificar una firma hay que romper los dos algoritmos. Es lo que recomienda BSI y exige ANSSI durante la transición, y lo que hacen los navegadores en TLS con X25519MLKEM768."
+
+### 20. "¿La búsqueda cifrada también es vulnerable a la computación cuántica?"
+> "No en forma relevante. El índice usa HMAC-SHA256 y AES-256-GCM, que son simétricos: Grover a lo sumo reduce su seguridad efectiva a la mitad, de 256 a unos 128 bits, y eso sigue siendo inalcanzable. Lo vulnerable era lo asimétrico, que es lo que reforzamos."
+
+### 21. "¿Qué pasa con los documentos que ya estaban guardados con X25519?"
+> "Se siguen abriendo: el formato del sobre es autodescriptivo, y el cliente prueba primero el híbrido y después el clásico. Pero quedan protegidos solo con X25519 hasta que el paciente rota su clave maestra, que re-envuelve todos los sobres en el formato híbrido. Si el riesgo de 'guardar hoy, descifrar mañana' preocupa, la recomendación para un despliegue real sería forzar esa rotación."
+
+### 22. "¿No es muy caro?"
+> "En tiempo, no: ML-KEM y ML-DSA son de los algoritmos más rápidos que hay, más rápidos que RSA. En espacio, el sobre de cada documento pasa de 92 a 1181 bytes, y la firma del permiso de 64 a unos 3,4 KB. Para una historia clínica, donde un solo estudio pesa megabytes, es irrelevante."
+
+### 23. "¿Cómo saben que la implementación es correcta?"
+> "Tres cosas. Primero, son implementaciones de terceros, no propias: `@noble/post-quantum` en el navegador y la librería estándar de Go en el servidor. Segundo, verificamos la interoperabilidad: una firma ML-DSA hecha en el navegador la acepta Go, y una alterada no. Tercero, el test de integración ejercita los sobres híbridos y la doble firma de punta a punta. Lo que no tenemos es una certificación FIPS 140-3 del módulo del navegador; eso sería un requisito para un despliegue regulado."
+
+### 24. "Si el sistema se llama BPM, ¿por qué en el código las etiquetas dicen `osa`?"
+> "Porque el proyecto se llamaba OSA, y esas etiquetas no son marca: son parte del protocolo criptográfico. Entran en HKDF y en el mensaje que se firma, así que cambiarlas cambia todas las claves derivadas y todas las firmas: cada cuenta existente perdería el acceso a sus documentos. Funcionan como un identificador de versión, igual que los nombres de protocolo en TLS. Si algún día se cambian, tiene que ser con una migración que re-derive y re-envuelva todo, igual que una rotación de clave. Está documentado en el punto 27 de la adenda."
