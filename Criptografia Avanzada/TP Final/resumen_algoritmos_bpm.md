@@ -347,7 +347,7 @@ Para abrir se prueba v3, después v2, después v1; el tag de GCM dice cuál era 
 
 | Fuga | Qué ve el servidor | Mitigación en BPM |
 |---|---|---|
-| Patrón de búsqueda | que dos búsquedas son de la misma palabra (misma etiqueta) | señuelos (diluye, no elimina) |
+| Patrón de búsqueda | que dos búsquedas son de la misma palabra (misma etiqueta) | ninguna: los señuelos ocultan cuántas palabras se buscan, pero no que una se repite (cambian en cada búsqueda y la real es la única que se repite) |
 | Patrón de acceso | qué documentos devuelve cada búsqueda | ninguna criptográfica (haría falta ORAM) |
 | Volumen / tamaño | cuántos resultados hay y de qué tamaño son | padding a 64 KiB en los documentos |
 | Sin *forward privacy* | si se agrega un documento, el servidor puede comprobar si contiene palabras buscadas antes | trabajo futuro: Sophos (Bost, 2016) |

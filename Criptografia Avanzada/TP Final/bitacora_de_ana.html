@@ -1,0 +1,955 @@
+<title>La bitácora de Ana</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura tipo cuaderno clínico; cada capítulo = escena + idea + demo + lo técnico + preguntas. Personajes con color propio. */
+:root {
+  --bg: #F4F6F3;
+  --surface: #FFFFFF;
+  --sunk: #ECEFEA;
+  --ink: #1A2330;
+  --muted: #586472;
+  --line: #D6DCD5;
+  --ana: #0B7A62;
+  --ana-soft: #DDF1EA;
+  --perez: #3A4DB5;
+  --perez-soft: #E2E6FA;
+  --server: #5F6B78;
+  --thief: #B3261E;
+  --thief-soft: #FBE4E1;
+  --quantum: #7438AD;
+  --quantum-soft: #EFE4FA;
+  --warn: #8F5200;
+  --warn-soft: #FFF1D9;
+  --ok: #17734A;
+  --ok-soft: #DDF3E7;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Literata", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161B; --surface: #192028; --sunk: #141A20; --ink: #E5E9ED; --muted: #9CA7B3; --line: #2B3440;
+    --ana: #4FCBA8; --ana-soft: #12332B; --perez: #93A2FF; --perez-soft: #1E2547; --server: #A3ADB8;
+    --thief: #FF8577; --thief-soft: #3A1916; --quantum: #C9A0FF; --quantum-soft: #2B1D3D;
+    --warn: #F3B661; --warn-soft: #33260F; --ok: #5DD39C; --ok-soft: #123323;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161B; --surface: #192028; --sunk: #141A20; --ink: #E5E9ED; --muted: #9CA7B3; --line: #2B3440;
+  --ana: #4FCBA8; --ana-soft: #12332B; --perez: #93A2FF; --perez-soft: #1E2547; --server: #A3ADB8;
+  --thief: #FF8577; --thief-soft: #3A1916; --quantum: #C9A0FF; --quantum-soft: #2B1D3D;
+  --warn: #F3B661; --warn-soft: #33260F; --ok: #5DD39C; --ok-soft: #123323;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+main { max-width: 780px; margin: 0 auto; padding-block: 40px 80px; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 7vw, 3.6rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.6rem, 4.5vw, 2.15rem); font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.82em; }
+a { color: var(--perez); }
+.eyebrow { font-family: var(--display); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* Elenco */
+.cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.who { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.dot { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 0.95rem; color: var(--surface); }
+.who b { font-family: var(--display); display: block; font-size: 0.98rem; }
+.who span { font-size: 0.88rem; color: var(--muted); line-height: 1.4; display: block; }
+.c-ana { background: var(--ana); } .c-perez { background: var(--perez); } .c-server { background: var(--server); }
+.c-thief { background: var(--thief); } .c-quantum { background: var(--quantum); }
+.t-ana { color: var(--ana); font-weight: 600; } .t-perez { color: var(--perez); font-weight: 600; }
+.t-server { color: var(--server); font-weight: 600; } .t-thief { color: var(--thief); font-weight: 600; } .t-quantum { color: var(--quantum); font-weight: 600; }
+.rule { padding: 14px 16px; border-left: 3px solid var(--ana); background: var(--ana-soft); border-radius: 0 8px 8px 0; font-size: 1rem; }
+
+/* Índice */
+.toc-wrap { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); margin-inline: -4px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.toc { display: flex; gap: 6px; overflow-x: auto; padding: 2px 4px; scrollbar-width: thin; }
+.toc a { flex: none; font-family: var(--display); font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--ink); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.toc a:hover { border-color: var(--ana); }
+.toc a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--perez); outline-offset: 2px; }
+
+/* Capítulo */
+.chapter { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 70px; }
+.chap-head { display: flex; flex-direction: column; gap: 6px; }
+.algos { display: flex; flex-wrap: wrap; gap: 6px; }
+.algo { font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; background: var(--sunk); border: 1px solid var(--line); color: var(--muted); }
+.scene { font-size: 1.07rem; }
+.scene em { color: var(--muted); }
+.idea { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.idea .tag { font-family: var(--display); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ana); padding-top: 4px; writing-mode: horizontal-tb; }
+.idea p { min-width: 0; }
+
+/* Demo */
+.demo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.demo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 12px 18px; background: var(--sunk); border-bottom: 1px solid var(--line); }
+.demo-head h3 { font-size: 0.95rem; }
+.demo-head small { font-family: var(--display); font-size: 0.78rem; color: var(--muted); }
+.demo-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-family: var(--display); font-size: 0.8rem; font-weight: 600; color: var(--muted); min-width: 0; flex: 1 1 180px; }
+input[type="text"], input[type="number"], textarea {
+  font: inherit; font-family: var(--mono); font-size: 0.9rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0;
+}
+textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+button {
+  font-family: var(--display); font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+button:hover:not(:disabled) { border-color: var(--ink); }
+button.primary { background: var(--ana); border-color: var(--ana); color: var(--surface); }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--ana); }
+button.danger { color: var(--thief); border-color: var(--thief); background: transparent; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.chip { font-family: var(--mono); font-size: 0.78rem; padding: 4px 9px; border-radius: 6px; background: var(--sunk); border: 1px solid var(--line); }
+button.chip { font-weight: 400; }
+.note { font-size: 0.86rem; color: var(--muted); font-style: italic; }
+.out { font-family: var(--mono); font-size: 0.8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+.status { padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.bad { background: var(--thief-soft); color: var(--thief); }
+.status.warn { background: var(--warn-soft); color: var(--warn); }
+.status.info { background: var(--sunk); color: var(--muted); }
+
+/* Molino Argon2id */
+.mill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mill span { height: 8px; border-radius: 4px; background: var(--sunk); border: 1px solid var(--line); transition: background .2s; }
+.mill span.on { background: var(--ana); border-color: var(--ana); }
+.keys { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.key { display: grid; grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.key .lbl { color: var(--ana); overflow-wrap: anywhere; }
+.key .use { font-size: 0.88rem; min-width: 0; }
+.key .val { color: var(--muted); }
+.key.changed { animation: flash 0.9s ease-out; }
+@keyframes flash { from { background: var(--ana-soft); } to { background: var(--bg); } }
+@media (max-width: 560px) { .key { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Cofre */
+.pkt { display: flex; flex-direction: column; gap: 6px; }
+.pkt div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.pkt b { font-family: var(--display); font-size: 0.82rem; color: var(--muted); }
+.pkt code { overflow-wrap: anywhere; }
+.flip { background: var(--thief-soft); color: var(--thief); border-radius: 3px; padding: 0 2px; }
+.sizebar { height: 14px; border-radius: 7px; background: var(--sunk); border: 1px solid var(--line); overflow: hidden; }
+.sizebar i { display: block; height: 100%; background: var(--perez); min-width: 3px; }
+.envelopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.env { padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--line); background: var(--bg); font-size: 0.92rem; }
+.env b { font-family: var(--display); display: block; margin-bottom: 2px; }
+
+/* Sobre ECIES */
+.bytebar { display: flex; gap: 3px; height: 54px; }
+.bytebar button { flex-basis: 0; min-width: 30px; padding: 4px; border-radius: 6px; font-family: var(--mono); font-size: 0.7rem; font-weight: 600; line-height: 1.15; overflow: hidden; color: var(--ink); }
+.bytebar button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.seg-v { background: var(--sunk); } .seg-x { background: var(--ana-soft); } .seg-k { background: var(--quantum-soft); }
+.seg-a { background: var(--perez-soft); }
+.locks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.lock { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
+.lock b { font-family: var(--display); }
+.lock .st { font-family: var(--display); font-weight: 700; font-size: 0.85rem; }
+.lock.broken { border-color: var(--thief); background: var(--thief-soft); }
+.lock.broken .st { color: var(--thief); }
+.lock:not(.broken) .st { color: var(--ok); }
+.toggle { display: flex; gap: 10px; align-items: center; font-size: 0.95rem; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--quantum); flex: none; }
+
+/* Búsqueda */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+.split > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; max-height: 280px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--display); font-weight: 700; color: var(--muted); background: var(--sunk); position: sticky; top: 0; }
+td { font-family: var(--mono); }
+tr.hit td { background: var(--ok-soft); color: var(--ok); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.hit { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.leaks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.leaks li { padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
+.leaks li.calm { background: var(--sunk); color: var(--muted); }
+
+/* Ticket */
+.ticket { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.seals { display: flex; flex-wrap: wrap; gap: 8px; }
+.seal { font-family: var(--display); font-weight: 700; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--ok); color: var(--ok); background: var(--ok-soft); }
+.seal.bad { border-color: var(--thief); color: var(--thief); background: var(--thief-soft); }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* Revocación */
+.states { display: flex; flex-direction: column; gap: 6px; }
+.st-row { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.93rem; }
+.st-row .v { font-family: var(--display); font-weight: 700; font-size: 0.85rem; text-align: right; }
+.v.yes { color: var(--ok); } .v.no { color: var(--muted); } .v.alert { color: var(--thief); }
+.steps-ind { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Cuántica */
+.qt td, .qt th { white-space: normal; }
+.qt td:first-child { font-weight: 600; }
+.qt .brk { color: var(--thief); font-family: var(--display); font-weight: 700; }
+.qt .hold { color: var(--ok); font-family: var(--display); font-weight: 700; }
+.qt .weak { color: var(--warn); font-family: var(--display); font-weight: 700; }
+
+/* Plegables */
+details.tech { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+details.tech > summary { cursor: pointer; padding: 12px 16px; font-family: var(--display); font-weight: 700; font-size: 0.95rem; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.tech > summary::-webkit-details-marker { display: none; }
+details.tech > summary::after { content: "+"; color: var(--muted); font-weight: 800; }
+details.tech[open] > summary::after { content: "−"; }
+details.tech .inner { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; }
+details.tech ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.qa { display: flex; flex-direction: column; gap: 8px; }
+.qa details { border-left: 3px solid var(--perez); background: var(--perez-soft); border-radius: 0 8px 8px 0; }
+.qa summary { cursor: pointer; padding: 10px 14px; font-family: var(--display); font-weight: 600; font-size: 0.95rem; }
+.qa details p { padding: 0 14px 12px; font-size: 0.95rem; }
+.qa-title { font-family: var(--display); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--perez); }
+
+.open-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.open-item { padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
+.open-item b { font-family: var(--display); }
+.open-item .fix { font-size: 0.88rem; color: var(--ana); }
+.cheat td:first-child { font-family: var(--body); }
+.cheat td { white-space: normal; }
+footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<main>
+  <header class="stack">
+    <span class="eyebrow">BPM · Criptografía Avanzada</span>
+    <h1>La bitácora de Ana</h1>
+    <p class="lede">Todos los algoritmos de BPM contados como una sola historia. Cada capítulo tiene la escena, la idea en una frase, algo para tocar y, plegado, lo técnico para cuando te pregunte el jurado.</p>
+    <div class="cast" aria-label="Personajes">
+      <div class="who"><span class="dot c-ana">A</span><div><b>Ana</b><span>Paciente. Dueña de sus datos y de todas sus claves.</span></div></div>
+      <div class="who"><span class="dot c-perez">P</span><div><b>Dr. Pérez</b><span>Médico. Le sube estudios y a veces necesita leer su historia.</span></div></div>
+      <div class="who"><span class="dot c-server">S</span><div><b>El servidor</b><span>Guarda todo y cumple las reglas, pero es curioso: mira todo lo que puede.</span></div></div>
+      <div class="who"><span class="dot c-thief">L</span><div><b>El ladrón</b><span>Algún día se lleva la base de datos completa.</span></div></div>
+      <div class="who"><span class="dot c-quantum">Q</span><div><b>La computadora cuántica</b><span>Todavía no existe a escala. El ladrón puede esperarla.</span></div></div>
+    </div>
+    <p class="rule"><b>La regla de oro de BPM:</b> toda la criptografía pasa en el navegador de Ana o del Dr. Pérez. El servidor guarda, compara y verifica, pero nunca descifra nada.</p>
+  </header>
+
+  <div class="toc-wrap">
+    <nav class="toc" aria-label="Capítulos">
+      <a href="#llaves">1 · Siete llaves</a>
+      <a href="#cofre">2 · El cofre</a>
+      <a href="#candados">3 · Dos candados</a>
+      <a href="#busqueda">4 · Buscar a ciegas</a>
+      <a href="#permiso">5 · El permiso</a>
+      <a href="#revocar">6 · Revocar</a>
+      <a href="#cuantica">7 · El ladrón espera</a>
+      <a href="#abierto">8 · Lo pendiente</a>
+      <a href="#repaso">Repaso</a>
+    </nav>
+  </div>
+
+  <!-- ============ 1 ============ -->
+  <section class="chapter" id="llaves">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 1</span>
+      <h2>Una contraseña, siete llaves</h2>
+      <div class="algos"><span class="algo">Argon2id</span><span class="algo">HKDF-SHA256</span></div>
+    </div>
+    <p class="scene"><span class="t-ana">Ana</span> se registra y elige una contraseña. Es lo único que va a tener que recordar. El problema es que las contraseñas son débiles: la gente usa palabras, fechas, nombres. Con algo así no se puede cifrar una historia clínica directamente.</p>
+    <div class="idea"><span class="tag">Idea</span><p><b>Argon2id</b> es un molino lento a propósito: convierte la contraseña en una semilla fuerte, y cada vuelta del molino cuesta 64 MiB de memoria. <b>HKDF</b> es una fábrica de llaves: de esa semilla saca una llave distinta para cada uso, con una etiqueta grabada. Ninguna llave se guarda en ningún lado; se vuelven a fabricar en cada inicio de sesión.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Probalo: cambiá una sola letra</h3><small>HKDF real del navegador</small></div>
+      <div class="demo-body">
+        <label class="field" for="pw">Contraseña de Ana
+          <input type="text" id="pw" value="Glucosa-en-ayunas-92" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="stack" style="gap:6px">
+          <span class="note">El molino: 3 pasadas sobre 64 MiB. Sal de Ana: <code id="salt"></code></span>
+          <div class="mill" id="mill" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="note">Semilla maestra: <code id="seed">…</code></span>
+        </div>
+        <ul class="keys" id="keys" aria-live="polite"></ul>
+        <p class="note">Si cambiás una letra, cambian las siete llaves a la vez, y conocer una no te deja calcular las otras. El navegador no trae Argon2id, así que en esta demo el molino es PBKDF2; HKDF y las etiquetas son exactamente las de BPM.</p>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico</summary><div class="inner">
+      <ul>
+        <li><b>Argon2id</b> (RFC 9106, ganador de la Password Hashing Competition 2015). Parámetros: t=3 pasadas, m=64 MiB, p=4 carriles, salida de 32 B, sal (<code>kdf_salt</code>) de 32 B. Es <i>memory-hard</i>: la memoria es cara de paralelizar en GPU o ASIC, a diferencia de PBKDF2 o bcrypt. La "id" mezcla dos modos: al principio elige los bloques sin depender del secreto, lo que resiste canales laterales; después depende del secreto, lo que resiste los atajos tiempo-memoria.</li>
+        <li><b>HKDF</b> (RFC 5869) tiene dos pasos. <i>Extract</i>: <code>PRK = HMAC(sal, semilla)</code>. <i>Expand</i>: <code>HMAC(PRK, T(i−1) ‖ info ‖ i)</code>. Cada <code>info</code> distinto da una clave independiente.</li>
+        <li>Las siete etiquetas: <code>osa/identity-x25519</code>, <code>osa/identity-ed25519</code>, <code>osa/identity-mlkem768</code> (64 B), <code>osa/identity-mldsa65</code>, <code>osa/k-enc</code>, <code>osa/k-idx</code> y <code>osa/k-mask</code> (reservada).</li>
+        <li>El servidor tiene <b>su propio</b> Argon2id para el login, con otra sal (16 B) y en otro dominio. Crackear ese hash no da la semilla de cifrado, ni al revés.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿Por qué no alcanza con SHA-256 de la contraseña?</summary><p>Porque SHA-256 es rapidísimo: una GPU prueba miles de millones de contraseñas por segundo. Argon2id hace que cada intento cueste 64 MiB y tiempo. El atacante paga ese costo por cada contraseña que prueba; Ana lo paga una sola vez al entrar.</p></details>
+      <details><summary>Si alguien obtiene K_idx, ¿puede calcular K_enc?</summary><p>No. HKDF es de un solo sentido y cada etiqueta da una salida independiente. Por eso Ana puede compartir K_idx y K_enc con un médico sin entregarle su identidad: sus claves privadas siguen siendo suyas.</p></details>
+      <details><summary>¿Por qué las etiquetas dicen "osa" si el sistema se llama BPM?</summary><p>Porque son parte del protocolo, no de la marca. Entran en HKDF: si se cambian, cambian todas las claves y cada cuenta pierde sus documentos. Funcionan como un identificador de versión.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="chapter" id="cofre">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 2</span>
+      <h2>El cofre con precinto y sus dos sobres</h2>
+      <div class="algos"><span class="algo">AES-256-GCM</span><span class="algo">K_doc</span><span class="algo">padding 64 KiB</span></div>
+    </div>
+    <p class="scene">El <span class="t-perez">Dr. Pérez</span> le sube a Ana un análisis de sangre. Su navegador fabrica una llave nueva solo para ese documento, la <b>K_doc</b>, y con ella cierra el cofre. Después guarda esa llave en sobres, porque el cofre sin llave no le sirve a nadie.</p>
+    <div class="idea"><span class="tag">Idea</span><p><b>AES-GCM</b> es un cofre con precinto. Cerrado, nadie ve lo que hay adentro. Y si alguien lo toca, aunque sea un solo bit, el precinto se rompe y el cofre <b>se niega a abrirse</b>, en vez de devolver algo alterado.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Cerralo, rompé el precinto y tratá de abrirlo</h3><small>AES-256-GCM real del navegador</small></div>
+      <div class="demo-body">
+        <label class="field" for="msg">Contenido del estudio
+          <textarea id="msg" spellcheck="false">Glucosa en ayunas: 92 mg/dL. Colesterol total: 180 mg/dL. Hemoglobina: 14,1 g/dL.</textarea>
+        </label>
+        <div class="row">
+          <button class="primary" id="seal" type="button">Cerrar el cofre</button>
+          <button id="open" type="button" disabled>Abrir con K_doc</button>
+          <button class="danger" id="tamper" type="button" disabled>Cambiar un bit</button>
+        </div>
+        <div class="pkt" id="pkt" hidden>
+          <div><b>K_doc</b><code id="p-key"></code></div>
+          <div><b>IV (12 B)</b><code id="p-iv"></code></div>
+          <div><b>Cifrado</b><code id="p-ct"></code></div>
+          <div><b>Tag (16 B)</b><code id="p-tag"></code></div>
+        </div>
+        <div class="status info" id="d2-status" aria-live="polite">Tocá "Cerrar el cofre".</div>
+        <div class="stack" style="gap:6px">
+          <span class="note" id="pad-txt"></span>
+          <div class="sizebar" aria-hidden="true"><i id="pad-bar"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <p>¿Y la llave? Va en <b>dos sobres</b>:</p>
+    <div class="envelopes">
+      <div class="env"><b class="t-ana">Sobre 1 · para Ana (siempre)</b>Cerrado con su candado público. Lo puede cerrar cualquiera, por ejemplo el Dr. Pérez, pero solo Ana lo abre. Es el capítulo 3.</div>
+      <div class="env"><b class="t-perez">Sobre 2 · con K_enc (opcional)</b>Cerrado con AES-GCM bajo K_enc. Se crea cuando quien sube tiene K_enc (Ana, o un médico con permiso vigente). Sirve para que un médico autorizado abra el documento sin la clave privada de Ana.</div>
+    </div>
+    <p>Esto es <b>cifrado híbrido</b>: lo asimétrico, que es lento y pesado, solo mueve los 32 bytes de la llave; lo simétrico, que es rápido, cifra todo lo demás. Es el mismo principio que usan TLS y PGP.</p>
+
+    <details class="tech"><summary>Lo técnico</summary><div class="inner">
+      <ul>
+        <li><b>Por dentro, GCM</b> = AES en modo contador (cifra IV‖1, IV‖2… y hace XOR con el texto) + <b>GHASH</b>, un MAC polinomial en GF(2¹²⁸) con la clave H = AES<sub>K</sub>(0) que produce el tag.</li>
+        <li><b>En BPM</b>: clave de 256 bits, IV aleatorio de 96 bits, tag de 128 bits. El formato es <code>IV(12) ‖ cifrado ‖ tag(16)</code>, 28 B fijos. Usa WebCrypto en el navegador y <code>crypto/cipher</code> en Go.</li>
+        <li><b>Padding</b> ISO/IEC 7816-4 (<code>0x80</code> y ceros), calculado para que el blob final, incluidos los 28 B, sea múltiplo exacto de 64 KiB. El servidor rechaza cualquier blob que no cumpla.</li>
+        <li><b>Repetir un IV con la misma clave es catastrófico</b>: el XOR de los dos cifrados revela el XOR de los dos textos y permite recuperar H y <i>falsificar tags</i>. Por eso el IV es aleatorio. Con IV aleatorio de 96 bits, el NIST recomienda no pasar de unos 2³² cifrados por clave.</li>
+        <li><b>Frente a la cuántica</b>: Grover deja AES-256 en unos 128 bits efectivos, que sigue siendo suficiente.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿Por qué una clave por documento y no K_enc para todo?</summary><p>Por dos razones. Para rotar la identidad de Ana alcanza con volver a cerrar 32 bytes por documento, sin volver a cifrar los archivos. Y si se filtra una K_doc, cae un solo documento.</p></details>
+      <details><summary>¿Para qué sirve el padding?</summary><p>Para que el tamaño no delate el contenido. Sin padding, el servidor podría distinguir una receta de una tomografía por el peso. Con padding, todo pesa múltiplos de 64 KiB.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="chapter" id="candados">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 3</span>
+      <h2>El candado abierto, por duplicado</h2>
+      <div class="algos"><span class="algo">ECIES</span><span class="algo">X25519</span><span class="algo">ML-KEM-768</span></div>
+    </div>
+    <p class="scene">¿Cómo le cierra el <span class="t-perez">Dr. Pérez</span> un sobre a <span class="t-ana">Ana</span>, si nunca se vieron ni compartieron ningún secreto? Porque Ana dejó en el servidor un <b>candado abierto</b>, su clave pública. Cualquiera puede cerrarlo; la llave para abrirlo la tiene solo ella.</p>
+    <div class="idea"><span class="tag">Idea</span><p><b>ECIES</b> usa el candado público para acordar una llave de un solo uso y con ella cierra el sobre con AES-GCM. BPM pone <b>dos candados de distinta marca</b> en el mismo sobre: <b>X25519</b> (curvas elípticas, el clásico) y <b>ML-KEM-768</b> (retículos, el poscuántico). Para abrir el sobre hay que romper los dos.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Así se ve un sobre de BPM por dentro</h3><small>1181 bytes · tocá cada parte</small></div>
+      <div class="demo-body">
+        <div class="bytebar" id="bytebar" role="group" aria-label="Partes del sobre"></div>
+        <div class="status info" id="seg-info" aria-live="polite">Tocá una parte del sobre.</div>
+        <h3 style="margin-top:6px">¿Y si alguno se rompe?</h3>
+        <label class="toggle"><input type="checkbox" id="tq1"> Llega la computadora cuántica (algoritmo de Shor)</label>
+        <label class="toggle"><input type="checkbox" id="tq2"> Alguien encuentra una falla en ML-KEM, que es nuevo</label>
+        <div class="locks">
+          <div class="lock" id="lk1"><b>Candado X25519</b><span class="st">Cerrado</span><span class="note">Seguridad: logaritmo discreto en curvas elípticas</span></div>
+          <div class="lock" id="lk2"><b>Candado ML-KEM-768</b><span class="st">Cerrado</span><span class="note">Seguridad: retículos (Module-LWE)</span></div>
+        </div>
+        <div class="status ok" id="lk-verdict" aria-live="polite">El sobre está cerrado.</div>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico: la receta del sobre v3</summary><div class="inner">
+      <ul>
+        <li><b>Receta</b>:
+          <ol style="margin:4px 0 0;padding-left:1.2em">
+            <li>Generar un par X25519 efímero (e, E).</li>
+            <li>S₁ = X25519(e, PK<sub>x</sub> de Ana).</li>
+            <li>(ct, S₂) = ML-KEM.Encaps(PK<sub>kem</sub> de Ana).</li>
+            <li><code>k = HKDF(S₁‖S₂, sal = E‖PK<sub>x</sub>‖ct, info = "osa/ecies-v3/&lt;uso&gt;")</code>.</li>
+            <li>AES-GCM con k.</li>
+          </ol>
+        </li>
+        <li><b>Combinador</b>: concatenar S₁‖S₂ antes del KDF es el método estándar (X-Wing, X25519MLKEM768 de TLS). La clave es segura mientras <i>cualquiera</i> de los dos secretos lo sea.</li>
+        <li><b>Atar el contexto en la sal</b> (E‖PK‖ct) liga la clave a este sobre y a este destinatario. El <b>uso</b> en <code>info</code> (<code>document-key</code> o <code>delegation-keys</code>) impide hacer pasar un tipo de sobre por otro.</li>
+        <li><b>X25519</b>: Curve25519 sobre p = 2²⁵⁵ − 19, claves de 32 B, unos 128 bits de seguridad. Está diseñada para implementarse en tiempo constante. Se usa con <code>@noble/curves</code> porque WebCrypto no la soporta en todos los navegadores.</li>
+        <li><b>ML-KEM-768</b> (FIPS 203, 2024, ex Kyber). Clave pública 1184 B, privada 2400 B, ct 1088 B, secreto 32 B; categoría 3 del NIST. Su seguridad viene de "ecuaciones con ruido" sobre polinomios: <code>t = A·s + e</code>. Sin el error <code>e</code> sería álgebra lineal; con el error no se conoce algoritmo eficiente, ni cuántico. Llega a IND-CCA2 con una transformación tipo Fujisaki-Okamoto: vuelve a cifrar para comprobar y, si algo no coincide, devuelve una clave falsa en lugar de un error.</li>
+        <li><b>Versiones</b>: v3 es la híbrida; v2 es solo X25519, para cuentas viejas; v1 es la original. Para abrir se prueban en ese orden y el tag de GCM indica cuál era la correcta.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿ECIES prueba quién cerró el sobre?</summary><p>No. Prueba que solo Ana lo puede abrir, pero cualquiera con su clave pública lo puede cerrar. Por eso los documentos subidos no prueban su origen; está en el capítulo 8.</p></details>
+      <details><summary>¿Por qué no poner solo ML-KEM?</summary><p>Porque es nuevo. Si mañana aparece una falla matemática o de implementación, X25519 sigue protegiendo. Es la misma decisión que tomaron los navegadores en TLS.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="chapter" id="busqueda">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 4</span>
+      <h2>Buscar sin decir qué buscás</h2>
+      <div class="algos"><span class="algo">HMAC-SHA256</span><span class="algo">SSE-2</span><span class="algo">señuelos</span></div>
+    </div>
+    <p class="scene"><span class="t-ana">Ana</span> quiere encontrar todos sus estudios de glucosa. Pero si le manda la palabra "glucosa" al <span class="t-server">servidor</span>, el servidor aprende de qué se trata su historia clínica.</p>
+    <div class="idea"><span class="tag">Idea</span><p>En lugar de la palabra, su navegador manda una <b>huella</b>: <code>HMAC(K_idx, palabra)</code>. La misma palabra da siempre la misma huella, así que el servidor la encuentra en su tabla. Pero sin K_idx no puede saber qué palabra es, ni probar un diccionario. Lo que el servidor devuelve es una lista de documentos <b>todavía cifrada</b>, que solo el navegador de Ana abre.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Buscá y mirá lo que aprende el servidor</h3><small>HMAC y AES-GCM reales del navegador</small></div>
+      <div class="demo-body">
+        <div class="row">
+          <label class="field" for="q" style="flex:1 1 220px">Ana busca
+            <input type="text" id="q" value="glucosa" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="primary" id="go" type="button" style="align-self:flex-end">Buscar</button>
+        </div>
+        <div class="row" id="sugg"><span class="note">Probá:</span></div>
+        <div class="split">
+          <div>
+            <h3>Lo que recibe el servidor</h3>
+            <div class="chips" id="sent"><span class="note">Todavía nada.</span></div>
+            <h3>Su tabla (índice cifrado)</h3>
+            <div class="tbl-wrap"><table><thead><tr><th>Etiqueta (HMAC)</th><th>Lista cifrada</th></tr></thead><tbody id="idx"></tbody></table></div>
+          </div>
+          <div>
+            <h3>Lo que ve Ana</h3>
+            <div class="status info" id="res" aria-live="polite">Buscá una palabra.</div>
+            <h3>Lo que el servidor aprendió</h3>
+            <ul class="leaks" id="leaks"><li class="calm">Nada todavía.</li></ul>
+          </div>
+        </div>
+        <p class="note">Las 3 etiquetas extra son señuelos, HMACs de palabras al azar. Ocultan cuántas palabras buscaste, pero buscá dos veces lo mismo y mirá qué pasa.</p>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico: SSE-2 y su fuga</summary><div class="inner">
+      <ul>
+        <li><b>Esquema</b>: SSE-2 de Curtmola, Garay, Kamara y Ostrovsky (2006), un índice invertido cifrado. La clave de la tabla es <code>L_w = HMAC(K_idx, w‖0x01)</code> y el valor, <code>P_w = AES-GCM<sub>K_enc</sub>(lista de IDs)</code>. Antes se normaliza la palabra: minúsculas, sin acentos.</li>
+        <li><b>HMAC</b> = <code>H((K⊕opad) ‖ H((K⊕ipad) ‖ m))</code>. Se usa como PRF: determinística con la clave e indistinguible del azar sin ella.</li>
+        <li><b>Frente a PEKS</b> (búsqueda con clave pública): en PEKS cualquiera puede "cifrar una palabra" con la clave pública, así que el servidor prueba un diccionario contra el trapdoor. En SSE, sin K_idx no hay diccionario posible.</li>
+        <li><b>Qué se filtra</b>:
+          <ul>
+            <li><i>Patrón de búsqueda</i>: misma palabra, misma etiqueta.</li>
+            <li><i>Patrón de acceso</i>: qué documentos se piden después.</li>
+            <li>Volumen.</li>
+            <li>No hay <i>forward privacy</i>: al agregar un documento, el servidor puede comprobar si responde a etiquetas buscadas antes.</li>
+          </ul>
+          El padding protege el tamaño de los documentos; los señuelos solo ocultan cuántas palabras se buscan.</li>
+        <li><b>Ataques conocidos</b>:
+          <ul>
+            <li>IKK (2012) y los <i>leakage-abuse</i> de Cash et al. (2015): reconstruyen consultas a partir del patrón de acceso.</li>
+            <li><i>File-injection</i> (Zhang, Katz y Papamanthou, 2016): si el atacante puede meter documentos en el índice de la víctima, deduce las palabras buscadas.</li>
+          </ul></li>
+        <li><b>Etiquetas de alcance</b>: <code>HMAC(K_idx, "SCOPE#cardiologia"‖0x02)</code>. El sufijo <code>0x02</code> separa ese espacio del de las palabras. Con estas etiquetas el servidor aplica "solo cardiología" comparando HMACs, sin saber qué especialidad es.</li>
+        <li><b>Quién escribe el índice</b>: Ana, o un médico con un permiso vigente (el servidor lo exige). Un médico sin permiso no tiene K_idx: su documento queda como <code>needs_indexing</code> y lo indexa después el navegador de Ana.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿Entonces la búsqueda es perfectamente privada?</summary><p>No, y es mejor decirlo antes de que lo pregunten. El servidor ve cuándo se repite una búsqueda y qué documentos se piden. Es la fuga estándar de cualquier SSE práctico; eliminarla requiere técnicas mucho más caras como ORAM. La mejora razonable es la <i>forward privacy</i>, por ejemplo con Sophos (Bost, 2016).</p></details>
+      <details><summary>¿Para qué sirven entonces los señuelos?</summary><p>Para ocultar cuántas palabras reales tiene una búsqueda: el servidor ve siempre etiquetas de más. No ocultan la repetición, porque los señuelos cambian en cada búsqueda y la etiqueta real es la única que se repite.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="chapter" id="permiso">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 5</span>
+      <h2>El permiso, firmado dos veces</h2>
+      <div class="algos"><span class="algo">Ed25519</span><span class="algo">ML-DSA-65</span><span class="algo">nonce</span></div>
+    </div>
+    <p class="scene">Consulta. <span class="t-ana">Ana</span> quiere que el <span class="t-perez">Dr. Pérez</span> vea su historia mientras dura la consulta, y nada más. Le arma un permiso, un <b>ticket</b>.</p>
+    <div class="idea"><span class="tag">Idea</span><p>Ana mete K_idx y K_enc en un sobre para el médico. Después escribe quién, qué, por cuánto tiempo y un número al azar, y <b>firma todo dos veces</b>: con <b>Ed25519</b> (clásica) y con <b>ML-DSA-65</b> (poscuántica). Una firma es un sello que solo Ana puede poner y que se rompe si alguien cambia una sola coma.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Intentá falsificar el ticket</h3><small>Cambiá un campo o reenvialo</small></div>
+      <div class="demo-body">
+        <div class="ticket">
+          <div class="fields">
+            <label class="field" for="f-pac">Paciente<input type="text" id="f-pac" value="Ana · BPM-7K2Q-9MXD"></label>
+            <label class="field" for="f-med">Médico<input type="text" id="f-med" value="Dr. Pérez · BPM-3HF8-2WQA"></label>
+            <label class="field" for="f-scope">Alcance<input type="text" id="f-scope" value="cardiologia"></label>
+            <label class="field" for="f-min">Duración (minutos)<input type="number" id="f-min" value="90" min="1"></label>
+          </div>
+          <div class="out" id="t-msg"></div>
+          <div class="seals"><span class="seal" id="s-ed">Ed25519 ✓</span><span class="seal" id="s-pq">ML-DSA-65 ✓</span></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="send" type="button">Enviar al servidor</button>
+          <button id="resign" type="button">Ana firma un ticket nuevo</button>
+        </div>
+        <ul class="log" id="t-log" aria-live="polite"></ul>
+        <p class="note">En la demo, cada firma se representa con la huella SHA-256 del mensaje exacto que firmó Ana. En BPM son firmas reales de 64 B (Ed25519) y 3309 B (ML-DSA-65).</p>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico</summary><div class="inner">
+      <ul>
+        <li><b>Mensaje firmado</b>: <code>osa-delegation-v2 | nonce | paciente | médico | alcance | etiqueta | nombre cifrado | desde | hasta | sobre</code>.</li>
+        <li><b>Qué aporta cada campo</b>:
+          <ul>
+            <li>El <b>prefijo</b> separa dominios: una firma de ticket no puede reinterpretarse como firma de otra cosa.</li>
+            <li>El <b>nonce</b> de 16 B hace que un ticket reenviado dé 409 en el servidor.</li>
+            <li>La <b>ventana</b> es de 120 min como máximo, validada en el cliente y en el servidor.</li>
+            <li>El <b>sobre</b> va dentro del mensaje: no se lo puede cambiar por otro sin romper las firmas.</li>
+          </ul></li>
+        <li><b>Composición AND</b>: se exigen las dos firmas, así que para falsificar hay que romper las dos.</li>
+        <li><b>Quién verifica</b>: el servidor, antes de guardar, y de nuevo el navegador del médico, antes de usar las claves, porque no confía en el servidor.</li>
+        <li><b>Ed25519</b> (RFC 8032): firma EdDSA sobre una curva de Edwards. El nonce es <b>determinístico</b>, <code>r = H(prefijo ‖ M)</code>. En ECDSA, un nonce repetido o sesgado revela la clave privada; así cayó la PS3. Clave pública 32 B, firma 64 B.</li>
+        <li><b>ML-DSA-65</b> (FIPS 204, ex Dilithium): retículos (Module-LWE y SIS) con "Fiat-Shamir con abortos". Si la respuesta revelaría algo del secreto, el firmante aborta y reintenta. Clave pública 1952 B, firma 3309 B. Probamos que una firma hecha en el navegador verifica en Go.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿Por qué el médico vuelve a verificar si el servidor ya lo hizo?</summary><p>Porque el adversario del modelo es el propio servidor. Si el médico confiara en él, un servidor malicioso podría darle un ticket que Ana nunca firmó.</p></details>
+      <details><summary>¿Las firmas necesitaban ser poscuánticas?</summary><p>Son menos urgentes que los sobres, porque un ticket solo tiene que resistir mientras es válido, dos horas como máximo. Se agregó ML-DSA por consistencia y por el no repudio a largo plazo: que dentro de años se pueda seguir probando que Ana autorizó ese acceso.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="chapter" id="revocar">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 6</span>
+      <h2>Revocar no es olvidar</h2>
+      <div class="algos"><span class="algo">política</span><span class="algo">rotación de clave maestra</span></div>
+    </div>
+    <p class="scene">Termina la consulta y <span class="t-ana">Ana</span> revoca el permiso. El servidor deja de entregarle documentos al médico y su navegador borra las claves. ¿Listo? No del todo.</p>
+    <div class="idea"><span class="tag">Idea</span><p><b>Revocar es una regla del servidor, no criptografía.</b> El médico ya tuvo K_idx y K_enc, y lo que se compartió no se puede "des-compartir". La respuesta criptográfica es <b>cambiar las cerraduras</b>: rotar la clave maestra.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Seguí la historia paso a paso</h3><small id="rv-stage">Antes de la consulta</small></div>
+      <div class="demo-body">
+        <div class="row">
+          <button class="primary" id="rv-del" type="button">1 · Ana delega</button>
+          <button id="rv-rev" type="button" disabled>2 · Ana revoca</button>
+          <button id="rv-rot" type="button" disabled>3 · Ana rota su clave</button>
+          <button id="rv-reset" type="button">Volver a empezar</button>
+        </div>
+        <div class="states" id="rv-rows"></div>
+        <div class="status info" id="rv-text" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico: qué hace la rotación</summary><div class="inner">
+      <ul>
+        <li>Ana elige una contraseña nueva, que da un <code>kdf_salt</code> nuevo, una semilla nueva y siete claves nuevas.</li>
+        <li>Su navegador abre cada sobre con las claves viejas y lo vuelve a cerrar en <b>v3</b> con la identidad nueva. Son 32 B por documento; los documentos no se vuelven a cifrar.</li>
+        <li>Reconstruye el índice completo con el K_idx nuevo y cifra las listas con el K_enc nuevo.</li>
+        <li>El servidor aplica todo en <b>una transacción atómica</b>: reemplaza sobres e índice, borra los sobres simétricos viejos (se regeneran al reindexar) y revoca todas las delegaciones.</li>
+        <li>La rotación es también la forma de pasar los sobres viejos v2, solo clásicos, al formato híbrido v3.</li>
+      </ul>
+    </div></details>
+    <div class="qa"><span class="qa-title">Si te preguntan</span>
+      <details><summary>¿La rotación protege lo que el médico ya descargó?</summary><p>No. Un documento que el médico ya descifró y guardó lo tiene en claro, y ninguna criptografía lo deshace. La rotación protege todo lo que todavía está cifrado en el servidor.</p></details>
+      <details><summary>¿Se podría revocar sin rotar?</summary><p>Es trabajo futuro: con <i>proxy re-encryption</i>, o con claves por época, se podría quitar el acceso a un médico sin que Ana tenga que cambiar todas sus claves.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="chapter" id="cuantica">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 7</span>
+      <h2>El ladrón que puede esperar</h2>
+      <div class="algos"><span class="algo">Shor</span><span class="algo">Grover</span><span class="algo">FIPS 203 / 204</span></div>
+    </div>
+    <p class="scene">Supongamos que el <span class="t-thief">ladrón</span> se lleva hoy la base completa. No puede abrir nada. Pero la guarda… y espera a que exista la <span class="t-quantum">computadora cuántica</span>. Se llama <b>"guardar hoy, descifrar mañana"</b>, y para datos médicos, que tienen que seguir siendo secretos durante décadas, es el riesgo real.</p>
+    <div class="idea"><span class="tag">Idea</span><p><b>Shor</b> rompe por completo todo lo basado en curvas elípticas o en factorizar, como RSA. <b>Grover</b> solo debilita lo simétrico a la mitad. Por eso en BPM lo simétrico ya resistía y lo asimétrico va siempre de a dos: un clásico y un poscuántico.</p></div>
+
+    <div class="demo">
+      <div class="demo-head"><h3>Encendé la computadora cuántica</h3><small>Qué cae y qué queda en pie</small></div>
+      <div class="demo-body">
+        <label class="toggle"><input type="checkbox" id="qc"> La computadora cuántica existe</label>
+        <div class="tbl-wrap" style="max-height:none"><table class="qt"><thead><tr><th>Pieza</th><th>Hoy</th><th>Con computadora cuántica</th></tr></thead><tbody id="qt"></tbody></table></div>
+        <div class="status ok" id="qc-verdict" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <details class="tech"><summary>Lo técnico</summary><div class="inner">
+      <ul>
+        <li><b>Shor</b> resuelve la factorización y el logaritmo discreto en tiempo polinomial. Es una ruptura total de RSA, Diffie-Hellman, ECDH y ECDSA/EdDSA.</li>
+        <li><b>Grover</b> da una aceleración cuadrática de la búsqueda exhaustiva: una clave de n bits pasa a valer n/2. AES-256 queda en unos 128 bits; SHA-256 y HMAC siguen bien.</li>
+        <li><b>Estándares</b>: ML-KEM (FIPS 203) y ML-DSA (FIPS 204), publicados por el NIST en agosto de 2024. Los navegadores ya usan X25519MLKEM768 en TLS.</li>
+        <li><b>Costo en BPM</b>: unos 1,1 KB más por sobre (1181 B frente a 92 B) y unos 3,3 KB más por firma. Es aceptable porque se aplica a claves y tickets, no a documentos.</li>
+        <li><b>Librerías</b>: <code>@noble/post-quantum</code> 0.7.1 en el navegador; <code>crypto/mlkem</code> y <code>crypto/mldsa</code> en Go.</li>
+      </ul>
+    </div></details>
+  </section>
+
+  <!-- ============ 8 ============ -->
+  <section class="chapter" id="abierto">
+    <div class="chap-head">
+      <span class="eyebrow">Capítulo 8</span>
+      <h2>Lo que la criptografía todavía no resuelve</h2>
+    </div>
+    <p class="scene">Ningún sistema real lo resuelve todo. Saber qué queda afuera, y cómo se arreglaría, es parte de entender el diseño.</p>
+    <div class="open-list">
+      <div class="open-item"><b>Las subidas no van firmadas</b><span>ECIES no prueba quién cerró el sobre. Ana no puede verificar con criptografía que un estudio lo subió el Dr. Pérez, y un servidor malicioso podría meterle documentos falsos. Eso además habilita el ataque de <i>file-injection</i> contra la búsqueda.</span><span class="fix">Arreglo: el médico firma cada subida con Ed25519 y ML-DSA, y el navegador de Ana lo verifica.</span></div>
+      <div class="open-item"><b>La búsqueda filtra patrones</b><span>El servidor ve repeticiones y qué documentos se piden, y no hay <i>forward privacy</i>.</span><span class="fix">Arreglo: un esquema con forward privacy, como Sophos. ORAM eliminaría la fuga, pero es muy caro.</span></div>
+      <div class="open-item"><b>Revocar exige rotar</b><span>Sin rotar, un médico que copió K_enc y K_idx sigue pudiendo usarlas con datos robados.</span><span class="fix">Arreglo: proxy re-encryption o claves por época.</span></div>
+      <div class="open-item"><b>El servidor ve la contraseña al iniciar sesión</b><span>Viaja por TLS y se hashea con Argon2id, pero pasa por el servidor.</span><span class="fix">Arreglo: OPAQUE, un PAKE en el que el servidor nunca ve la contraseña.</span></div>
+    </div>
+  </section>
+
+  <!-- ============ Repaso ============ -->
+  <section class="chapter" id="repaso">
+    <div class="chap-head">
+      <span class="eyebrow">Repaso</span>
+      <h2>La historia en diez preguntas</h2>
+    </div>
+    <p>Intentá responder en voz alta antes de abrir cada una.</p>
+    <div class="qa">
+      <details><summary>1. ¿Qué hace cada familia de algoritmos en BPM?</summary><p>Lo simétrico (AES-GCM, HMAC) cifra y busca. Lo asimétrico (X25519 + ML-KEM, Ed25519 + ML-DSA) transporta claves y firma. Argon2id y HKDF fabrican las claves.</p></details>
+      <details><summary>2. ¿De dónde salen las claves de Ana y dónde se guardan?</summary><p>De su contraseña: Argon2id da una semilla y HKDF saca siete claves con etiquetas distintas. No se guardan en ningún lado: se recalculan en cada inicio de sesión.</p></details>
+      <details><summary>3. ¿Qué pasa si alguien cambia un bit de un documento cifrado?</summary><p>El tag de AES-GCM no coincide y el descifrado falla por completo. Nunca devuelve un contenido alterado.</p></details>
+      <details><summary>4. ¿Por qué cada documento tiene su propia clave?</summary><p>Porque así el cifrado híbrido es barato: lo asimétrico mueve solo 32 B y rotar la identidad de Ana no obliga a volver a cifrar documentos. Además, una clave filtrada compromete un solo documento.</p></details>
+      <details><summary>5. ¿Cómo cierra el médico un sobre para Ana sin un secreto previo?</summary><p>Con ECIES: un X25519 efímero y un encapsulado ML-KEM contra las claves públicas de Ana, combinados con HKDF, y AES-GCM para cerrar. Para abrirlo hay que romper los dos.</p></details>
+      <details><summary>6. ¿Qué ve el servidor cuando Ana busca?</summary><p>Etiquetas HMAC (la real más tres señuelos) y listas cifradas. No ve la palabra. Sí ve cuándo se repite una búsqueda y qué documentos se piden después.</p></details>
+      <details><summary>7. ¿Qué protege el nonce del ticket?</summary><p>Contra el reenvío: el servidor guarda cada nonce y rechaza con 409 un ticket repetido.</p></details>
+      <details><summary>8. ¿Por qué revocar no alcanza?</summary><p>Porque el médico ya tuvo las claves simétricas. Revocar es política del servidor; lo criptográfico es rotar la clave maestra.</p></details>
+      <details><summary>9. ¿Qué rompe una computadora cuántica en BPM?</summary><p>Solo las mitades clásicas: X25519 y Ed25519. Las mitades poscuánticas resisten, y AES-256 y HMAC quedan con seguridad suficiente frente a Grover.</p></details>
+      <details><summary>10. ¿Qué le falta a BPM, criptográficamente?</summary><p>Firmar las subidas, forward privacy en la búsqueda, revocar sin rotar y OPAQUE para el inicio de sesión.</p></details>
+    </div>
+
+    <h3 style="margin-top:12px">Los números para tener a mano</h3>
+    <div class="tbl-wrap" style="max-height:none"><table class="cheat"><tbody>
+      <tr><td>Argon2id</td><td>t=3 · m=64 MiB · p=4 · salida 32 B</td></tr>
+      <tr><td>AES-GCM</td><td>clave 256 · IV 96 · tag 128 bits · 28 B de overhead</td></tr>
+      <tr><td>Padding de documentos</td><td>múltiplo de 64 KiB (65 536 B)</td></tr>
+      <tr><td>X25519 / Ed25519</td><td>claves 32 B · firma 64 B · ~128 bits de seguridad</td></tr>
+      <tr><td>ML-KEM-768</td><td>pk 1184 B · ct 1088 B · secreto 32 B</td></tr>
+      <tr><td>ML-DSA-65</td><td>pk 1952 B · firma 3309 B</td></tr>
+      <tr><td>Sobre ECIES v3</td><td>1181 B</td></tr>
+      <tr><td>Ticket</td><td>nonce 16 B · 120 min como máximo · 409 si se repite</td></tr>
+      <tr><td>Búsqueda</td><td>1 etiqueta real + 3 señuelos</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <footer>Basado en el código de BPM (Bitácora Personal Médica), TP final de Criptografía Avanzada. Las demos usan WebCrypto del navegador y nada sale de esta página.</footer>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const te = new TextEncoder(), td = new TextDecoder();
+const subtle = crypto.subtle;
+const hex = b => Array.from(b instanceof Uint8Array ? b : new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const norm = w => w.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- 1 · Siete llaves ---------- */
+const SALT = rand(32);
+$('#salt').textContent = hex(SALT).slice(0, 16) + '…';
+const KEYS = [
+  ['osa/identity-x25519', 32, 'Abrir sobres (X25519)'],
+  ['osa/identity-ed25519', 32, 'Firmar (Ed25519)'],
+  ['osa/identity-mlkem768', 64, 'Abrir sobres, poscuántico (ML-KEM)'],
+  ['osa/identity-mldsa65', 32, 'Firmar, poscuántico (ML-DSA)'],
+  ['osa/k-enc', 32, 'K_enc: cifrar lo propio'],
+  ['osa/k-idx', 32, 'K_idx: índice de búsqueda'],
+  ['osa/k-mask', 32, 'K_mask: reservada'],
+];
+const prevKeys = {};
+let run1 = 0;
+async function derive() {
+  const my = ++run1;
+  const pw = $('#pw').value;
+  const segs = [...document.querySelectorAll('#mill span')];
+  segs.forEach(s => s.classList.remove('on'));
+  if (!pw) { $('#keys').innerHTML = '<li class="note">Escribí una contraseña para fabricar las llaves.</li>'; $('#seed').textContent = '…'; return; }
+  for (let i = 0; i < 3; i++) { await sleep(180); if (my !== run1) return; segs[i].classList.add('on'); }
+  const base = await subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const seed = await subtle.deriveBits({ name: 'PBKDF2', salt: SALT, iterations: 150000, hash: 'SHA-256' }, base, 256);
+  const hk = await subtle.importKey('raw', seed, 'HKDF', false, ['deriveBits']);
+  const rows = [];
+  for (const [info, len, use] of KEYS) {
+    const bits = await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: te.encode(info) }, hk, len * 8);
+    rows.push({ info, use, h: hex(bits) });
+  }
+  if (my !== run1) return;
+  $('#seed').textContent = hex(seed).slice(0, 24) + '…';
+  $('#keys').innerHTML = rows.map(r =>
+    `<li class="key${prevKeys[r.info] && prevKeys[r.info] !== r.h ? ' changed' : ''}"><code class="lbl">${r.info}</code><span class="use">${r.use}</span><code class="val">${r.h.slice(0, 16)}…</code></li>`).join('');
+  rows.forEach(r => { prevKeys[r.info] = r.h; });
+}
+let deb1;
+$('#pw').addEventListener('input', () => { clearTimeout(deb1); deb1 = setTimeout(derive, 350); });
+
+/* ---------- 2 · El cofre ---------- */
+const BLOCK = 65536;
+let box = null;
+function renderPad() {
+  const n = te.encode($('#msg').value).length;
+  const stored = Math.ceil((n + 1 + 28) / BLOCK) * BLOCK;
+  $('#pad-txt').textContent = `Tu texto ocupa ${n.toLocaleString('es-AR')} bytes. En el servidor ocupa ${stored.toLocaleString('es-AR')} bytes, lo mismo que cualquier documento chico.`;
+  $('#pad-bar').style.width = Math.max(0.5, (n / stored) * 100) + '%';
+}
+function renderBox(flipIdx) {
+  const ct = box.ct, body = ct.slice(0, ct.length - 16), tag = ct.slice(ct.length - 16);
+  $('#pkt').hidden = false;
+  $('#p-key').textContent = hex(box.raw).slice(0, 32) + '…';
+  $('#p-iv').textContent = hex(box.iv);
+  const bh = hex(body).slice(0, 48);
+  $('#p-ct').innerHTML = flipIdx === 0 ? `<span class="flip">${bh.slice(0, 2)}</span>${bh.slice(2)}…` : bh + '…';
+  $('#p-tag').textContent = hex(tag);
+}
+function setStatus(el, kind, html) { el.className = 'status ' + kind; el.innerHTML = html; }
+$('#seal').addEventListener('click', async () => {
+  const raw = rand(32), iv = rand(12);
+  const key = await subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode($('#msg').value)));
+  box = { raw, iv, key, ct, tampered: false };
+  renderBox();
+  $('#open').disabled = false; $('#tamper').disabled = false; $('#tamper').textContent = 'Cambiar un bit';
+  setStatus($('#d2-status'), 'info', 'Cofre cerrado con una K_doc nueva. Esto es lo único que ve el servidor: bytes sin sentido.');
+});
+$('#open').addEventListener('click', async () => {
+  try {
+    const pt = await subtle.decrypt({ name: 'AES-GCM', iv: box.iv }, box.key, box.ct);
+    setStatus($('#d2-status'), 'ok', '<b>Abierto.</b> El tag coincide: ' + esc(td.decode(pt)));
+  } catch {
+    setStatus($('#d2-status'), 'bad', '<b>No abre.</b> El tag no coincide: alguien tocó el cofre. AES-GCM rechaza el documento entero, no devuelve "casi" el original.');
+  }
+});
+$('#tamper').addEventListener('click', () => {
+  box.ct[0] ^= 1; box.tampered = !box.tampered;
+  renderBox(box.tampered ? 0 : undefined);
+  $('#tamper').textContent = box.tampered ? 'Deshacer el cambio' : 'Cambiar un bit';
+  setStatus($('#d2-status'), box.tampered ? 'warn' : 'info', box.tampered
+    ? 'Cambiaste un solo bit del primer byte (marcado en rojo). Ahora tratá de abrirlo.'
+    : 'Cambio deshecho. El cofre vuelve a estar intacto.');
+});
+$('#msg').addEventListener('input', renderPad);
+
+/* ---------- 3 · Dos candados ---------- */
+const SEGS = [
+  { n: '03', b: 1, c: 'seg-v', t: '<b>Versión (1 B).</b> <code>0x03</code> indica un sobre híbrido v3. Los v2 y v1 viejos no llevan este byte.' },
+  { n: 'E', b: 32, c: 'seg-x', t: '<b>Clave pública efímera X25519 (32 B).</b> Se genera para este sobre y se descarta. Con ella y su clave privada, Ana recalcula el secreto S₁.' },
+  { n: 'ct ML-KEM', b: 1088, c: 'seg-k', t: '<b>Encapsulado ML-KEM-768 (1088 B).</b> Solo la clave privada ML-KEM de Ana lo abre y obtiene S₂. Es lo que hace al sobre resistente a la computadora cuántica, y es casi todo su tamaño.' },
+  { n: 'IV', b: 12, c: 'seg-a', t: '<b>IV de AES-GCM (12 B).</b> Aleatorio.' },
+  { n: 'K_doc', b: 32, c: 'seg-a', t: '<b>La K_doc cifrada (32 B).</b> Es lo que el sobre protege, cifrado con k = HKDF(S₁‖S₂, sal = E‖PK‖ct).' },
+  { n: 'tag', b: 16, c: 'seg-a', t: '<b>Tag de AES-GCM (16 B).</b> Si alguien altera cualquier parte del sobre, la apertura falla.' },
+];
+const bar = $('#bytebar');
+SEGS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = s.c; b.style.flexGrow = s.b; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `${s.n}<br><span style="font-weight:400">${s.b}</span>`;
+  b.title = `${s.n}: ${s.b} bytes`;
+  b.addEventListener('click', () => {
+    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    setStatus($('#seg-info'), 'info', s.t);
+  });
+  bar.appendChild(b);
+});
+function renderLocks() {
+  const q = $('#tq1').checked, f = $('#tq2').checked;
+  $('#lk1').classList.toggle('broken', q); $('#lk1').querySelector('.st').textContent = q ? 'Roto por Shor' : 'Cerrado';
+  $('#lk2').classList.toggle('broken', f); $('#lk2').querySelector('.st').textContent = f ? 'Roto por la falla' : 'Cerrado';
+  const v = $('#lk-verdict');
+  if (q && f) setStatus(v, 'bad', '<b>El sobre se abre.</b> Hicieron falta las dos rupturas a la vez.');
+  else if (q) setStatus(v, 'ok', '<b>El sobre sigue cerrado.</b> X25519 cayó, pero ML-KEM protege.');
+  else if (f) setStatus(v, 'ok', '<b>El sobre sigue cerrado.</b> ML-KEM falló, pero X25519 protege.');
+  else setStatus(v, 'ok', '<b>El sobre está cerrado.</b> Para abrirlo sin las claves de Ana hay que romper los dos candados.');
+}
+$('#tq1').addEventListener('change', renderLocks); $('#tq2').addEventListener('change', renderLocks);
+renderLocks();
+
+/* ---------- 4 · Búsqueda ---------- */
+const DOCS = [
+  { id: 'doc-4f1a', name: 'Análisis de sangre', words: ['glucosa', 'colesterol', 'hemoglobina'] },
+  { id: 'doc-9c2e', name: 'Electrocardiograma', words: ['ritmo', 'sinusal', 'cardiologia'] },
+  { id: 'doc-b7d0', name: 'Control clínico', words: ['glucosa', 'presion', 'arterial'] },
+  { id: 'doc-21e8', name: 'Ecocardiograma', words: ['cardiologia', 'valvula', 'presion'] },
+];
+const SUGG = ['glucosa', 'cardiologia', 'presion', 'diabetes'];
+let hmacKey, encKey; const index = new Map(); const seen = new Map(); let nSearch = 0;
+async function label(w) {
+  const m = new Uint8Array([...te.encode(norm(w)), 0x01]);
+  return hex(await subtle.sign('HMAC', hmacKey, m));
+}
+async function setupSearch() {
+  hmacKey = await subtle.importKey('raw', rand(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  encKey = await subtle.importKey('raw', rand(32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const words = new Map();
+  DOCS.forEach(d => d.words.forEach(w => { if (!words.has(w)) words.set(w, []); words.get(w).push(d.id); }));
+  for (const [w, ids] of words) {
+    const iv = rand(12);
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, encKey, te.encode(JSON.stringify(ids))));
+    index.set(await label(w), { iv, ct });
+  }
+  renderIndex(new Set());
+}
+function renderIndex(hits) {
+  const labels = [...index.keys()].sort();
+  $('#idx').innerHTML = labels.map(l => `<tr class="${hits.has(l) ? 'hit' : ''}"><td>${l.slice(0, 14)}…</td><td>${hex(index.get(l).ct).slice(0, 14)}…</td></tr>`).join('');
+}
+async function doSearch() {
+  const w = norm($('#q').value);
+  if (!w) { setStatus($('#res'), 'info', 'Escribí una palabra.'); return; }
+  nSearch++;
+  const real = await label(w);
+  const batch = [real];
+  for (let i = 0; i < 3; i++) batch.push(await label('__dummy__' + hex(rand(16))));
+  batch.sort(() => Math.random() - 0.5);
+  const hits = new Set(batch.filter(l => index.has(l)));
+  $('#sent').innerHTML = batch.map(l => `<span class="chip${hits.has(l) ? ' hit' : ''}">${l.slice(0, 10)}…</span>`).join('');
+  renderIndex(hits);
+  let ids = [];
+  for (const l of hits) {
+    const e = index.get(l);
+    ids = ids.concat(JSON.parse(td.decode(await subtle.decrypt({ name: 'AES-GCM', iv: e.iv }, encKey, e.ct))));
+  }
+  const docs = DOCS.filter(d => ids.includes(d.id));
+  setStatus($('#res'), docs.length ? 'ok' : 'info', docs.length
+    ? `El servidor devolvió una lista cerrada; el navegador la abrió con K_enc: <b>${docs.map(d => esc(d.name)).join(', ')}</b>.`
+    : `Ninguna etiqueta coincidió: no hay documentos con "${esc(w)}". El servidor tampoco sabe qué palabra era.`);
+  const leaks = [];
+  const prev = seen.get(real);
+  if (prev) leaks.push(`Búsqueda ${nSearch}: una de las 4 etiquetas ya la había visto en la búsqueda ${prev}. Los señuelos cambiaron, esa no: sabe que repetiste una búsqueda y cuál etiqueta era la real (patrón de búsqueda).`);
+  else leaks.push(`Búsqueda ${nSearch}: recibió 4 etiquetas opacas. No sabe cuál es la real ni qué palabra es.`);
+  if (docs.length) leaks.push(`Después pediste ${docs.map(d => d.id).join(' y ')}: sabe qué documentos responden a esa etiqueta (patrón de acceso).`);
+  seen.set(real, prev || nSearch);
+  const ul = $('#leaks');
+  if (nSearch === 1) ul.innerHTML = '';
+  leaks.reverse().forEach((t, i) => {
+    const li = document.createElement('li');
+    li.textContent = t;
+    if (!prev && i === leaks.length - 1) li.className = 'calm';
+    ul.prepend(li);
+  });
+}
+SUGG.forEach(w => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = w;
+  b.addEventListener('click', () => { $('#q').value = w; doSearch(); });
+  $('#sugg').appendChild(b);
+});
+$('#go').addEventListener('click', doSearch);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+/* ---------- 5 · El permiso ---------- */
+const tk = { nonce: '', signed: '', used: new Set() };
+const tFields = ['#f-pac', '#f-med', '#f-scope', '#f-min'];
+const tMsg = () => ['osa-delegation-v2', tk.nonce, ...tFields.map(f => $(f).value.trim())].join(' | ');
+const sha = async s => hex(await subtle.digest('SHA-256', te.encode(s)));
+let tValid = true;
+async function renderTicket() {
+  const m = tMsg();
+  tValid = (await sha(m)) === tk.signed;
+  $('#t-msg').textContent = m;
+  ['#s-ed', '#s-pq'].forEach((id, i) => {
+    $(id).classList.toggle('bad', !tValid);
+    $(id).textContent = (i ? 'ML-DSA-65' : 'Ed25519') + (tValid ? ' ✓' : ' ✗');
+  });
+}
+function tLog(kind, html) {
+  const li = document.createElement('li');
+  li.className = 'status ' + kind; li.innerHTML = html;
+  $('#t-log').prepend(li);
+  while ($('#t-log').children.length > 4) $('#t-log').lastChild.remove();
+}
+async function signTicket() {
+  tk.nonce = hex(rand(16));
+  tk.signed = await sha(tMsg());
+  await renderTicket();
+}
+tFields.forEach(f => $(f).addEventListener('input', renderTicket));
+$('#resign').addEventListener('click', async () => {
+  await signTicket();
+  tLog('info', 'Ana firmó un ticket nuevo, con un nonce nuevo, sobre los valores actuales.');
+});
+$('#send').addEventListener('click', async () => {
+  await renderTicket();
+  const min = Number($('#f-min').value);
+  if (!tValid) return tLog('bad', '<b>400 · Firmas inválidas.</b> El mensaje no es el que Ana firmó. Para cambiarlo hay que falsificar Ed25519 <i>y</i> ML-DSA-65.');
+  if (!(min >= 1 && min <= 120)) return tLog('bad', '<b>400 · Duración inválida.</b> El servidor no acepta más de 120 minutos, aunque las firmas sean válidas.');
+  if (tk.used.has(tk.nonce)) return tLog('bad', '<b>409 · Nonce repetido.</b> Este ticket ya se usó: es un intento de reenvío.');
+  tk.used.add(tk.nonce);
+  tLog('ok', '<b>201 · Ticket guardado.</b> El servidor verificó las dos firmas. El navegador del Dr. Pérez las vuelve a verificar antes de abrir el sobre. Probá enviarlo otra vez.');
+});
+
+/* ---------- 6 · Revocar ---------- */
+const RV_ROWS = [
+  'El servidor le entrega documentos al Dr. Pérez',
+  'El Dr. Pérez tiene una copia de K_idx y K_enc',
+  'Con esa copia y la base robada, abre documentos',
+  'Ana sigue usando su historia normalmente',
+];
+const RV = [
+  { stage: 'Antes de la consulta', v: [['no', 'No'], ['no', 'No'], ['no', 'No'], ['yes', 'Sí']], t: 'Ana todavía no compartió nada. El Dr. Pérez puede subirle estudios, pero no leer su historia.' },
+  { stage: 'Durante la consulta', v: [['yes', 'Sí'], ['yes', 'Sí'], ['yes', 'Sí'], ['yes', 'Sí']], t: 'Ana firmó el ticket. El Dr. Pérez abrió el sobre y tiene K_idx y K_enc: puede buscar y leer. Es lo que Ana quiso.' },
+  { stage: 'Revocado', v: [['no', 'No'], ['alert', 'Sí, si copió'], ['alert', 'Sí ⚠'], ['yes', 'Sí']], t: '<b>Revocar es política.</b> El servidor ya no le entrega nada, pero si el médico copió las claves y alguien roba la base, esas claves siguen abriendo los sobres simétricos y el índice.' },
+  { stage: 'Clave rotada', v: [['no', 'No'], ['no', 'Solo las viejas'], ['yes', 'No ✓'], ['yes', 'Sí']], t: '<b>Rotar es criptografía.</b> Ana tiene claves nuevas: cada sobre se volvió a cerrar (32 B por documento) y el índice se rehízo. Las claves viejas ya no abren nada de lo que está en el servidor.' },
+];
+let rv = 0;
+function renderRv() {
+  const s = RV[rv];
+  $('#rv-stage').textContent = s.stage;
+  $('#rv-rows').innerHTML = RV_ROWS.map((r, i) => `<div class="st-row"><span>${r}</span><span class="v ${s.v[i][0]}">${s.v[i][1]}</span></div>`).join('');
+  $('#rv-text').innerHTML = s.t;
+  $('#rv-del').disabled = rv !== 0;
+  $('#rv-rev').disabled = rv !== 1;
+  $('#rv-rot').disabled = !(rv === 1 || rv === 2);
+}
+$('#rv-del').addEventListener('click', () => { rv = 1; renderRv(); });
+$('#rv-rev').addEventListener('click', () => { rv = 2; renderRv(); });
+$('#rv-rot').addEventListener('click', () => { rv = 3; renderRv(); });
+$('#rv-reset').addEventListener('click', () => { rv = 0; renderRv(); });
+renderRv();
+
+/* ---------- 7 · Cuántica ---------- */
+const QT = [
+  ['X25519', 'hold', 'brk', 'Roto (Shor)'],
+  ['Ed25519', 'hold', 'brk', 'Roto (Shor)'],
+  ['ML-KEM-768', 'hold', 'hold', 'Resiste'],
+  ['ML-DSA-65', 'hold', 'hold', 'Resiste'],
+  ['AES-256-GCM', 'hold', 'weak', '~128 bits (Grover): alcanza'],
+  ['HMAC · HKDF · SHA-256', 'hold', 'weak', 'Debilitado (Grover): alcanza'],
+  ['Argon2id', 'hold', 'weak', 'Debilitado (Grover): alcanza'],
+  ['Sobre híbrido de BPM', 'hold', 'hold', 'Resiste (queda ML-KEM)'],
+  ['Firma híbrida de BPM', 'hold', 'hold', 'Resiste (queda ML-DSA)'],
+  ['Sobres v2 viejos sin rotar', 'hold', 'brk', 'Roto: solo X25519'],
+];
+function renderQt() {
+  const on = $('#qc').checked;
+  $('#qt').innerHTML = QT.map(([n, , c, txt]) =>
+    `<tr><td>${n}</td><td class="hold">Seguro</td><td class="${on ? c : ''}">${on ? txt : '—'}</td></tr>`).join('');
+  setStatus($('#qc-verdict'), on ? 'warn' : 'ok', on
+    ? '<b>BPM sigue en pie.</b> Caen las mitades clásicas, pero las poscuánticas sostienen sobres y firmas. Ojo con la última fila: los sobres v2 de cuentas que nunca rotaron solo tienen X25519. La rotación los pasa a v3.'
+    : 'Hoy todo es seguro. Encendé la computadora cuántica y mirá qué cae.');
+}
+$('#qc').addEventListener('change', renderQt);
+renderQt();
+
+/* ---------- arranque ---------- */
+renderPad();
+derive();
+setupSearch();
+signTicket();
+</script>
