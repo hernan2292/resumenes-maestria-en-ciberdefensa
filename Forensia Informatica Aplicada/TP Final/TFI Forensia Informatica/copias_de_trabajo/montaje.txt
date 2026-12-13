@@ -1,0 +1,7 @@
+﻿== rm1.vhd  (disco 1, solo lectura: True)
+  particion 1: E:  exFAT  'Authorized USB'  3.73 GB
+== rm2.vhd  (disco 2, solo lectura: True)
+  particion 1: F:  FAT32  'IAMAN $_@'  1 GB
+== pc.vhd  (disco 3, solo lectura: True)
+  particion 1: G:  NTFS  'System Reserved'  0.1 GB
+  particion 2: H:  NTFS  ''  19.9 GB

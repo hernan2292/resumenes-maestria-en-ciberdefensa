@@ -3,6 +3,16 @@ Seguridad en Redes/TP Final/Laboratorio_SRC.ova
 Seguridad en Redes/TPMod/IDS_TPFinal.ova
 Seguridad en Redes/TPMod.rar
 Forensia Informatica Aplicada/l/autopsy.db
+Forensia Informatica Aplicada/TP Final/TFI Forensia Informatica/imagenes/*.E0*
+Forensia Informatica Aplicada/TP Final/TFI Forensia Informatica/copias_de_trabajo/*.iso
+Forensia Informatica Aplicada/TP Final/TFI Forensia Informatica/copias_de_trabajo/*.vhd
 
 # Archivo reservado en Windows, no indexable
 Seguridad en Redes/lab-firewall/NUL
+
+# Pesados y regenerables: salida del carving y binarios de TestDisk/PhotoRec
+Forensia Informatica Aplicada/TP Final/TFI Forensia Informatica/imagenes/recup_dir.1/
+Forensia Informatica Aplicada/TP Final/TFI Forensia Informatica/testdisk-7.3-WIP/
+
+# Archivos de bloqueo de Office
+~$*
