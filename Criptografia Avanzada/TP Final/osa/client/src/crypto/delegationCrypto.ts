@@ -5,7 +5,18 @@
 // (adenda punto 2) para que no puedan alterarse después de firmados.
 // Formato v1 (adenda puntos 21-23): prefijo de dominio + nonce anti-replay,
 // la categoría viaja cifrada con K_enc y el médico verifica la firma.
-import { eciesEncrypt, eciesDecrypt, sign, verify } from './keyExchange';
+// Formato v2 (adenda punto 26): firma híbrida Ed25519 + ML-DSA-65 sobre el
+// mismo mensaje; el ticket sólo es válido si verifican las dos.
+import {
+  eciesEncrypt,
+  eciesDecrypt,
+  sign,
+  verify,
+  pqSign,
+  pqVerify,
+  type RecipientPublicKeys,
+  type RecipientSecretKeys,
+} from './keyExchange';
 import { encryptSmall, decryptSmall } from './aesGcm';
 import { computeScopeLabelHex } from './sseCore';
 import type { ActiveDelegationForDoctorResponse } from '../api/types';
@@ -21,7 +32,7 @@ import {
 } from './encoding';
 
 /** Debe coincidir con DelegationSigningDomain en delegation_service.go. */
-const SIGNING_DOMAIN = 'osa-delegation-v1';
+const SIGNING_DOMAIN = 'osa-delegation-v2';
 
 export type DelegationScope = 'all' | 'restricted';
 
@@ -38,7 +49,8 @@ export interface SignedDelegationFields {
 }
 
 export interface DelegationTicketDraft extends SignedDelegationFields {
-  patientSignatureHex: string;
+  patientSignatureHex: string; // Ed25519, 64 B
+  patientPqSignatureB64: string; // ML-DSA-65, 3309 B
 }
 
 /**
@@ -65,8 +77,9 @@ function canonicalSigningMessage(patientId: string, f: SignedDelegationFields): 
 export interface CreateDelegationParams {
   patientId: string;
   doctorId: string;
-  doctorPublicKey: Uint8Array; // X25519, obtenida vía GET /users/by-code/{code}
+  doctorPublicKeys: RecipientPublicKeys; // X25519 (+ ML-KEM-768), vía GET /users/by-code/{code}
   patientSigningSecretKey: Uint8Array; // Ed25519 SK del paciente, sólo en RAM
+  patientPqSigningSecretKey: Uint8Array; // ML-DSA-65 SK del paciente, sólo en RAM
   kIdx: Uint8Array;
   kEnc: Uint8Array;
   /** Categoría a la que se restringe el acceso; vacía o ausente = todo el historial. */
@@ -84,7 +97,7 @@ export async function createDelegationTicket(params: CreateDelegationParams): Pr
   const validUntil = toRFC3339NoMillis(new Date(now.getTime() + params.durationMinutes * 60_000));
 
   const keyBundle = concatBytes(params.kIdx, params.kEnc); // 64 bytes: K_idx(32) || K_enc(32)
-  const encryptedKeys = await eciesEncrypt(params.doctorPublicKey, keyBundle, 'delegation-keys');
+  const encryptedKeys = await eciesEncrypt(params.doctorPublicKeys, keyBundle, 'delegation-keys');
 
   // El servidor sólo recibe la etiqueta opaca (para filtrar) y el nombre
   // cifrado con K_enc (para mostrarlo al paciente y al médico): nunca la
@@ -102,8 +115,12 @@ export async function createDelegationTicket(params: CreateDelegationParams): Pr
     validUntil,
     encryptedKeysForDoctorB64: bytesToBase64(encryptedKeys),
   };
-  const signature = sign(canonicalSigningMessage(params.patientId, fields), params.patientSigningSecretKey);
-  return { ...fields, patientSignatureHex: bytesToHex(signature) };
+  const message = canonicalSigningMessage(params.patientId, fields);
+  return {
+    ...fields,
+    patientSignatureHex: bytesToHex(sign(message, params.patientSigningSecretKey)),
+    patientPqSignatureB64: bytesToBase64(pqSign(message, params.patientPqSigningSecretKey)),
+  };
 }
 
 /** Cuerpo de POST /api/v1/delegations a partir de un ticket firmado. */
@@ -118,23 +135,29 @@ export function delegationRequestBody(draft: DelegationTicketDraft) {
     valid_from: draft.validFrom,
     valid_until: draft.validUntil,
     patient_signature_hex: draft.patientSignatureHex,
+    patient_pq_signature_base64: draft.patientPqSignatureB64,
   };
 }
 
 /**
- * Verificación del lado del médico (adenda punto 23): antes de usar las
- * claves, reconstruye el mensaje con los campos que devolvió el servidor y
- * verifica la firma con la PK_sig del paciente. Detecta un servidor que
- * haya alterado el alcance o el vencimiento, o que entregue un sobre que
- * no firmó el paciente.
+ * Verificación del lado del médico (adenda puntos 23 y 26): antes de usar
+ * las claves, reconstruye el mensaje con los campos que devolvió el
+ * servidor y verifica LAS DOS firmas del paciente (Ed25519 y ML-DSA-65).
+ * Detecta un servidor que haya alterado el alcance o el vencimiento, o que
+ * entregue un sobre que no firmó el paciente.
  */
 export function verifyDelegationTicket(
   ticket: DelegationTicketDraft,
   patientId: string,
-  patientSigningPublicKey: Uint8Array
+  patientSigningPublicKey: Uint8Array,
+  patientPqSigningPublicKey: Uint8Array
 ): boolean {
   try {
-    return verify(hexToBytes(ticket.patientSignatureHex), canonicalSigningMessage(patientId, ticket), patientSigningPublicKey);
+    const message = canonicalSigningMessage(patientId, ticket);
+    return (
+      verify(hexToBytes(ticket.patientSignatureHex), message, patientSigningPublicKey) &&
+      pqVerify(base64ToBytes(ticket.patientPqSignatureB64), message, patientPqSigningPublicKey)
+    );
   } catch {
     return false;
   }
@@ -152,6 +175,7 @@ export function ticketFromActiveDelegation(active: ActiveDelegationForDoctorResp
     validUntil: active.valid_until,
     encryptedKeysForDoctorB64: active.encrypted_keys_for_doctor_base64,
     patientSignatureHex: active.patient_signature_hex,
+    patientPqSignatureB64: active.patient_pq_signature_base64,
   };
 }
 
@@ -165,14 +189,15 @@ export interface UnwrappedDelegationKeys {
   kEnc: Uint8Array;
 }
 
-/** El médico descifra localmente K_idx||K_enc con su SK_med (sólo en RAM,
- * ver CryptoSessionContext.tsx). Nunca se persiste. */
+/** El médico descifra localmente K_idx||K_enc con sus claves privadas
+ * X25519 y ML-KEM-768 (sólo en RAM, ver CryptoSessionContext.tsx). Nunca
+ * se persiste. */
 export async function unwrapDelegationKeys(
-  doctorSecretKey: Uint8Array,
+  doctorKeys: RecipientSecretKeys,
   encryptedKeysForDoctorB64: string
 ): Promise<UnwrappedDelegationKeys> {
   const raw = base64ToBytes(encryptedKeysForDoctorB64);
-  const bundle = await eciesDecrypt(doctorSecretKey, raw, 'delegation-keys');
+  const bundle = await eciesDecrypt(doctorKeys, raw, 'delegation-keys');
   if (bundle.length !== 64) {
     throw new Error('bundle de claves de delegación con longitud inesperada');
   }

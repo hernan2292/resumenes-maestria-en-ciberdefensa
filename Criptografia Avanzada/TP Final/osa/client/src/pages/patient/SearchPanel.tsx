@@ -59,7 +59,7 @@ export default function SearchPanel() {
     }
     setOpened((prev) => ({ ...prev, [documentId]: 'loading' }));
     try {
-      const decrypted = await fetchAndDecryptOwnDocument(api, session.userId!, documentId, keys.identity.secretKey);
+      const decrypted = await fetchAndDecryptOwnDocument(api, session.userId!, documentId, keys);
       setOpened((prev) => ({ ...prev, [documentId]: decrypted }));
     } catch {
       setOpened((prev) => ({ ...prev, [documentId]: 'error' }));

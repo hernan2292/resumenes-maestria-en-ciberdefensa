@@ -1,4 +1,4 @@
-# OSA — cliente (React + TypeScript + Vite)
+# BPM — cliente (React + TypeScript + Vite)
 
 Portal paciente/médico. Toda la criptografía (Argon2id, HKDF, X25519,
 Ed25519, AES-256-GCM, SSE-2) corre en el navegador — ver `src/crypto/` y

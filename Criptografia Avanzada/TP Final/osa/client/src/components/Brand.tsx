@@ -7,8 +7,8 @@ export default function Brand() {
         <Icon name="shieldCheck" size={20} />
       </span>
       <span className="brand-text">
-        <span className="brand-name">OSA</span>
-        <span className="brand-sub">Historia clínica cifrada</span>
+        <span className="brand-name">BPM</span>
+        <span className="brand-sub">Bitácora Personal Médica</span>
       </span>
     </>
   );

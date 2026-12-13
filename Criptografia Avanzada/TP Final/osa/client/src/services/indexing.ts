@@ -7,6 +7,7 @@ import type { ApiClient } from '../api/client';
 import type { LabelResultResponse } from '../api/types';
 import { base64ToBytes, bytesToBase64 } from '../crypto/encoding';
 import { encryptSmall } from '../crypto/aesGcm';
+import type { RecipientSecretKeys } from '../crypto/keyExchange';
 import { tokenizeAsync } from '../crypto/tokenizeAsync';
 import {
   computeTrapdoorHex,
@@ -116,7 +117,7 @@ export async function searchWords(params: SearchWordsParams): Promise<SearchWord
 export interface ProcessPendingItemParams {
   api: ApiClient;
   patientId: string;
-  identitySecretKey: Uint8Array; // SK_pac
+  patientKeys: RecipientSecretKeys; // SK_pac X25519 (+ ML-KEM-768)
   kIdx: Uint8Array;
   kEnc: Uint8Array;
   documentId: string;
@@ -133,7 +134,7 @@ export async function processPendingIndexItem(params: ProcessPendingItemParams):
     params.api,
     params.patientId,
     params.documentId,
-    params.identitySecretKey
+    params.patientKeys
   );
   const keywords = await tokenizeAsync(`${decrypted.title} ${decrypted.docType} ${decrypted.content}`);
 

@@ -36,6 +36,9 @@ type RekeyInput struct {
 	NewKDFSalt          []byte
 	NewPublicKey        []byte
 	NewSigningPublicKey []byte
+	// Identidad poscuántica nueva (adenda punto 26), también obligatoria.
+	NewKEMPublicKey       []byte
+	NewPQSigningPublicKey []byte
 	// NewIndexEntries: el índice invertido completo del paciente, re-cifrado
 	// client-side con el nuevo K_idx/K_enc. Se sube atómicamente: o se
 	// reemplaza todo o no se cambia nada (evita quedar con un índice mitad
@@ -54,6 +57,9 @@ type RekeyInput struct {
 func (s *RekeyService) Rekey(ctx context.Context, in RekeyInput) error {
 	if len(in.NewPublicKey) != 32 || len(in.NewSigningPublicKey) != 32 {
 		return fmt.Errorf("claves públicas inválidas")
+	}
+	if err := crypto.ValidatePQPublicKeys(in.NewKEMPublicKey, in.NewPQSigningPublicKey); err != nil {
+		return err
 	}
 	if len(in.NewKDFSalt) < 16 {
 		return fmt.Errorf("kdf_salt inválido")
@@ -107,7 +113,7 @@ func (s *RekeyService) Rekey(ctx context.Context, in RekeyInput) error {
 	if err := s.delegations.RevokeAllForPatient(ctx, tx, in.PatientID); err != nil {
 		return err
 	}
-	if err := s.users.RekeyIdentity(ctx, in.PatientID, in.NewPublicKey, in.NewSigningPublicKey, newHash, in.NewKDFSalt); err != nil {
+	if err := s.users.RekeyIdentity(ctx, in.PatientID, in.NewPublicKey, in.NewSigningPublicKey, in.NewKEMPublicKey, in.NewPQSigningPublicKey, newHash, in.NewKDFSalt); err != nil {
 		return err
 	}
 	if err := tx.Commit(ctx); err != nil {

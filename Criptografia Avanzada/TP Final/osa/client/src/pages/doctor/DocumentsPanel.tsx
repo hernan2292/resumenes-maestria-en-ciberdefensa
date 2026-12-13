@@ -10,7 +10,7 @@ import { useCryptoSession } from '../../context/CryptoSessionContext';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import type { PublicUserResponse } from '../../api/types';
-import { base64ToBytes } from '../../crypto/encoding';
+import { recipientFromPublicUser } from '../../crypto/keyExchange';
 import { uploadDocument } from '../../services/documentCrypto';
 import Icon from '../../components/Icon';
 import { ResultNotice } from '../../components/Notice';
@@ -41,7 +41,7 @@ export default function DocumentsPanel() {
       const doc = await uploadDocument({
         api,
         patientId: patient.user_id,
-        patientPublicKey: base64ToBytes(patient.public_key_base64),
+        patientPublicKeys: recipientFromPublicUser(patient),
         title,
         docType,
         contentText: content,
@@ -85,7 +85,7 @@ export default function DocumentsPanel() {
       <form onSubmit={onUpload}>
         <label>
           Código público del paciente
-          <input required placeholder="OSA-XXXX-XXXX" value={patientCode} onChange={(e) => setPatientCode(e.target.value)} />
+          <input required placeholder="BPM-XXXX-XXXX" value={patientCode} onChange={(e) => setPatientCode(e.target.value)} />
         </label>
         <div className="panel-row">
           <label>

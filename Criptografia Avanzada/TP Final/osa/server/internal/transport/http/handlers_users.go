@@ -37,6 +37,9 @@ type publicUserResponse struct {
 	PublicCode             string `json:"public_code"`
 	PublicKeyBase64        string `json:"public_key_base64"`
 	SigningPublicKeyBase64 string `json:"signing_public_key_base64"`
+	// Adenda punto 26; vacías en cuentas que todavía no las registraron.
+	KEMPublicKeyBase64       string `json:"kem_public_key_base64,omitempty"`
+	PQSigningPublicKeyBase64 string `json:"pq_signing_public_key_base64,omitempty"`
 }
 
 // handleGetByPublicCode es el único lookup cruzado permitido (adenda punto
@@ -53,11 +56,16 @@ func (s *Server) handleGetByPublicCode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "error interno")
 		return
 	}
-	writeJSON(w, http.StatusOK, publicUserResponse{
+	resp := publicUserResponse{
 		UserID:                 u.ID.String(),
 		Role:                   string(u.Role),
 		PublicCode:             u.PublicCode,
 		PublicKeyBase64:        base64.StdEncoding.EncodeToString(u.PublicKey),
 		SigningPublicKeyBase64: base64.StdEncoding.EncodeToString(u.SigningPublicKey),
-	})
+	}
+	if u.KEMPublicKey != nil && u.PQSigningPublicKey != nil {
+		resp.KEMPublicKeyBase64 = base64.StdEncoding.EncodeToString(u.KEMPublicKey)
+		resp.PQSigningPublicKeyBase64 = base64.StdEncoding.EncodeToString(u.PQSigningPublicKey)
+	}
+	writeJSON(w, http.StatusOK, resp)
 }

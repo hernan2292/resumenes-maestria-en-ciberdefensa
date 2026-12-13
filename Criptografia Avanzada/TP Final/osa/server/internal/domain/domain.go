@@ -43,6 +43,10 @@ type User struct {
 	KDFSalt           []byte
 	PublicKey         []byte // X25519, 32 bytes
 	SigningPublicKey  []byte // Ed25519, 32 bytes
+	// Mitades poscuánticas (adenda punto 26); nil en cuentas anteriores a la
+	// migración hasta su próximo login.
+	KEMPublicKey       []byte // ML-KEM-768, 1184 bytes
+	PQSigningPublicKey []byte // ML-DSA-65, 1952 bytes
 	TOTPSecretEnc     []byte // secreto TOTP cifrado con clave del servidor (KMS/env), null si no activado
 	TOTPEnabled       bool
 	FailedLoginCount  int
@@ -126,6 +130,7 @@ type AccessDelegation struct {
 	ValidFrom              time.Time
 	ValidUntil             time.Time
 	PatientSignature       []byte // Ed25519 sobre el resto de los campos
+	PatientPQSignature     []byte // ML-DSA-65 sobre el mismo mensaje (adenda punto 26)
 	IsRevoked              bool
 	CreatedAt              time.Time
 }

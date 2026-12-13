@@ -17,7 +17,16 @@ import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { randomBytes, utf8ToBytes } from './encoding';
-import { x25519KeygenFromSeed, ed25519KeygenFromSeed, type X25519KeyPair, type Ed25519KeyPair } from './keyExchange';
+import {
+  x25519KeygenFromSeed,
+  ed25519KeygenFromSeed,
+  mlKemKeygenFromSeed,
+  mlDsaKeygenFromSeed,
+  type X25519KeyPair,
+  type Ed25519KeyPair,
+  type MlKemKeyPair,
+  type MlDsaKeyPair,
+} from './keyExchange';
 
 // Mismos parámetros documentados en la Sección 2.1 de la spec. En JS puro
 // (sin WASM) esto puede tardar unos segundos — se expone onProgress para
@@ -32,6 +41,10 @@ export interface DerivedKeys {
   masterSeed: Uint8Array;
   identity: X25519KeyPair;
   signingIdentity: Ed25519KeyPair;
+  /** ML-KEM-768: mitad poscuántica de los sobres híbridos (adenda punto 26). */
+  kemIdentity: MlKemKeyPair;
+  /** ML-DSA-65: mitad poscuántica de la firma de delegaciones (adenda punto 26). */
+  pqSigningIdentity: MlDsaKeyPair;
   kEnc: Uint8Array;
   kIdx: Uint8Array;
   kMask: Uint8Array;
@@ -52,6 +65,11 @@ export async function deriveKeys(
   // ningún atacante que recupere una subclave puede derivar las demás.
   const identitySeed = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/identity-x25519'), 32);
   const signingSeed = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/identity-ed25519'), 32);
+  // Semillas de las identidades poscuánticas: 64 bytes (d‖z de FIPS 203) y
+  // 32 bytes (ξ de FIPS 204). Como el resto, se re-derivan en cada login y
+  // nunca se guardan.
+  const kemSeed = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/identity-mlkem768'), 64);
+  const pqSigningSeed = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/identity-mldsa65'), 32);
   const kEnc = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/k-enc'), 32);
   const kIdx = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/k-idx'), 32);
   const kMask = hkdf(sha256, masterSeed, undefined, utf8ToBytes('osa/k-mask'), 32);
@@ -60,6 +78,8 @@ export async function deriveKeys(
     masterSeed,
     identity: x25519KeygenFromSeed(identitySeed),
     signingIdentity: ed25519KeygenFromSeed(signingSeed),
+    kemIdentity: mlKemKeygenFromSeed(kemSeed),
+    pqSigningIdentity: mlDsaKeygenFromSeed(pqSigningSeed),
     kEnc,
     kIdx,
     kMask,

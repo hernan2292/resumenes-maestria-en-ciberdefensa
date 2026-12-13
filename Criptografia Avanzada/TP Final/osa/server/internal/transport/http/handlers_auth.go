@@ -17,6 +17,23 @@ type registerRequest struct {
 	KDFSaltBase64          string `json:"kdf_salt_base64"`
 	PublicKeyBase64        string `json:"public_key_base64"`
 	SigningPublicKeyBase64 string `json:"signing_public_key_base64"`
+	pqPublicKeysRequest
+}
+
+// pqPublicKeysRequest: claves públicas poscuánticas (adenda punto 26), en
+// /auth/register y en /users/me/pq-keys.
+type pqPublicKeysRequest struct {
+	KEMPublicKeyBase64       string `json:"kem_public_key_base64"`
+	PQSigningPublicKeyBase64 string `json:"pq_signing_public_key_base64"`
+}
+
+func (p pqPublicKeysRequest) decode() (kem, sig []byte, err error) {
+	kem, err = base64.StdEncoding.DecodeString(p.KEMPublicKeyBase64)
+	if err != nil {
+		return nil, nil, err
+	}
+	sig, err = base64.StdEncoding.DecodeString(p.PQSigningPublicKeyBase64)
+	return kem, sig, err
 }
 
 type registerResponse struct {
@@ -33,7 +50,8 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	salt, err1 := base64.StdEncoding.DecodeString(req.KDFSaltBase64)
 	pubKey, err2 := base64.StdEncoding.DecodeString(req.PublicKeyBase64)
 	signPubKey, err3 := base64.StdEncoding.DecodeString(req.SigningPublicKeyBase64)
-	if err1 != nil || err2 != nil || err3 != nil {
+	kemPubKey, pqSignPubKey, err4 := req.pqPublicKeysRequest.decode()
+	if err1 != nil || err2 != nil || err3 != nil || err4 != nil {
 		writeError(w, http.StatusBadRequest, "campos base64 inválidos")
 		return
 	}
@@ -51,6 +69,8 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		KDFSalt:          salt,
 		PublicKey:        pubKey,
 		SigningPublicKey: signPubKey,
+		KEMPublicKey:       kemPubKey,
+		PQSigningPublicKey: pqSignPubKey,
 	})
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -73,6 +93,9 @@ type loginResponse struct {
 	PublicCode  string `json:"public_code"`
 	KDFSaltB64  string `json:"kdf_salt_base64"`
 	TOTPEnabled bool   `json:"totp_enabled"`
+	// false en cuentas anteriores a la adenda 26: el cliente debe llamar a
+	// /users/me/pq-keys con las claves que deriva de la contraseña.
+	PQKeysRegistered bool `json:"pq_keys_registered"`
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -107,7 +130,32 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		PublicCode:  result.User.PublicCode,
 		KDFSaltB64:  base64.StdEncoding.EncodeToString(result.User.KDFSalt),
 		TOTPEnabled: result.User.TOTPEnabled,
+		PQKeysRegistered: result.User.KEMPublicKey != nil && result.User.PQSigningPublicKey != nil,
 	})
+}
+
+// handleRegisterPQKeys: una cuenta anterior a la adenda 26 registra sus
+// claves públicas ML-KEM-768 y ML-DSA-65 justo después de iniciar sesión.
+func (s *Server) handleRegisterPQKeys(w http.ResponseWriter, r *http.Request) {
+	var req pqPublicKeysRequest
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	kem, sig, err := req.decode()
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "campos base64 inválidos")
+		return
+	}
+	userID, _ := userIDFrom(r)
+	if err := s.Auth.RegisterPQKeys(r.Context(), userID, kem, sig); err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, service.ErrPQKeysAlreadySet) {
+			status = http.StatusConflict
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"registered": true})
 }
 
 type totpSetupResponse struct {

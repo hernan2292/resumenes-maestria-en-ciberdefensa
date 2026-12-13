@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
+	ossocrypto "github.com/osa-project/server/internal/crypto"
 	"github.com/osa-project/server/internal/domain"
 	"github.com/osa-project/server/internal/repository/postgres"
 )
@@ -27,9 +28,10 @@ var (
 // DelegationSigningDomain encabeza todo mensaje firmado de delegación
 // (adenda punto 21): separa el dominio de estas firmas de cualquier otro
 // uso de la clave Ed25519 del paciente y versiona el formato.
-const DelegationSigningDomain = "osa-delegation-v1"
+const DelegationSigningDomain = "osa-delegation-v2"
 
 const (
+	mldsa65SignatureSize    = 3309
 	delegationNonceSize     = 16
 	maxScopeNameEncryptedSz = 512
 )
@@ -54,7 +56,8 @@ type CreateDelegationInput struct {
 	EncryptedKeysForDoctor []byte
 	ValidFrom              time.Time
 	ValidUntil             time.Time
-	PatientSignature       []byte
+	PatientSignature       []byte // Ed25519
+	PatientPQSignature     []byte // ML-DSA-65 sobre el mismo mensaje (adenda punto 26)
 }
 
 // CanonicalSigningMessage arma el mensaje que el paciente firma con su
@@ -121,6 +124,9 @@ func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput
 	if err := validateScope(in); err != nil {
 		return nil, err
 	}
+	if len(in.PatientSignature) != ed25519.SignatureSize || len(in.PatientPQSignature) != mldsa65SignatureSize {
+		return nil, ErrInvalidSignature
+	}
 
 	patient, err := s.users.GetByID(ctx, in.PatientID)
 	if err != nil {
@@ -144,6 +150,12 @@ func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput
 	if !ed25519.Verify(ed25519.PublicKey(patient.SigningPublicKey), msg, in.PatientSignature) {
 		return nil, ErrInvalidSignature
 	}
+	// Firma híbrida (adenda punto 26): también tiene que verificar la
+	// ML-DSA-65. Un paciente sin clave poscuántica no puede delegar; el
+	// cliente la registra en el login, así que en la práctica no ocurre.
+	if patient.PQSigningPublicKey == nil || !ossocrypto.VerifyMLDSA65(patient.PQSigningPublicKey, msg, in.PatientPQSignature) {
+		return nil, ErrInvalidSignature
+	}
 
 	d := &domain.AccessDelegation{
 		PatientID:              in.PatientID,
@@ -156,6 +168,7 @@ func (s *DelegationService) Create(ctx context.Context, in CreateDelegationInput
 		ValidFrom:              in.ValidFrom,
 		ValidUntil:             in.ValidUntil,
 		PatientSignature:       in.PatientSignature,
+		PatientPQSignature:     in.PatientPQSignature,
 	}
 	if err := s.delegations.Create(ctx, d); err != nil {
 		if errors.Is(err, postgres.ErrDuplicateNonce) {

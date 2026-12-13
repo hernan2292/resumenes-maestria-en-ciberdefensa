@@ -26,7 +26,7 @@ func NewTOTPManager(encKey []byte) *TOTPManager {
 
 func (m *TOTPManager) GenerateSecret(accountEmail string) (secret string, encryptedForStorage []byte, err error) {
 	key, err := totp.Generate(totp.GenerateOpts{
-		Issuer:      "OSA Historial Médico",
+		Issuer:      "BPM Bitácora Personal Médica",
 		AccountName: accountEmail,
 	})
 	if err != nil {
@@ -54,7 +54,7 @@ func (m *TOTPManager) URI(encryptedSecret []byte, accountEmail string) (string, 
 	}
 	key, err := otp.NewKeyFromURL(fmt.Sprintf(
 		"otpauth://totp/%s:%s?secret=%s&issuer=%s",
-		"OSA", accountEmail, string(secretBytes), "OSA",
+		"BPM", accountEmail, string(secretBytes), "BPM",
 	))
 	if err != nil {
 		return "", err

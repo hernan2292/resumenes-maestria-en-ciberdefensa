@@ -7,11 +7,20 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { ApiClient } from '../api/client';
 import type { LoginResponse, RegisterResponse } from '../api/types';
-import { deriveKeys, generateKDFSalt } from '../crypto/keyDerivation';
+import { deriveKeys, generateKDFSalt, type DerivedKeys } from '../crypto/keyDerivation';
 import { base64ToBytes, bytesToBase64 } from '../crypto/encoding';
 import { useCryptoSession } from './CryptoSessionContext';
 
 export type Role = 'patient' | 'doctor' | 'clinic_admin';
+
+/** Claves públicas poscuánticas tal como las reciben /auth/register y
+ * /users/me/pq-keys (adenda punto 26). */
+function pqPublicKeysBody(keys: DerivedKeys) {
+  return {
+    kem_public_key_base64: bytesToBase64(keys.kemIdentity.publicKey),
+    pq_signing_public_key_base64: bytesToBase64(keys.pqSigningIdentity.publicKey),
+  };
+}
 
 interface AuthContextValue {
   api: ApiClient;
@@ -50,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       kdf_salt_base64: bytesToBase64(kdfSalt),
       public_key_base64: bytesToBase64(keys.identity.publicKey),
       signing_public_key_base64: bytesToBase64(keys.signingIdentity.publicKey),
+      ...pqPublicKeysBody(keys),
     });
   };
 
@@ -64,6 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const kdfSalt = base64ToBytes(result.kdf_salt_base64);
     const keys = await deriveKeys(password, kdfSalt, onProgress);
 
+    // Cuenta creada antes de la adenda 26: registra ahora sus claves
+    // poscuánticas, derivadas de la misma contraseña. El servidor sólo lo
+    // acepta una vez (después sólo cambian con una rotación de clave).
+    if (!result.pq_keys_registered) {
+      const authed = new ApiClient({ getToken: () => result.access_token });
+      await authed.post('/api/v1/users/me/pq-keys', pqPublicKeysBody(keys));
+    }
+
     if (result.role === 'patient') {
       session.setPatientSession({
         token: result.access_token,
@@ -75,6 +93,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           kMask: keys.kMask,
           identity: keys.identity,
           signingIdentity: keys.signingIdentity,
+          kemIdentity: keys.kemIdentity,
+          pqSigningIdentity: keys.pqSigningIdentity,
         },
       });
     } else {
@@ -82,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: result.access_token,
         userId: result.user_id,
         publicCode: result.public_code,
-        keys: { identity: keys.identity },
+        keys: { identity: keys.identity, kemIdentity: keys.kemIdentity },
       });
       // Las claves de cifrado del historial (kEnc/kIdx/kMask) y la
       // identidad de firma no tienen uso para un médico sobre SU propia
@@ -93,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       keys.kIdx.fill(0);
       keys.kMask.fill(0);
       keys.signingIdentity.secretKey.fill(0);
+      keys.pqSigningIdentity.secretKey.fill(0);
     }
 
     return result;

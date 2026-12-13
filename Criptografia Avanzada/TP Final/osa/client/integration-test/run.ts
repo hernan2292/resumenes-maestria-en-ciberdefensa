@@ -11,6 +11,7 @@
 import { ApiClient, ApiError } from '../src/api/client';
 import { deriveKeys, generateKDFSalt } from '../src/crypto/keyDerivation';
 import { bytesToBase64, base64ToBytes } from '../src/crypto/encoding';
+import { recipientFromPublicUser } from '../src/crypto/keyExchange';
 import {
   createDelegationTicket,
   decryptScopeName,
@@ -124,11 +125,23 @@ async function main() {
     kdf_salt_base64: bytesToBase64(patientKdfSalt),
     public_key_base64: bytesToBase64(patientKeys.identity.publicKey),
     signing_public_key_base64: bytesToBase64(patientKeys.signingIdentity.publicKey),
+    kem_public_key_base64: bytesToBase64(patientKeys.kemIdentity.publicKey),
+    pq_signing_public_key_base64: bytesToBase64(patientKeys.pqSigningIdentity.publicKey),
   });
-  ok('paciente registrado con public_code', /^OSA-/.test(patientReg.public_code), patientReg.public_code);
+  ok('paciente registrado con public_code', /^BPM-/.test(patientReg.public_code), patientReg.public_code);
+  await expectApiError('registro sin claves poscuánticas -> 400 (adenda punto 26)', 400, () =>
+    api.post('/api/v1/auth/register', {
+      email: `sin-pq-${Date.now()}@example.test`,
+      password: patientPassword,
+      role: 'patient',
+      kdf_salt_base64: bytesToBase64(patientKdfSalt),
+      public_key_base64: bytesToBase64(patientKeys.identity.publicKey),
+      signing_public_key_base64: bytesToBase64(patientKeys.signingIdentity.publicKey),
+    })
+  );
 
   const patientLogin = await api.post<LoginResponse>('/api/v1/auth/login', { email: patientEmail, password: patientPassword });
-  ok('login de paciente exitoso', patientLogin.role === 'patient');
+  ok('login de paciente exitoso', patientLogin.role === 'patient' && patientLogin.pq_keys_registered);
   bearer = patientLogin.access_token;
   let patientApi = apiAs();
   const patientId = patientLogin.user_id;
@@ -148,13 +161,21 @@ async function main() {
     kdf_salt_base64: bytesToBase64(doctorKdfSalt),
     public_key_base64: bytesToBase64(doctorKeys.identity.publicKey),
     signing_public_key_base64: bytesToBase64(doctorKeys.signingIdentity.publicKey),
+    kem_public_key_base64: bytesToBase64(doctorKeys.kemIdentity.publicKey),
+    pq_signing_public_key_base64: bytesToBase64(doctorKeys.pqSigningIdentity.publicKey),
   });
-  ok('médico registrado con public_code', /^OSA-/.test(doctorReg.public_code));
+  ok('médico registrado con public_code', /^BPM-/.test(doctorReg.public_code));
 
   const doctorLogin = await api.post<LoginResponse>('/api/v1/auth/login', { email: doctorEmail, password: doctorPassword });
   bearer = doctorLogin.access_token;
   let doctorApi = apiAs();
   const doctorId = doctorLogin.user_id;
+  await expectApiError('las claves poscuánticas no se pueden reemplazar sin rotar -> 409', 409, () =>
+    doctorApi.post('/api/v1/users/me/pq-keys', {
+      kem_public_key_base64: bytesToBase64(doctorKeys.kemIdentity.publicKey),
+      pq_signing_public_key_base64: bytesToBase64(doctorKeys.pqSigningIdentity.publicKey),
+    })
+  );
 
   // --- 3. Paciente sube un documento propio (indexado en el acto) ---
   console.log('\n3. Paciente sube y busca un documento propio');
@@ -163,7 +184,7 @@ async function main() {
   const uploaded = await uploadDocument({
     api: patientApi,
     patientId,
-    patientPublicKey: patientKeys.identity.publicKey,
+    patientPublicKeys: { x25519: patientKeys.identity.publicKey, mlkem: patientKeys.kemIdentity.publicKey },
     title: 'Análisis de sangre',
     docType: 'lab_result',
     contentText: 'Glucosa en ayunas: 95 mg/dL. Colesterol total: 180 mg/dL.',
@@ -171,6 +192,13 @@ async function main() {
     liveKeys: { kIdx: patientKeys.kIdx, kEnc: patientKeys.kEnc },
   });
   ok('documento subido', !!uploaded.document_id);
+  const storedDoc = await patientApi.get<DocumentResponse>(`/api/v1/documents/${uploaded.document_id}?patient_id=${patientId}`);
+  const uploadedEnvelope = base64ToBytes(storedDoc.encrypted_key_envelope_base64);
+  ok(
+    'el sobre de K_doc es híbrido X25519 + ML-KEM-768 (v3, 1181 B)',
+    uploadedEnvelope[0] === 0x03 && uploadedEnvelope.length === 1 + 32 + 1088 + 12 + 32 + 16,
+    `primer byte ${uploadedEnvelope[0]}, ${uploadedEnvelope.length} B`
+  );
 
   const searchOwn = await searchWords({
     api: patientApi,
@@ -182,7 +210,7 @@ async function main() {
   });
   ok('búsqueda propia encuentra el documento', searchOwn[0]?.documentIds.includes(uploaded.document_id) ?? false);
 
-  const decryptedOwn = await fetchAndDecryptOwnDocument(patientApi, patientId, uploaded.document_id, patientKeys.identity.secretKey);
+  const decryptedOwn = await fetchAndDecryptOwnDocument(patientApi, patientId, uploaded.document_id, patientKeys);
   ok('paciente puede descifrar su propio documento', decryptedOwn.content.includes('Glucosa'));
 
   // --- 4. Sin TOTP, el médico NO puede consumir delegación (adenda #18) ---
@@ -191,8 +219,9 @@ async function main() {
   const draft1 = await createDelegationTicket({
     patientId,
     doctorId,
-    doctorPublicKey: doctorKeys.identity.publicKey,
+    doctorPublicKeys: { x25519: doctorKeys.identity.publicKey, mlkem: doctorKeys.kemIdentity.publicKey },
     patientSigningSecretKey: patientKeys.signingIdentity.secretKey,
+    patientPqSigningSecretKey: patientKeys.pqSigningIdentity.secretKey,
     kIdx: patientKeys.kIdx,
     kEnc: patientKeys.kEnc,
     category: 'endocrinologia',
@@ -203,6 +232,13 @@ async function main() {
   ok(
     'el servidor sólo guarda "restricted" y el nombre cifrado (adenda punto 22)',
     delegation1.scope === 'restricted' && !JSON.stringify(delegation1).includes('endocrinologia')
+  );
+  const pqSigBytes = base64ToBytes(draft1.patientPqSignatureB64);
+  pqSigBytes[100] ^= 1;
+  await expectApiError('el servidor rechaza una firma ML-DSA alterada -> 400 (adenda punto 26)', 400, () =>
+    // Mismo ticket con la Ed25519 intacta: sólo puede fallar por la ML-DSA (se
+    // verifica antes de mirar si el nonce ya se usó).
+    patientApi.post('/api/v1/delegations', { ...delegationRequestBody(draft1), patient_pq_signature_base64: bytesToBase64(pqSigBytes) })
   );
   await expectApiError('reenviar el mismo ticket firmado -> 409 (adenda punto 21)', 409, () =>
     patientApi.post('/api/v1/delegations', delegationRequestBody(draft1))
@@ -227,14 +263,28 @@ async function main() {
 
   const active = await doctorApi.get<ActiveDelegationForDoctorResponse>(`/api/v1/delegations/active?patient_id=${patientId}`);
   ok('con TOTP, GET /delegations/active ahora funciona', active.id === delegation1.id);
+  const patientPublicForDoctor = await doctorApi.get<PublicUserResponse>(`/api/v1/users/by-code/${patientReg.public_code}`);
+  ok(
+    'by-code entrega las claves públicas ML-KEM-768 y ML-DSA-65',
+    base64ToBytes(patientPublicForDoctor.kem_public_key_base64 ?? '').length === 1184 &&
+      base64ToBytes(patientPublicForDoctor.pq_signing_public_key_base64 ?? '').length === 1952
+  );
   const patientSigningPk = patientKeys.signingIdentity.publicKey;
+  const patientPqSigningPk = patientKeys.pqSigningIdentity.publicKey;
   const ticket = ticketFromActiveDelegation(active);
-  ok('médico verifica la firma Ed25519 del paciente (adenda punto 23)', verifyDelegationTicket(ticket, patientId, patientSigningPk));
+  ok(
+    'médico verifica las dos firmas del paciente, Ed25519 y ML-DSA-65 (adenda puntos 23 y 26)',
+    verifyDelegationTicket(ticket, patientId, patientSigningPk, patientPqSigningPk)
+  );
   ok(
     'un vencimiento alterado por el servidor invalida la firma',
-    !verifyDelegationTicket({ ...ticket, validUntil: '2099-01-01T00:00:00Z' }, patientId, patientSigningPk)
+    !verifyDelegationTicket({ ...ticket, validUntil: '2099-01-01T00:00:00Z' }, patientId, patientSigningPk, patientPqSigningPk)
   );
-  const unwrapped = await unwrapDelegationKeys(doctorKeys.identity.secretKey, active.encrypted_keys_for_doctor_base64);
+  ok(
+    'sin la firma ML-DSA correcta el ticket no verifica aunque la Ed25519 sea válida',
+    !verifyDelegationTicket({ ...ticket, patientPqSignatureB64: bytesToBase64(pqSigBytes) }, patientId, patientSigningPk, patientPqSigningPk)
+  );
+  const unwrapped = await unwrapDelegationKeys(doctorKeys, active.encrypted_keys_for_doctor_base64);
   ok('médico descifra K_idx/K_enc de la delegación', unwrapped.kIdx.length === 32 && unwrapped.kEnc.length === 32);
   ok(
     'médico descifra el nombre de la categoría con K_enc',
@@ -269,7 +319,7 @@ async function main() {
   const asyncUpload = await uploadDocument({
     api: doctorApi,
     patientId,
-    patientPublicKey: base64ToBytes(patientPublic.public_key_base64),
+    patientPublicKeys: recipientFromPublicUser(patientPublic),
     title: 'Informe de laboratorio externo',
     docType: 'lab_result',
     contentText: 'Hemoglobina glicosilada: 5.4%.',
@@ -286,7 +336,7 @@ async function main() {
   await processPendingIndexItem({
     api: patientApi,
     patientId,
-    identitySecretKey: patientKeys.identity.secretKey,
+    patientKeys,
     kIdx: patientKeys.kIdx,
     kEnc: patientKeys.kEnc,
     documentId: asyncUpload.document_id,
@@ -320,7 +370,7 @@ async function main() {
     api: patientApi,
     patientId,
     newPassword,
-    oldIdentitySecretKey: patientKeys.identity.secretKey,
+    oldKeys: patientKeys,
   });
   ok('rekey re-envolvió ambos documentos existentes', outcome.documentsRewrapped === 2, `documentsRewrapped=${outcome.documentsRewrapped}`);
 
@@ -333,9 +383,9 @@ async function main() {
   patientApi = apiAs();
   ok('login con password nueva funciona', loginAfterRekey.role === 'patient');
 
-  const doc1AfterRekey = await fetchAndDecryptOwnDocument(patientApi, patientId, uploaded.document_id, outcome.newKeys.identity.secretKey);
+  const doc1AfterRekey = await fetchAndDecryptOwnDocument(patientApi, patientId, uploaded.document_id, outcome.newKeys);
   ok('documento 1 sigue siendo descifrable con la identidad nueva', doc1AfterRekey.content.includes('Glucosa'));
-  const doc2AfterRekey = await fetchAndDecryptOwnDocument(patientApi, patientId, asyncUpload.document_id, outcome.newKeys.identity.secretKey);
+  const doc2AfterRekey = await fetchAndDecryptOwnDocument(patientApi, patientId, asyncUpload.document_id, outcome.newKeys);
   ok('documento 2 sigue siendo descifrable con la identidad nueva', doc2AfterRekey.content.includes('Hemoglobina'));
 
   const searchAfterRekey = await searchWords({

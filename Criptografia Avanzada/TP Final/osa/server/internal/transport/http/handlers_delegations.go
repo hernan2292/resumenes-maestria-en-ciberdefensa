@@ -23,6 +23,7 @@ type createDelegationRequest struct {
 	ValidFrom                  string `json:"valid_from"` // RFC3339
 	ValidUntil                 string `json:"valid_until"`
 	PatientSignatureHex        string `json:"patient_signature_hex"`
+	PatientPQSignatureB64      string `json:"patient_pq_signature_base64"` // ML-DSA-65 (adenda punto 26)
 }
 
 // delegationResponse incluye todos los campos firmados salvo la firma y el
@@ -69,6 +70,11 @@ func (s *Server) handleCreateDelegation(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "patient_signature_hex inválido")
 		return
 	}
+	pqSignature, err := base64.StdEncoding.DecodeString(req.PatientPQSignatureB64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "patient_pq_signature_base64 inválido")
+		return
+	}
 	nonce, err := hex.DecodeString(req.NonceHex)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "nonce_hex inválido")
@@ -104,6 +110,7 @@ func (s *Server) handleCreateDelegation(w http.ResponseWriter, r *http.Request) 
 		ValidFrom:              validFrom,
 		ValidUntil:             validUntil,
 		PatientSignature:       signature,
+		PatientPQSignature:     pqSignature,
 	})
 	if err != nil {
 		status := http.StatusBadRequest
@@ -190,10 +197,12 @@ func (s *Server) handleGetActiveDelegationForDoctor(w http.ResponseWriter, r *ht
 		delegationResponse
 		EncryptedKeysForDoctorBase64 string `json:"encrypted_keys_for_doctor_base64"`
 		PatientSignatureHex          string `json:"patient_signature_hex"`
+		PatientPQSignatureBase64     string `json:"patient_pq_signature_base64"`
 	}{
 		delegationResponse:          toDelegationResponse(d),
 		EncryptedKeysForDoctorBase64: base64.StdEncoding.EncodeToString(d.EncryptedKeysForDoctor),
 		PatientSignatureHex:          hex.EncodeToString(d.PatientSignature),
+		PatientPQSignatureBase64:     base64.StdEncoding.EncodeToString(d.PatientPQSignature),
 	})
 }
 

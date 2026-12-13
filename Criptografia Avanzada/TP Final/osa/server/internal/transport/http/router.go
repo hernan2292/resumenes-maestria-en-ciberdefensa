@@ -18,6 +18,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	// --- Usuarios ---
 	mux.Handle("GET /api/v1/users/me", s.authed(s.handleMe))
 	mux.Handle("GET /api/v1/users/by-code/{code}", s.authed(s.handleGetByPublicCode))
+	mux.Handle("POST /api/v1/users/me/pq-keys", s.authed(s.handleRegisterPQKeys))
 
 	// --- Documentos ---
 	// Cualquier rol autenticado puede subir (paciente a sí mismo, o

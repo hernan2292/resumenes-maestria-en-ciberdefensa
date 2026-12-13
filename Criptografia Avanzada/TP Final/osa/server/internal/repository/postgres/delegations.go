@@ -28,11 +28,11 @@ func (r *DelegationRepository) Create(ctx context.Context, d *domain.AccessDeleg
 	err := r.pool.QueryRow(ctx, `
 		INSERT INTO access_delegations
 			(patient_id, doctor_id, scope, scope_label, scope_name_encrypted, ticket_nonce,
-			 encrypted_keys_for_doctor, valid_from, valid_until, patient_signature)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+			 encrypted_keys_for_doctor, valid_from, valid_until, patient_signature, patient_pq_signature)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		RETURNING id, created_at
 	`, d.PatientID, d.DoctorID, d.Scope, d.ScopeLabel, d.ScopeNameEncrypted, d.Nonce,
-		d.EncryptedKeysForDoctor, d.ValidFrom, d.ValidUntil, d.PatientSignature,
+		d.EncryptedKeysForDoctor, d.ValidFrom, d.ValidUntil, d.PatientSignature, d.PatientPQSignature,
 	).Scan(&d.ID, &d.CreatedAt)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "idx_delegations_ticket_nonce" {
@@ -42,13 +42,13 @@ func (r *DelegationRepository) Create(ctx context.Context, d *domain.AccessDeleg
 }
 
 const delegationColumns = `id, patient_id, doctor_id, scope, scope_label, scope_name_encrypted, ticket_nonce,
-	encrypted_keys_for_doctor, valid_from, valid_until, patient_signature, is_revoked, created_at`
+	encrypted_keys_for_doctor, valid_from, valid_until, patient_signature, patient_pq_signature, is_revoked, created_at`
 
 func scanDelegation(row pgx.Row) (*domain.AccessDelegation, error) {
 	var d domain.AccessDelegation
 	err := row.Scan(
 		&d.ID, &d.PatientID, &d.DoctorID, &d.Scope, &d.ScopeLabel, &d.ScopeNameEncrypted, &d.Nonce,
-		&d.EncryptedKeysForDoctor, &d.ValidFrom, &d.ValidUntil, &d.PatientSignature, &d.IsRevoked, &d.CreatedAt,
+		&d.EncryptedKeysForDoctor, &d.ValidFrom, &d.ValidUntil, &d.PatientSignature, &d.PatientPQSignature, &d.IsRevoked, &d.CreatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound

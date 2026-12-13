@@ -1,4 +1,4 @@
-# OSA — servidor (Go)
+# BPM — servidor (Go)
 
 Custodio ciego: recibe y guarda blobs cifrados, índices invertidos cifrados
 y sobres de clave cifrados, pero nunca ve contenido en claro, claves de

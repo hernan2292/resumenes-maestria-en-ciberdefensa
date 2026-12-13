@@ -16,6 +16,9 @@ export interface LoginResponse {
   public_code: string;
   kdf_salt_base64: string;
   totp_enabled: boolean;
+  /** false en cuentas anteriores a la adenda 26: el cliente sube sus claves
+   * poscuánticas (derivadas de la contraseña) justo después del login. */
+  pq_keys_registered: boolean;
 }
 
 export interface MeResponse {
@@ -32,6 +35,10 @@ export interface PublicUserResponse {
   public_code: string;
   public_key_base64: string;
   signing_public_key_base64: string;
+  /** ML-KEM-768 y ML-DSA-65 (adenda 26); ausentes en cuentas que todavía no
+   * volvieron a iniciar sesión desde la migración. */
+  kem_public_key_base64?: string;
+  pq_signing_public_key_base64?: string;
 }
 
 export interface DocumentResponse {
@@ -68,6 +75,7 @@ export interface DelegationResponse {
 export interface ActiveDelegationForDoctorResponse extends DelegationResponse {
   encrypted_keys_for_doctor_base64: string;
   patient_signature_hex: string;
+  patient_pq_signature_base64: string;
 }
 
 export interface LabelResultResponse {

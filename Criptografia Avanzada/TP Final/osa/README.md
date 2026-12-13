@@ -1,10 +1,13 @@
-# OSA — Historia clínica de conocimiento cero (Zero-Knowledge EHR/PHR)
+# BPM — Bitácora Personal Médica: historia clínica de conocimiento cero (Zero-Knowledge EHR/PHR)
+
+> El proyecto se llamó OSA hasta diciembre de 2026. Las etiquetas criptográficas internas (`osa/...`, `osa-delegation-v2`) y los nombres de infraestructura (carpeta, módulo Go, proyecto de Docker, base `osa_dev`) conservan ese nombre a propósito: ver el punto 27 de la adenda.
 
 MVP funcional completo de una plataforma de historia clínica donde el
 servidor es un **custodio ciego**: nunca ve contenido médico en claro,
 claves de cifrado, ni las palabras que un paciente o médico busca. Toda la
 criptografía (derivación de claves con Argon2id, cifrado AES-256-GCM,
-delegación temporal firmada con Ed25519/X25519, búsqueda simétrica cifrada
+delegación temporal con firma híbrida Ed25519 + ML-DSA-65, sobres híbridos
+X25519 + ML-KEM-768 (criptografía poscuántica), búsqueda simétrica cifrada
 SSE-2) corre en el navegador. Implementa
 `docs/ESPECIFICACION_TECNICA_SSE2.md`, con 20 correcciones de seguridad y
 de corrección documentadas en `docs/ADENDA_SEGURIDAD_Y_CORRECCIONES.md` —
@@ -95,7 +98,8 @@ médico delegado, subir un documento sin delegación activa y verificar que
 queda "por indexar" hasta que el paciente lo procesa, revocar la
 delegación, y rotar la clave maestra del paciente verificando que **todo**
 el historial sigue siendo legible después (esto ejercita directamente la
-corrección del punto 19 de la adenda). 32 verificaciones, todas en verde en
+corrección del punto 19 de la adenda). También verifica los sobres híbridos
+y la doble firma poscuántica (punto 26). 38 verificaciones, todas en verde en
 la última corrida.
 
 ## Seguridad y privacidad
@@ -114,8 +118,12 @@ garantías centrales:
   revocable en un click, restringible por categoría clínica sin que el
   servidor conozca la categoría, y requiere segundo factor (TOTP)
   obligatorio antes de poder consumirse. El ticket está firmado con Ed25519
-  (con nonce anti-replay) y el médico verifica esa firma antes de usar las
-  claves.
+  y ML-DSA-65 (con nonce anti-replay) y el médico verifica las dos firmas
+  antes de usar las claves.
+- La criptografía asimétrica es híbrida y poscuántica: los sobres de clave
+  combinan X25519 con ML-KEM-768 (FIPS 203) y las firmas Ed25519 con
+  ML-DSA-65 (FIPS 204), contra el riesgo de "guardar hoy, descifrar
+  mañana" con una computadora cuántica.
 - Las claves de sesión viven sólo en RAM del navegador (nunca
   `localStorage`), con auto-bloqueo a los 10 minutos de inactividad.
 - La rotación soberana de clave maestra (por sospecha de compromiso) revoca

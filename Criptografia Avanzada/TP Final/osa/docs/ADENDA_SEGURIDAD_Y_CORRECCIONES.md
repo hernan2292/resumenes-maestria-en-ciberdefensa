@@ -171,7 +171,7 @@ correo de pacientes y médicos (un problema de privacidad en sí mismo para
 una plataforma de salud).
 
 **Corrección:** cada usuario recibe al registrarse un `public_code`
-aleatorio no adivinable (ej. `OSA-7F3K-9QRT`, 40 bits de entropía — ver
+aleatorio no adivinable (ej. `BPM-7F3K-9QRT`; `OSA-…` en cuentas anteriores al punto 27; 40 bits de entropía — ver
 punto 25), pensado
 para compartirse verbalmente o por QR en el consultorio. Todo lookup
 cruzado (médico busca paciente, paciente busca médico para delegar) se hace
@@ -426,6 +426,93 @@ cifrar para una PK).
 - **No implementado de la spec:** PBKDF2 como KDF alternativa (sólo
   Argon2id), frase de recuperación BIP-39 y QR/enlace de delegación rápida
   (el único QR es el de alta de TOTP).
+
+## 26. La criptografía asimétrica no resistía a un adversario cuántico
+
+**Problema:** toda la parte asimétrica del sistema usaba curvas elípticas
+(X25519 para los sobres ECIES, Ed25519 para firmar delegaciones). El
+algoritmo de Shor, en una computadora cuántica suficientemente grande,
+resuelve el logaritmo discreto en curvas elípticas igual que factoriza RSA.
+El riesgo más serio es *harvest now, decrypt later*: el servidor guarda los
+sobres de `K_doc` y de `K_idx‖K_enc` indefinidamente, así que un volcado de
+la base obtenido hoy podría descifrarse en el futuro y exponer todo el
+historial. La parte simétrica no está afectada del mismo modo: Grover sólo
+reduce a la mitad la seguridad efectiva de AES-256, HMAC-SHA256, HKDF y
+Argon2id (de 256 a unos 128 bits), que sigue siendo suficiente; por eso el
+índice SSE-2 ya era resistente.
+
+**Corrección — esquema híbrido, no reemplazo** (como recomiendan NIST, BSI
+y ANSSI durante la transición, y como hace TLS con X25519MLKEM768):
+
+- **Sobres (ECIES v3):** `0x03 ‖ E(32) ‖ ct_mlkem(1088) ‖ AES-GCM(...)`, con
+  `k = HKDF-SHA256(S_x25519 ‖ S_mlkem, salt = E ‖ PK_x25519 ‖ ct_mlkem,
+  info = "osa/ecies-v3/<uso>")`, donde `S_mlkem` sale de encapsular con
+  **ML-KEM-768** (FIPS 203) para la clave pública del destinatario. Mientras
+  resista X25519 **o** ML-KEM, la clave del sobre es segura. El sobre de
+  `K_doc` pasa de 92 a 1181 bytes.
+- **Firma del ticket (formato v2):** el mensaje canónico (prefijo
+  `osa-delegation-v2`) se firma con Ed25519 **y** con **ML-DSA-65** (FIPS
+  204, firma de 3309 bytes). El servidor (`crypto/mldsa` de Go) y el
+  navegador del médico exigen que verifiquen las dos.
+- **Claves:** las identidades ML-KEM-768 y ML-DSA-65 se derivan de la
+  semilla maestra con HKDF (`osa/identity-mlkem768`, 64 bytes, y
+  `osa/identity-mldsa65`, 32 bytes) usando la generación determinística de
+  FIPS 203/204: como el resto, se re-derivan en cada login y no se guardan.
+  El servidor almacena sólo las claves públicas (`users.kem_public_key`,
+  `users.pq_signing_public_key`) y las valida al recibirlas.
+- **Librerías:** `@noble/post-quantum` 0.7.1 en el navegador (mismo autor que
+  `@noble/curves`/`@noble/hashes`) y la librería estándar de Go 1.27 en el
+  servidor (`crypto/mlkem` para validar claves, `crypto/mldsa` para
+  verificar). Se comprobó que una firma ML-DSA-65 generada en el navegador
+  verifica en Go.
+
+**Migración** (`migrations/0003_postquantum_hybrid.sql`):
+
+- Las cuentas existentes quedan sin claves poscuánticas hasta su próximo
+  login: el cliente las deriva de la contraseña y las registra con
+  `POST /api/v1/users/me/pq-keys`, que sólo se acepta una vez (después sólo
+  cambian con una rotación de clave maestra; si no, `409`).
+- Mientras un destinatario no tenga clave ML-KEM, los sobres para él se
+  arman sólo con X25519 (v2). Todo sobre nuevo para una cuenta actualizada
+  es híbrido.
+- Los sobres ya guardados se siguen abriendo (el formato es
+  autodescriptivo); la rotación de clave maestra los re-envuelve en v3.
+- Las delegaciones vigentes se revocan porque tienen una sola firma.
+
+**Verificación:** el test de integración suma 6 controles (38 en total):
+registro sin claves poscuánticas rechazado, sobre v3 de 1181 bytes, firma
+ML-DSA alterada rechazada por el servidor, verificación de ambas firmas por
+el médico, ticket inválido con sólo la Ed25519 correcta y claves públicas
+poscuánticas expuestas por `by-code`. Se verificó además a mano la
+actualización de una cuenta anterior a la migración.
+
+**Lo que no cubre:** la confidencialidad del transporte depende de TLS (los
+navegadores actuales ya negocian X25519MLKEM768), y el JWT, el TOTP y el
+hash de autenticación son simétricos. La seguridad de ML-KEM y ML-DSA es
+más reciente que la de las curvas elípticas; por eso se combinan y no se
+reemplaza una por otra.
+
+## 27. Cambio de nombre: OSA pasa a BPM (Bitácora Personal Médica)
+
+El proyecto cambia de nombre visible. Se renombró todo lo que ve un usuario
+o un lector: interfaz (`Brand.tsx`, título de la página), emisor TOTP en la
+app de autenticación (`BPM`), prefijo del código público de las cuentas
+nuevas (`BPM-XXXX-XXXX`) y documentación.
+
+**Lo que conserva el nombre anterior, a propósito:**
+
+- **Etiquetas criptográficas** (`osa/identity-*`, `osa/k-enc`, `osa/k-idx`,
+  `osa/k-mask`, `osa/ecies-v3/<uso>`, `osa-delegation-v2`). Son entradas de
+  HKDF y del mensaje firmado: cambiarlas cambia todas las claves derivadas y
+  todas las firmas, con lo que cada cuenta existente perdería el acceso a sus
+  documentos. Funcionan como identificadores de protocolo, no como marca; si
+  algún día se versionan (por ejemplo `bpm/...`), tiene que ser con una
+  migración que re-derive y re-envuelva todo, igual que una rotación.
+- **Códigos públicos ya emitidos** (`OSA-XXXX-XXXX`): siguen siendo válidos;
+  el lookup es por igualdad exacta.
+- **Infraestructura**: carpeta `osa/`, módulo Go `github.com/osa-project/server`,
+  proyecto de Docker Compose `osa` y base `osa_dev`. Renombrar el proyecto de
+  Compose crearía un volumen de Postgres nuevo y vacío; el resto es interno.
 
 ## Fuera de alcance de este MVP (recomendado para siguiente iteración)
 

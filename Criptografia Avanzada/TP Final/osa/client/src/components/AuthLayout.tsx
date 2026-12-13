@@ -23,7 +23,7 @@ const features: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'clock',
     title: 'Acceso médico temporal y revocable',
-    text: 'Tickets firmados con Ed25519, máximo 120 minutos, con 2FA obligatorio.',
+    text: 'Firma híbrida Ed25519 + ML-DSA-65 (poscuántica), máximo 120 minutos, con 2FA obligatorio.',
   },
 ];
 

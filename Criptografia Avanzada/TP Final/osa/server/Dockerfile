@@ -2,7 +2,7 @@
 # momento del build: vendor/ ya trae todas las dependencias (ver
 # vendor_from_apt.sh), así que "go build" detecta el modo vendor
 # automáticamente a partir de go.mod (go >= 1.22) + vendor/modules.txt.
-FROM golang:1.22-bookworm AS build
+FROM golang:1.27-bookworm AS build
 WORKDIR /src
 COPY go.mod ./
 COPY vendor/ vendor/

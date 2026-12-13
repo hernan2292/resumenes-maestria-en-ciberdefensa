@@ -45,7 +45,14 @@ type RegisterInput struct {
 	KDFSalt          []byte // generado en el cliente, 256 bits
 	PublicKey        []byte // X25519 del cliente
 	SigningPublicKey []byte // Ed25519 del cliente
+	// Mitades poscuánticas, obligatorias en cuentas nuevas (adenda punto 26).
+	KEMPublicKey       []byte // ML-KEM-768
+	PQSigningPublicKey []byte // ML-DSA-65
 }
+
+// ErrPQKeysAlreadySet: la cuenta ya tiene claves poscuánticas; sólo pueden
+// cambiar con una rotación de clave maestra.
+var ErrPQKeysAlreadySet = errors.New("la cuenta ya tiene claves poscuánticas registradas")
 
 // Register crea la cuenta. La contraseña llega aquí en claro por TLS (nunca
 // se loguea ni persiste tal cual): sólo se hashea con Argon2id server-side.
@@ -65,6 +72,9 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (*domain.U
 	if len(in.PublicKey) != 32 || len(in.SigningPublicKey) != 32 {
 		return nil, fmt.Errorf("claves públicas X25519/Ed25519 deben ser de 32 bytes")
 	}
+	if err := crypto.ValidatePQPublicKeys(in.KEMPublicKey, in.PQSigningPublicKey); err != nil {
+		return nil, err
+	}
 	if len(in.Password) < 12 {
 		return nil, fmt.Errorf("la contraseña debe tener al menos 12 caracteres")
 	}
@@ -82,6 +92,8 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (*domain.U
 		KDFSalt:          in.KDFSalt,
 		PublicKey:        in.PublicKey,
 		SigningPublicKey: in.SigningPublicKey,
+		KEMPublicKey:       in.KEMPublicKey,
+		PQSigningPublicKey: in.PQSigningPublicKey,
 	}
 	if err := s.users.Create(ctx, u); err != nil {
 		return nil, err
@@ -150,6 +162,23 @@ func (s *AuthService) Login(ctx context.Context, in LoginInput) (*LoginResult, e
 		return nil, err
 	}
 	return &LoginResult{AccessToken: token, ExpiresAt: expiresAt, User: u}, nil
+}
+
+// RegisterPQKeys completa una cuenta creada antes de la adenda 26 con sus
+// claves públicas poscuánticas, que el cliente deriva de la misma
+// contraseña en el login. Se acepta una sola vez.
+func (s *AuthService) RegisterPQKeys(ctx context.Context, userID uuid.UUID, kemPublicKey, pqSigningPublicKey []byte) error {
+	if err := crypto.ValidatePQPublicKeys(kemPublicKey, pqSigningPublicKey); err != nil {
+		return err
+	}
+	ok, err := s.users.SetPQKeysIfMissing(ctx, userID, kemPublicKey, pqSigningPublicKey)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrPQKeysAlreadySet
+	}
+	return nil
 }
 
 func (s *AuthService) lockAccount(ctx context.Context, id uuid.UUID) error {

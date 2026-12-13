@@ -39,7 +39,7 @@ export default function SecurityPanel() {
         api,
         patientId: session.userId!,
         newPassword,
-        oldIdentitySecretKey: keys.identity.secretKey,
+        oldKeys: keys,
         onProgress: (fraction, label) => setRekeyProgress({ fraction, label }),
       });
 
@@ -52,6 +52,8 @@ export default function SecurityPanel() {
       keys.kMask.fill(0);
       keys.identity.secretKey.fill(0);
       keys.signingIdentity.secretKey.fill(0);
+      keys.kemIdentity.secretKey.fill(0);
+      keys.pqSigningIdentity.secretKey.fill(0);
       session.setPatientSession({
         token: session.token!,
         userId: session.userId!,

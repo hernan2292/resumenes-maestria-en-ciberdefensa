@@ -8,7 +8,7 @@
 //   3. Las claves de una delegación consumida por un médico se limpian
 //      solas cuando el TTL expira, aunque la sesión siga activa.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { X25519KeyPair, Ed25519KeyPair } from '../crypto/keyExchange';
+import type { X25519KeyPair, Ed25519KeyPair, MlKemKeyPair, MlDsaKeyPair } from '../crypto/keyExchange';
 
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000; // Sección 7.3
 const DELEGATION_EXPIRY_CHECK_INTERVAL_MS = 15 * 1000;
@@ -23,10 +23,14 @@ export interface PatientKeyMaterial {
   kMask: Uint8Array;
   identity: X25519KeyPair;
   signingIdentity: Ed25519KeyPair;
+  kemIdentity: MlKemKeyPair;
+  pqSigningIdentity: MlDsaKeyPair;
 }
 
 export interface DoctorIdentityKeyMaterial {
-  identity: X25519KeyPair; // para descifrar sobres de delegación futuros
+  // para descifrar sobres de delegación (híbridos X25519 + ML-KEM-768)
+  identity: X25519KeyPair;
+  kemIdentity: MlKemKeyPair;
 }
 
 export interface ConsumedDelegation {
@@ -93,7 +97,10 @@ export function CryptoSessionProvider({ children }: { children: ReactNode }) {
     zeroFill(s.patientKeys?.kMask);
     zeroFill(s.patientKeys?.identity.secretKey);
     zeroFill(s.patientKeys?.signingIdentity.secretKey);
+    zeroFill(s.patientKeys?.kemIdentity.secretKey);
+    zeroFill(s.patientKeys?.pqSigningIdentity.secretKey);
     zeroFill(s.doctorKeys?.identity.secretKey);
+    zeroFill(s.doctorKeys?.kemIdentity.secretKey);
     for (const d of s.consumedDelegations.values()) {
       zeroFill(d.kIdx);
       zeroFill(d.kEnc);

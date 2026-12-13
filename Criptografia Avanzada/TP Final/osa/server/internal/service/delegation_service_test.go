@@ -166,3 +166,17 @@ func TestCreate_RejectsInvalidScopeShapes(t *testing.T) {
 		}
 	}
 }
+
+// TestCreate_RejectsMissingPQSignature: el ticket v2 exige las dos firmas
+// (adenda punto 26). Una firma ML-DSA ausente o de tamaño incorrecto se
+// rechaza antes de tocar la base.
+func TestCreate_RejectsMissingPQSignature(t *testing.T) {
+	in := validInput()
+	in.PatientSignature = make([]byte, 64)
+	for _, pq := range [][]byte{nil, make([]byte, 64), make([]byte, 3308)} {
+		in.PatientPQSignature = pq
+		if _, err := (&DelegationService{}).Create(context.Background(), in); !errors.Is(err, ErrInvalidSignature) {
+			t.Errorf("firma ML-DSA de %d bytes: esperaba ErrInvalidSignature, got %v", len(pq), err)
+		}
+	}
+}

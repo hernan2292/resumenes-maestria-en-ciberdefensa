@@ -28,6 +28,8 @@ type rekeyRequest struct {
 	NewKDFSaltBase64          string                  `json:"new_kdf_salt_base64"`
 	NewPublicKeyBase64        string                  `json:"new_public_key_base64"`
 	NewSigningPublicKeyBase64 string                  `json:"new_signing_public_key_base64"`
+	NewKEMPublicKeyBase64       string                `json:"new_kem_public_key_base64"`
+	NewPQSigningPublicKeyBase64 string                `json:"new_pq_signing_public_key_base64"`
 	NewIndexEntries           []rekeyIndexEntry       `json:"new_index_entries"`
 	NewDocumentKeyEnvelopes   []rekeyDocumentEnvelope `json:"new_document_key_envelopes"`
 }
@@ -44,7 +46,9 @@ func (s *Server) handleRekey(w http.ResponseWriter, r *http.Request) {
 	salt, e1 := base64.StdEncoding.DecodeString(req.NewKDFSaltBase64)
 	pub, e2 := base64.StdEncoding.DecodeString(req.NewPublicKeyBase64)
 	signPub, e3 := base64.StdEncoding.DecodeString(req.NewSigningPublicKeyBase64)
-	if e1 != nil || e2 != nil || e3 != nil {
+	kemPub, e4 := base64.StdEncoding.DecodeString(req.NewKEMPublicKeyBase64)
+	pqSignPub, e5 := base64.StdEncoding.DecodeString(req.NewPQSigningPublicKeyBase64)
+	if e1 != nil || e2 != nil || e3 != nil || e4 != nil || e5 != nil {
 		writeError(w, http.StatusBadRequest, "campos base64 inválidos")
 		return
 	}
@@ -86,6 +90,8 @@ func (s *Server) handleRekey(w http.ResponseWriter, r *http.Request) {
 		NewKDFSalt:              salt,
 		NewPublicKey:            pub,
 		NewSigningPublicKey:     signPub,
+		NewKEMPublicKey:         kemPub,
+		NewPQSigningPublicKey:   pqSignPub,
 		NewIndexEntries:         entries,
 		NewDocumentKeyEnvelopes: docEnvelopes,
 	}); err != nil {

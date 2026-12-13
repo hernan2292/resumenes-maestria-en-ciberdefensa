@@ -7,7 +7,7 @@ import { useCryptoSession } from '../../context/CryptoSessionContext';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../api/client';
 import type { DelegationResponse, PublicUserResponse } from '../../api/types';
-import { base64ToBytes } from '../../crypto/encoding';
+import { recipientFromPublicUser } from '../../crypto/keyExchange';
 import { createDelegationTicket, decryptScopeName, delegationRequestBody } from '../../crypto/delegationCrypto';
 import Icon from '../../components/Icon';
 import Notice, { ResultNotice } from '../../components/Notice';
@@ -81,8 +81,9 @@ export default function DelegationsPanel() {
       const draft = await createDelegationTicket({
         patientId: session.userId!,
         doctorId: doctor.user_id,
-        doctorPublicKey: base64ToBytes(doctor.public_key_base64),
+        doctorPublicKeys: recipientFromPublicUser(doctor),
         patientSigningSecretKey: keys.signingIdentity.secretKey,
+        patientPqSigningSecretKey: keys.pqSigningIdentity.secretKey,
         kIdx: keys.kIdx,
         kEnc: keys.kEnc,
         category,
@@ -132,7 +133,7 @@ export default function DelegationsPanel() {
           <div className="panel-row">
             <label>
               Código público del médico
-              <input required placeholder="OSA-XXXX-XXXX" value={doctorCode} onChange={(e) => setDoctorCode(e.target.value)} />
+              <input required placeholder="BPM-XXXX-XXXX" value={doctorCode} onChange={(e) => setDoctorCode(e.target.value)} />
               <span className="field-hint">Pedíselo al médico en la consulta.</span>
             </label>
             <label>

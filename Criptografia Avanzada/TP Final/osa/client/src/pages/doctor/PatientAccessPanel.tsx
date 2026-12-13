@@ -58,11 +58,17 @@ export default function PatientAccessPanel() {
       const ticket = ticketFromActiveDelegation(active);
       if (
         ticket.doctorId !== session.userId ||
-        !verifyDelegationTicket(ticket, patient.user_id, base64ToBytes(patient.signing_public_key_base64))
+        !patient.pq_signing_public_key_base64 ||
+        !verifyDelegationTicket(
+          ticket,
+          patient.user_id,
+          base64ToBytes(patient.signing_public_key_base64),
+          base64ToBytes(patient.pq_signing_public_key_base64)
+        )
       ) {
-        throw new ApiError(400, 'La firma del paciente no coincide con la delegación recibida: no se usan sus claves.');
+        throw new ApiError(400, 'Las firmas del paciente (Ed25519 y ML-DSA-65) no coinciden con la delegación recibida: no se usan sus claves.');
       }
-      const unwrapped = await unwrapDelegationKeys(keys.identity.secretKey, active.encrypted_keys_for_doctor_base64);
+      const unwrapped = await unwrapDelegationKeys(keys, active.encrypted_keys_for_doctor_base64);
       const scopeName = active.scope_name_encrypted_base64
         ? await decryptScopeName(unwrapped.kEnc, active.scope_name_encrypted_base64)
         : 'todo el historial';
@@ -73,7 +79,7 @@ export default function PatientAccessPanel() {
         kEnc: unwrapped.kEnc,
         validUntil: active.valid_until,
       });
-      setMsg(`Acceso consumido: paciente ${code.trim()}, alcance "${scopeName}", firma verificada, vence en ${minutesLeft(active.valid_until)} min.`);
+      setMsg(`Acceso consumido: paciente ${code.trim()}, alcance "${scopeName}", firmas Ed25519 y ML-DSA verificadas, vence en ${minutesLeft(active.valid_until)} min.`);
       setCode('');
     } catch (err) {
       if (err instanceof ApiError && err.status === 428) {
@@ -111,7 +117,7 @@ export default function PatientAccessPanel() {
         <form onSubmit={onConsume} className="inline-form">
           <label style={{ flex: 1, minWidth: 220 }}>
             Código público del paciente
-            <input required placeholder="OSA-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
+            <input required placeholder="BPM-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
           </label>
           <button type="submit" disabled={busy}>
             <Icon name="key" size={16} />

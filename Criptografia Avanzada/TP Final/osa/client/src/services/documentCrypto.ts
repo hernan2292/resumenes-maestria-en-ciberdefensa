@@ -8,7 +8,7 @@ import type { ApiClient } from '../api/client';
 import type { DocumentResponse } from '../api/types';
 import { randomBytes, bytesToBase64, base64ToBytes } from '../crypto/encoding';
 import { encryptDocumentBlob, decryptDocumentBlob, encryptSmall, decryptSmall } from '../crypto/aesGcm';
-import { eciesEncrypt, eciesDecrypt } from '../crypto/keyExchange';
+import { eciesEncrypt, eciesDecrypt, type RecipientPublicKeys, type RecipientSecretKeys } from '../crypto/keyExchange';
 import { computeScopeLabelHex } from '../crypto/sseCore';
 import { tokenizeAsync } from '../crypto/tokenizeAsync';
 import { addDocumentToOwnIndex } from './indexing';
@@ -18,7 +18,7 @@ export const DOCUMENT_KEY_ENVELOPE_TAG = 'document-key';
 export interface UploadDocumentParams {
   api: ApiClient;
   patientId: string;
-  patientPublicKey: Uint8Array; // PK_pac, propia o consultada vía by-code
+  patientPublicKeys: RecipientPublicKeys; // PK_pac X25519 (+ ML-KEM-768), propia o consultada vía by-code
   title: string;
   docType: string;
   contentText: string; // MVP: documentos de texto plano (notas, resultados transcriptos)
@@ -39,7 +39,7 @@ export async function uploadDocument(params: UploadDocumentParams): Promise<Docu
   const titleCt = await encryptSmall(kDoc, new TextEncoder().encode(params.title));
   const docTypeCt = await encryptSmall(kDoc, new TextEncoder().encode(params.docType));
   const blobCt = await encryptDocumentBlob(kDoc, new TextEncoder().encode(params.contentText));
-  const asymmetricEnvelope = await eciesEncrypt(params.patientPublicKey, kDoc, DOCUMENT_KEY_ENVELOPE_TAG);
+  const asymmetricEnvelope = await eciesEncrypt(params.patientPublicKeys, kDoc, DOCUMENT_KEY_ENVELOPE_TAG);
 
   let symmetricEnvelopeB64: string | undefined;
   let scopeLabelsHex: string[] = [];
@@ -103,9 +103,9 @@ export async function fetchAndDecryptOwnDocument(
   api: ApiClient,
   patientId: string,
   documentId: string,
-  identitySecretKey: Uint8Array
+  patientKeys: RecipientSecretKeys
 ): Promise<DecryptedDocument> {
-  const { result } = await fetchAndDecryptOwnDocumentWithKey(api, patientId, documentId, identitySecretKey);
+  const { result } = await fetchAndDecryptOwnDocumentWithKey(api, patientId, documentId, patientKeys);
   return result;
 }
 
@@ -120,10 +120,10 @@ export async function fetchAndDecryptOwnDocumentWithKey(
   api: ApiClient,
   patientId: string,
   documentId: string,
-  identitySecretKey: Uint8Array
+  patientKeys: RecipientSecretKeys
 ): Promise<{ result: DecryptedDocument; kDoc: Uint8Array }> {
   const doc = await api.get<DocumentResponse>(`/api/v1/documents/${documentId}?patient_id=${patientId}`);
-  const kDoc = await eciesDecrypt(identitySecretKey, base64ToBytes(doc.encrypted_key_envelope_base64), DOCUMENT_KEY_ENVELOPE_TAG);
+  const kDoc = await eciesDecrypt(patientKeys, base64ToBytes(doc.encrypted_key_envelope_base64), DOCUMENT_KEY_ENVELOPE_TAG);
   const result = await decryptWithKDoc(doc, kDoc);
   return { result, kDoc };
 }

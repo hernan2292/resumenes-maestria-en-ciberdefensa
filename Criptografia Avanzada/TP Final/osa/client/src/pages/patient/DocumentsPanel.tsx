@@ -60,7 +60,7 @@ export default function DocumentsPanel() {
       const decorated: ListItem[] = [];
       for (const doc of docs) {
         try {
-          const kDoc = await eciesDecrypt(keys.identity.secretKey, base64ToBytes(doc.encrypted_key_envelope_base64), DOCUMENT_KEY_ENVELOPE_TAG);
+          const kDoc = await eciesDecrypt(keys, base64ToBytes(doc.encrypted_key_envelope_base64), DOCUMENT_KEY_ENVELOPE_TAG);
           const title = new TextDecoder().decode(await decryptSmall(kDoc, base64ToBytes(doc.title_encrypted_base64)));
           const docType = new TextDecoder().decode(await decryptSmall(kDoc, base64ToBytes(doc.doc_type_encrypted_base64)));
           kDoc.fill(0);
@@ -90,7 +90,7 @@ export default function DocumentsPanel() {
       await uploadDocument({
         api,
         patientId: session.userId!,
-        patientPublicKey: keys.identity.publicKey,
+        patientPublicKeys: { x25519: keys.identity.publicKey, mlkem: keys.kemIdentity.publicKey },
         title,
         docType,
         contentText: content,
@@ -124,7 +124,7 @@ export default function DocumentsPanel() {
     }
     setExpanded((prev) => ({ ...prev, [documentId]: 'loading' }));
     try {
-      const decrypted = await fetchAndDecryptOwnDocument(api, session.userId!, documentId, keys.identity.secretKey);
+      const decrypted = await fetchAndDecryptOwnDocument(api, session.userId!, documentId, keys);
       setExpanded((prev) => ({ ...prev, [documentId]: decrypted }));
     } catch {
       setExpanded((prev) => ({ ...prev, [documentId]: 'error' }));
@@ -137,7 +137,7 @@ export default function DocumentsPanel() {
       await processPendingIndexItem({
         api,
         patientId: session.userId!,
-        identitySecretKey: keys.identity.secretKey,
+        patientKeys: keys,
         kIdx: keys.kIdx,
         kEnc: keys.kEnc,
         documentId,
